@@ -102,8 +102,8 @@ class SecurityMatrixTest {
             Map.entry("DELETE /api/me/sessions/{hash}", ALL_STAFF),
             Map.entry("POST /api/me/totp/setup", ALL_STAFF),
             Map.entry("POST /api/me/totp/enable", ALL_STAFF),
-            // Admins may not turn 2FA off (service rule, answered 403).
-            Map.entry("DELETE /api/me/totp", EnumSet.of(Who.SALES, Who.WAREHOUSE, Who.ACCOUNTANT)),
+            // Admins and accountants may not turn 2FA off (service rule, answered 403).
+            Map.entry("DELETE /api/me/totp", EnumSet.of(Who.SALES, Who.WAREHOUSE)),
 
             Map.entry("GET /api/admin/users", A),
             Map.entry("POST /api/admin/users", A),

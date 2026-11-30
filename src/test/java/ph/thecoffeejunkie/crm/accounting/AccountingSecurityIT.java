@@ -104,4 +104,13 @@ class AccountingSecurityIT {
         mvc.perform(get("/api/me").with(as(acct))).andExpect(status().isOk());
         mvc.perform(get("/api/notifications/unread-count").with(as(acct))).andExpect(status().isOk());
     }
+
+    @Test
+    void accountantCannotDisable2fa() throws Exception {
+        Person acct = user("off@acctsec.it", Role.ACCOUNTANT);
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/me/totp")
+                        .with(as(acct)).with(csrf(mvc)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"123456\"}"))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
 }
