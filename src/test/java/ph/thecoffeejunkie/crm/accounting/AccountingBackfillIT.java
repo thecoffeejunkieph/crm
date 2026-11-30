@@ -22,9 +22,12 @@ class AccountingBackfillIT {
 
     final String tag = "AB" + UUID.randomUUID().toString().substring(0, 8);
     long paymentId, pendingId, refundId, supplierPaymentId, adSpendId;
+    long maxMovementBefore;
 
     @BeforeEach
     void seed() {
+        // V34 backfills every source in the shared DB, not just ours: cleanUp removes everything added after this.
+        maxMovementBefore = jdbc.queryForObject("select coalesce(max(id), 0) from cash_movement", Long.class);
         jdbc.update("insert into warehouse (code, name, is_default) select ?, 'Fixture', true "
                 + "where not exists (select 1 from warehouse where is_default and archived_at is null)", tag + "WH");
         long user = jdbc.queryForObject("insert into app_user (email, first_name, last_name) values (?, 'A', 'B') returning id",
@@ -58,7 +61,7 @@ class AccountingBackfillIT {
 
     @AfterEach
     void cleanUp() {
-        jdbc.update("delete from cash_movement where description like ?", "%" + tag + "%");
+        jdbc.update("delete from cash_movement where id > ?", maxMovementBefore);
         jdbc.update("delete from ad_spend where source_id in (select id from lead_source where name like ?)", tag + "%");
         jdbc.update("delete from lead_source where name like ?", tag + "%");
         jdbc.update("delete from supplier_payment where supplier_id in (select id from supplier where code like ?)", tag + "%");
