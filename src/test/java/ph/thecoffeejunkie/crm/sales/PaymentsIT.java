@@ -73,6 +73,7 @@ class PaymentsIT {
     @BeforeEach
     void seed() throws Exception {
         f = new SalesFixture(jdbc, mvc);
+        f.account(); // created up front: the racing test would otherwise create it twice
         rep = f.user("rep", Role.SALES);
         customer = f.customer("acme", rep);
         product = f.product("A", "112.00", null, "VATABLE");
@@ -98,8 +99,9 @@ class PaymentsIT {
     }
 
     private ResultActions record(long orderId, String json, MockMultipartFile proof, RequestPostProcessor who) throws Exception {
+        String withAccount = json.substring(0, json.length() - 1) + ",\"accountId\":" + f.account() + "}";
         var req = multipart("/api/orders/" + orderId + "/payments")
-                .file(new MockMultipartFile("payment", "", "application/json", json.getBytes()));
+                .file(new MockMultipartFile("payment", "", "application/json", withAccount.getBytes()));
         if (proof != null) {
             req.file(proof);
         }
@@ -118,7 +120,7 @@ class PaymentsIT {
 
     private ResultActions verify(long paymentId) throws Exception {
         long version = jdbc.queryForObject("select version from payment where id = ?", Long.class, paymentId);
-        return mvc.perform(f.json(post("/api/payments/" + paymentId + "/verify"), "{\"version\":" + version + "}")
+        return mvc.perform(f.json(post("/api/payments/" + paymentId + "/verify"), "{\"version\":" + version + ",\"accountId\":" + f.account() + "}")
                 .with(asAdmin));
     }
 
@@ -206,7 +208,7 @@ class PaymentsIT {
         long p = SalesFixture.id(record(order, payment("100", "0"), null, asRep).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING")));
         orderJson().andExpect(jsonPath("$.balance").value(336.00));
-        mvc.perform(f.json(post("/api/payments/" + p + "/verify"), "{\"version\":0}").with(asRep))
+        mvc.perform(f.json(post("/api/payments/" + p + "/verify"), "{\"version\":0,\"accountId\":" + f.account() + "}").with(asRep))
                 .andExpect(status().isForbidden());
         verify(p).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("VERIFIED"));
         orderJson().andExpect(jsonPath("$.balance").value(236.00));

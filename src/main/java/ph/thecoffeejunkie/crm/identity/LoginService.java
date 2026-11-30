@@ -86,7 +86,7 @@ class LoginService {
         if (u.totpEnabledAt != null && !trusted) {
             next = "TOTP";
             authorities = List.of(new SimpleGrantedAuthority("PRE_2FA"));
-        } else if (u.totpEnabledAt == null && u.has(Role.ADMIN)) {
+        } else if (u.totpEnabledAt == null && (u.has(Role.ADMIN) || u.has(Role.ACCOUNTANT))) {
             next = "ENROL_TOTP";
             authorities = List.of(new SimpleGrantedAuthority("ENROL_2FA"));
         } else {

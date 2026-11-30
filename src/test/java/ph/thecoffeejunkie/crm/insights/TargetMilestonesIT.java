@@ -62,7 +62,7 @@ class TargetMilestonesIT {
 
     private void verify(String cash, Instant at, Long repId) {
         long p = f.payment(order, "VERIFIED", cash, "0.00", at);
-        tx.executeWithoutResult(s -> events.publishEvent(new PaymentVerified(order, p, repId, at)));
+        tx.executeWithoutResult(s -> events.publishEvent(new PaymentVerified(order, p, repId, at, 1L, java.math.BigDecimal.ZERO, java.time.LocalDate.now(), "SO-1")));
     }
 
     private List<String> titles() {

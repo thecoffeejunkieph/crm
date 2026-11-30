@@ -202,7 +202,7 @@ class CustomerStatusMailsIT {
     void verifyMailsBalance() throws Exception {
         long order = confirmedOrder();
         long payment = pendingPayment(order, "USER", rep);
-        mvc.perform(f.json(post("/api/payments/" + payment + "/verify"), "{\"version\":0}").with(asAdmin))
+        mvc.perform(f.json(post("/api/payments/" + payment + "/verify"), "{\"version\":0,\"accountId\":" + f.account() + "}").with(asAdmin))
                 .andExpect(status().isOk());
         List<MimeMessage> sent = MailSupport.awaitMail(mail, 2);
         assertThat(sent).extracting(CustomerStatusMailsIT::subject)

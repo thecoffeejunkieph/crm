@@ -122,8 +122,8 @@ class TotpService {
 
     void disable(long userId, String code) {
         AppUser u = user(userId);
-        if (u.has(Role.ADMIN)) {
-            throw new DomainException(ErrorCode.FORBIDDEN, "Admins cannot turn off two-factor authentication.");
+        if (u.has(Role.ADMIN) || u.has(Role.ACCOUNTANT)) {
+            throw new DomainException(ErrorCode.FORBIDDEN, "Admins and accountants cannot turn off two-factor authentication.");
         }
         if (u.totpEnabledAt == null) {
             throw new DomainException(ErrorCode.VALIDATION_FAILED, "Two-factor authentication is not on.");

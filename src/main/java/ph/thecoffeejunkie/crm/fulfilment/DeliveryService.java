@@ -99,6 +99,7 @@ class DeliveryService {
                     case WAREHOUSE -> me.warehouseIds().isEmpty() ? cb.disjunction()
                             : r.get("warehouseId").in(me.warehouseIds());
                     case SALES -> cb.equal(r.get("repUserId"), me.userId());
+                    case ACCOUNTANT -> cb.disjunction();
                     default -> null;
                 });
         var sort = SortRequest.<DeliveryOrder>of(page, SORTABLE, Map.of(), SORT_EXPRS, NEWEST);
