@@ -8,7 +8,16 @@ import ph.thecoffeejunkie.crm.shared.CurrentActor;
 import ph.thecoffeejunkie.crm.shared.DomainException;
 import ph.thecoffeejunkie.crm.shared.ErrorCode;
 
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+
+import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.ArrayList;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -21,9 +30,18 @@ class AccountService {
     private final ExpenseCategoryRepository categories;
     private final AuditLog audit;
     private final CurrentActor actor;
+    private final StatementQueries queries;
+    private final Periods periods;
+    private final NamedParameterJdbcTemplate jdbc;
+    private final Clock clock;
 
     AccountService(CashAccountRepository accounts, ExpenseCategoryRepository categories, AuditLog audit,
-                   CurrentActor actor) {
+                   CurrentActor actor, StatementQueries queries, Periods periods, NamedParameterJdbcTemplate jdbc,
+                   Clock clock) {
+        this.queries = queries;
+        this.periods = periods;
+        this.jdbc = jdbc;
+        this.clock = clock;
         this.accounts = accounts;
         this.categories = categories;
         this.audit = audit;
@@ -161,13 +179,75 @@ class AccountService {
         a.openingDate = req.openingDate();
     }
 
-    // ponytail: balance = opening until Task 9 adds the ledger sum
     private AccountResponse toResponse(CashAccount a) {
-        return new AccountResponse(a.id, a.name, a.kind, a.openingBalance, a.openingDate, a.openingBalance,
+        BigDecimal balance = a.openingBalance.add(queries.net(a.id, a.openingDate, today()));
+        return new AccountResponse(a.id, a.name, a.kind, a.openingBalance, a.openingDate, balance,
                 a.archivedAt != null, a.version);
     }
 
     private static CategoryResponse toResponse(ExpenseCategory c) {
         return new CategoryResponse(c.id, c.name, c.section, c.archivedAt != null, c.version);
+    }
+
+    private LocalDate today() {
+        return LocalDate.now(clock.withZone(ZoneId.of("Asia/Manila")));
+    }
+
+    /** {@code id} is null for Unassigned. */
+    @Transactional(readOnly = true)
+    AccountStatement statement(Long id, LocalDate from, LocalDate to) {
+        Books.requireBooks(actor.scope());
+        if (to.isBefore(from)) {
+            throw invalid("to", "The end date must not be before the start date.");
+        }
+        CashAccount a = id == null ? null : find(id);
+        BigDecimal opening = queries.net(id, null, from.minusDays(1));
+        BigDecimal start = opening;
+        List<StatementLine> lines = new ArrayList<>();
+        if (a != null && a.openingDate.isBefore(from)) {
+            start = start.add(a.openingBalance);
+            opening = start;
+        } else if (a != null && !a.openingDate.isAfter(to)) {
+            // opening date inside the range: the opening balance is the first line
+            BigDecimal ob = a.openingBalance;
+            start = start.add(ob);
+            lines.add(new StatementLine(0, a.openingDate, "Opening balance", null, 0,
+                    ob.signum() >= 0 ? ob : BigDecimal.ZERO, ob.signum() < 0 ? ob.negate() : BigDecimal.ZERO, start));
+        }
+        lines.addAll(queries.lines(id, from, to, start));
+        BigDecimal closing = lines.isEmpty() ? opening : lines.get(lines.size() - 1).balance();
+        boolean closed = true;
+        for (YearMonth m = YearMonth.from(from); !m.isAfter(YearMonth.from(to)); m = m.plusMonths(1)) {
+            closed &= periods.isClosed(m);
+        }
+        return new AccountStatement(id, a == null ? "Unassigned" : a.name, from, to, closed, opening, lines, closing);
+    }
+
+    @Transactional
+    Map<String, Integer> assign(AssignRequest req) {
+        Books.requireBooks(actor.scope());
+        CashAccount a = accounts.findById(req.accountId())
+                .orElseThrow(() -> invalid("accountId", "Account not found."));
+        if (a.archivedAt != null) {
+            throw invalid("accountId", "This account is archived.");
+        }
+        List<Long> ids = req.movementIds().stream().distinct().toList();
+        List<LocalDate> dates = jdbc.query("select occurred_on from cash_movement where id in (:ids) "
+                + "and account_id is null", new MapSqlParameterSource("ids", ids),
+                (rs, i) -> rs.getObject("occurred_on", LocalDate.class));
+        if (dates.size() != ids.size()) {
+            throw invalid("movementIds", "Only Unassigned movements can be assigned.");
+        }
+        for (LocalDate d : dates) {
+            periods.requireOpen(d, "movementIds");
+            if (d.isBefore(a.openingDate)) {
+                throw invalid("movementIds", "A movement is dated before the account's opening date.");
+            }
+        }
+        jdbc.update("update cash_movement set account_id = :acc where id in (:ids) and account_id is null",
+                new MapSqlParameterSource("ids", ids).addValue("acc", a.id));
+        audit.record(AuditAction.UPDATED, "CASH_ACCOUNT", a.id,
+                "Assigned " + ids.size() + " unassigned movements to " + a.name, null);
+        return Map.of("assigned", ids.size());
     }
 }

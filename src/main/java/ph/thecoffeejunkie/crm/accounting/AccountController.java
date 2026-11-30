@@ -11,7 +11,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /** Accounts: ADMIN and ACCOUNTANT (SecurityConfig). The options list is open to all staff. */
 @RestController
@@ -49,5 +54,17 @@ class AccountController {
     @GetMapping("/account-options")
     List<AccountOption> accountOptions() {
         return service.options();
+    }
+
+    @GetMapping("/accounts/{id}/statement")
+    AccountStatement accountStatement(@PathVariable String id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return service.statement("unassigned".equals(id) ? null : Long.valueOf(id), from, to);
+    }
+
+    @PostMapping("/movements/assign")
+    Map<String, Integer> assignMovements(@Valid @RequestBody AssignRequest req) {
+        return service.assign(req);
     }
 }

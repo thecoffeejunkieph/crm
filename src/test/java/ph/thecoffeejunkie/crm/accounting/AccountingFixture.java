@@ -49,6 +49,14 @@ final class AccountingFixture {
                 + "values (?, 'BANK', ?::numeric, ?) returning id", Long.class, tag + name, opening, openingDate);
     }
 
+    /** A tagged ledger row; a null account is Unassigned. */
+    long movement(Long accountId, String date, String direction, String amount, String desc) {
+        return jdbc.queryForObject("insert into cash_movement (account_id, occurred_on, direction, amount, activity, "
+                + "line, source_type, source_id, description) values (?, ?::date, ?, ?::numeric, 'OPERATING', 'SALES', "
+                + "'CUSTOMER_PAYMENT', ?, ?) returning id", Long.class, accountId, date, direction, amount,
+                System.nanoTime(), tag + desc);
+    }
+
     long category(String name, CategorySection section) {
         return jdbc.queryForObject("insert into expense_category (name, section) values (?, ?) returning id",
                 Long.class, tag + name, section.name());
@@ -70,6 +78,7 @@ final class AccountingFixture {
         jdbc.update("delete from cash_movement where source_type = 'EXPENSE' and source_id in "
                 + "(select id from expense where account_id in (" + mine + "))", tag + "%");
         jdbc.update("delete from expense where account_id in (" + mine + ")", tag + "%");
+        jdbc.update("delete from cash_movement where description like ?", tag + "%");
         jdbc.update("delete from cash_movement where account_id in (select id from cash_account where name like ?)", tag + "%");
         jdbc.update("delete from cash_transfer where from_account_id in (select id from cash_account where name like ?)", tag + "%");
         jdbc.update("delete from owner_entry where account_id in (select id from cash_account where name like ?)", tag + "%");

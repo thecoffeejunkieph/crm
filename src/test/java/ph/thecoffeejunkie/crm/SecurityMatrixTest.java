@@ -137,6 +137,8 @@ class SecurityMatrixTest {
             Map.entry("POST /api/accounting/categories", BOOKS),
             Map.entry("PUT /api/accounting/categories/{id}", BOOKS),
             Map.entry("POST /api/accounting/categories/{id}/archive", BOOKS),
+            Map.entry("GET /api/accounting/accounts/{id}/statement", BOOKS),
+            Map.entry("POST /api/accounting/movements/assign", BOOKS),
             Map.entry("POST /api/accounting/transfers", BOOKS),
             Map.entry("POST /api/accounting/transfers/{id}/void", BOOKS),
             Map.entry("POST /api/accounting/owner-entries", BOOKS),
