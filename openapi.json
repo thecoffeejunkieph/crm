@@ -795,6 +795,37 @@
         },
         "type" : "object"
       },
+      "CashTransferRequest" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "fromAccountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "notes" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "reference" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "toAccountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "transferredOn" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "fromAccountId", "toAccountId", "transferredOn" ],
+        "type" : "object"
+      },
       "CategoryProgress" : {
         "properties" : {
           "categoryId" : {
@@ -7356,7 +7387,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/TransferRequest"
+                "$ref" : "#/components/schemas/CashTransferRequest"
               }
             }
           },

@@ -39,7 +39,7 @@ class CashEntryService {
     }
 
     @Transactional
-    CashEntryResponse transfer(TransferRequest req) {
+    CashEntryResponse transfer(CashTransferRequest req) {
         Books.requireBooks(actor.scope());
         if (req.fromAccountId().equals(req.toAccountId())) {
             throw Periods.invalid("toAccountId", "Pick a different account to transfer to.");

@@ -22,7 +22,7 @@ class CashEntryController {
 
     @PostMapping("/transfers")
     @ResponseStatus(HttpStatus.CREATED)
-    CashEntryResponse createTransfer(@Valid @RequestBody TransferRequest req) {
+    CashEntryResponse createTransfer(@Valid @RequestBody CashTransferRequest req) {
         return service.transfer(req);
     }
 
