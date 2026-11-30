@@ -6214,7 +6214,7 @@
     },
     "/api/accounting/expenses" : {
       "get" : {
-        "operationId" : "list_15",
+        "operationId" : "listExpenses",
         "parameters" : [ {
           "in" : "query",
           "name" : "month",
@@ -6269,7 +6269,7 @@
         "tags" : [ "expense-controller" ]
       },
       "post" : {
-        "operationId" : "create_8",
+        "operationId" : "createExpense",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -6297,7 +6297,7 @@
     },
     "/api/accounting/expenses/{id}" : {
       "delete" : {
-        "operationId" : "delete_1",
+        "operationId" : "deleteExpense",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6315,7 +6315,7 @@
         "tags" : [ "expense-controller" ]
       },
       "get" : {
-        "operationId" : "get_9",
+        "operationId" : "getExpense",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6340,7 +6340,7 @@
         "tags" : [ "expense-controller" ]
       },
       "put" : {
-        "operationId" : "update_10",
+        "operationId" : "updateExpense",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6377,7 +6377,7 @@
     },
     "/api/accounting/expenses/{id}/form-2307" : {
       "put" : {
-        "operationId" : "form2307",
+        "operationId" : "attachExpenseForm2307",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6420,7 +6420,7 @@
     },
     "/api/accounting/expenses/{id}/receipt" : {
       "put" : {
-        "operationId" : "receipt",
+        "operationId" : "attachExpenseReceipt",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6463,7 +6463,7 @@
     },
     "/api/accounting/periods" : {
       "get" : {
-        "operationId" : "list_22",
+        "operationId" : "list_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "year",
@@ -8319,7 +8319,7 @@
     },
     "/api/delivery-orders" : {
       "get" : {
-        "operationId" : "list_21",
+        "operationId" : "list_20",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -8368,7 +8368,7 @@
     },
     "/api/delivery-orders/{id}" : {
       "get" : {
-        "operationId" : "get_11",
+        "operationId" : "get_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -8839,7 +8839,7 @@
     },
     "/api/insights/ad-spend" : {
       "get" : {
-        "operationId" : "list_20",
+        "operationId" : "list_19",
         "parameters" : [ {
           "in" : "query",
           "name" : "month",
@@ -9003,7 +9003,7 @@
     },
     "/api/insights/targets" : {
       "get" : {
-        "operationId" : "list_19",
+        "operationId" : "list_18",
         "parameters" : [ {
           "in" : "query",
           "name" : "month",
@@ -10114,7 +10114,7 @@
     },
     "/api/notifications" : {
       "get" : {
-        "operationId" : "list_18",
+        "operationId" : "list_17",
         "parameters" : [ {
           "in" : "query",
           "name" : "unread",
@@ -10609,7 +10609,7 @@
     },
     "/api/orders/{id}/invoices" : {
       "get" : {
-        "operationId" : "list_17",
+        "operationId" : "list_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11485,7 +11485,7 @@
     },
     "/api/portal/orders" : {
       "get" : {
-        "operationId" : "list_16",
+        "operationId" : "list_15",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -11511,7 +11511,7 @@
     },
     "/api/portal/orders/{id}" : {
       "get" : {
-        "operationId" : "get_10",
+        "operationId" : "get_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -13266,7 +13266,7 @@
     },
     "/api/stock/receipts/{id}" : {
       "get" : {
-        "operationId" : "receipt_1",
+        "operationId" : "receipt",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
