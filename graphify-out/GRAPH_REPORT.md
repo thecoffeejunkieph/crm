@@ -3,7 +3,7 @@
 ## Corpus Check
 - 840 files · ~372,051 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 18 file(s) not represented in the graph (top: .properties 6, (none) 4, .example 2)
+- Unclassified: 19 file(s) not represented in the graph (top: .properties 6, (none) 4, .css 3)
 
 ## Summary
 - 6992 nodes · 25388 edges · 291 communities (182 shown, 109 thin omitted)
@@ -301,6 +301,8 @@
   src/main/resources/db/migration/V33__accounting.sql → src/main/resources/db/migration/V1__baseline.sql
 - `product_category_id_idx` --indexes--> `product`  [EXTRACTED]
   src/main/resources/db/migration/V26__product_category.sql → src/main/resources/db/migration/V2__catalog_sales.sql
+- `ApprovalController` --references--> `Approvals`  [EXTRACTED]
+  src/main/java/ph/thecoffeejunkie/crm/approvals/ApprovalController.java → src/main/java/ph/thecoffeejunkie/crm/approvals/Approvals.java
 
 ## Import Cycles
 - None detected.
