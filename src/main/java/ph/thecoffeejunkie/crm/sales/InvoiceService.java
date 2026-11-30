@@ -20,6 +20,8 @@ import ph.thecoffeejunkie.crm.shared.DomainException;
 import ph.thecoffeejunkie.crm.shared.ErrorCode;
 import ph.thecoffeejunkie.crm.shared.Scope;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -231,6 +233,9 @@ class InvoiceService {
         i.withholdingPct = o.withholdingPct;
         i.withholdingAmount = o.withholdingAmount();
         i.total = o.total;
+        i.cogsAmount = o.lines.stream().filter(l -> l.unitCost != null).map(l -> l.unitCost.multiply(l.qty))
+                .reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
+        i.missingCostLines = (int) o.lines.stream().filter(l -> l.unitCost == null).count();
         i.issuedBy = actor.scope().userId();
         repo.saveAndFlush(i);
 

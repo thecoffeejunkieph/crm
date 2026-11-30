@@ -59,6 +59,7 @@ class ProfitAndLossIT {
     void cleanUp() {
         String orders = "select id from sales_order where number like '" + f.tag + "%'";
         jdbc.update("delete from refund where order_id in (" + orders + ")");
+        jdbc.update("update invoice set replaced_by_id = null where order_id in (" + orders + ")");
         jdbc.update("delete from invoice where order_id in (" + orders + ")");
         jdbc.update("delete from order_line where order_id in (" + orders + ")");
         jdbc.update("delete from sales_order where number like ?", f.tag + "%");
@@ -75,26 +76,34 @@ class ProfitAndLossIT {
         long customer = jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_terms, "
                 + "tax_treatment) values ('BUSINESS', ?, '111-222-333', 'Makati', 'NET_30', ?) returning id", Long.class,
                 f.tag + "C" + seq++, treatment);
-        long product = jdbc.queryForObject("insert into product (sku, name, unit, price, cost, tax_class) "
-                + "values (?, 'P', 'PC', 112, ?::numeric, 'VATABLE') returning id", Long.class, f.tag + "P" + seq++, unitCost);
         long order = jdbc.queryForObject("insert into sales_order (number, customer_id, status, payment_terms, "
                 + "created_by, ship_from_warehouse_id) values (?, ?, 'FULFILLED', 'NET_30', ?, ?) returning id",
                 Long.class, f.tag + "-SO" + seq++, customer, adminId, warehouse);
-        long line = jdbc.queryForObject("insert into order_line (order_id, position, product_id, description, unit, qty, "
-                + "unit_price, tax_class, line_total, unit_cost) values (?, 0, ?, 'L', 'PC', ?::numeric, 112, 'VATABLE', "
-                + "?::numeric, ?::numeric) returning id", Long.class, order, product, qty, lineTotal, unitCost);
-        return new long[] {order, line};
+        return new long[] {order, line(order, qty, lineTotal, unitCost)};
     }
 
-    /** Times are Manila wall-clock; a non-null {@code voidedAt} makes the invoice VOID. */
+    private long line(long order, String qty, String lineTotal, String unitCost) {
+        long product = jdbc.queryForObject("insert into product (sku, name, unit, price, cost, tax_class) "
+                + "values (?, 'P', 'PC', 112, ?::numeric, 'VATABLE') returning id", Long.class, f.tag + "P" + seq++, unitCost);
+        return jdbc.queryForObject("insert into order_line (order_id, position, product_id, description, unit, qty, "
+                + "unit_price, tax_class, line_total, unit_cost) values (?, 0, ?, 'L', 'PC', ?::numeric, 112, 'VATABLE', "
+                + "?::numeric, ?::numeric) returning id", Long.class, order, product, qty, lineTotal, unitCost);
+    }
+
+    /**
+     * Times are Manila wall-clock; a non-null {@code voidedAt} makes the invoice VOID. Cost is frozen from the order's
+     * lines as they are now, as InvoiceService does at issue.
+     */
     private long invoice(long order, String issuedAt, String vatable, String vat, String exempt, String voidedAt) {
         return jdbc.queryForObject("insert into invoice (number, order_id, order_revision, status, issued_at, due_date, "
                 + "customer_snapshot, lines_snapshot, vatable_sales, vat, vat_exempt_sales, zero_rated_sales, shipping_fee, "
-                + "total, voided_at, issued_by) values (?, ?, 0, ?, ?::timestamp at time zone 'Asia/Manila', '2001-12-31', "
-                + "'{}', '[]', ?::numeric, ?::numeric, ?::numeric, 0, 0, ?::numeric + ?::numeric + ?::numeric, "
-                + "?::timestamp at time zone 'Asia/Manila', ?) returning id", Long.class, f.tag + "-SI" + seq++, order,
-                voidedAt == null ? "ISSUED" : "VOID", issuedAt, vatable, vat, exempt, vatable, vat, exempt, voidedAt,
-                adminId);
+                + "total, voided_at, issued_by, cogs_amount, missing_cost_lines) values (?, ?, 0, ?, "
+                + "?::timestamp at time zone 'Asia/Manila', '2001-12-31', '{}', '[]', ?::numeric, ?::numeric, ?::numeric, "
+                + "0, 0, ?::numeric + ?::numeric + ?::numeric, ?::timestamp at time zone 'Asia/Manila', ?, "
+                + "(select coalesce(round(sum(unit_cost * qty), 2), 0) from order_line where order_id = ?), "
+                + "(select count(*) from order_line where order_id = ? and unit_cost is null)) returning id", Long.class,
+                f.tag + "-SI" + seq++, order, voidedAt == null ? "ISSUED" : "VOID", issuedAt, vatable, vat, exempt,
+                vatable, vat, exempt, voidedAt, adminId, order, order);
     }
 
     private long refund(long order, long invoice, String kind, String amount, String memoClass, String paidOn) {
@@ -256,6 +265,38 @@ class ProfitAndLossIT {
         assertThat(l.get("returns").get("thisMonth").decimalValue()).isEqualByComparingTo("112.00");
         assertThat(l.get("sales").get("thisMonth").decimalValue()).isEqualByComparingTo("112.00");
         assertThat(l.get("gross_margin_pct").get("lastMonth").isNull()).isTrue();
+    }
+
+    @Test
+    void revisionAfterInvoiceKeepsEarlierMonthsCogs() throws Exception {
+        long[] a = order("REGULAR", "10", "1120.00", "60.00");
+        long first = invoice(a[0], "2001-02-10 10:00", "1000.00", "120.00", "0", null);
+        // What OrderService.revise does in March: lines change in place, then void and reissue.
+        jdbc.update("update order_line set qty = 5, line_total = 560 where id = ?", a[1]);
+        jdbc.update("update invoice set status = 'VOID', voided_at = '2001-03-08 10:00'::timestamp at time zone "
+                + "'Asia/Manila' where id = ?", first);
+        long second = invoice(a[0], "2001-03-08 10:00", "500.00", "60.00", "0", null);
+        jdbc.update("update invoice set replaced_by_id = ? where id = ?", second, first);
+
+        assertLine(lines(pnl("2001-02")), "cogs", "600.00", "0.00", "600.00");
+        Map<String, JsonNode> mar = lines(pnl("2001-03"));
+        assertLine(mar, "cogs", "-300.00", "600.00", "300.00");
+        assertLine(mar, "sales", "-500.00", "1000.00", "500.00");
+    }
+
+    @Test
+    void sameMonthIssueVoidReissueCountsOnce() throws Exception {
+        long[] a = order("REGULAR", "2", "224.00", "60.00");
+        line(a[0], "1", "112.00", null);
+        long first = invoice(a[0], "2001-08-05 10:00", "300.00", "36.00", "0", "2001-08-10 09:00");
+        long second = invoice(a[0], "2001-08-10 09:00", "300.00", "36.00", "0", null);
+        jdbc.update("update invoice set replaced_by_id = ? where id = ?", second, first);
+
+        JsonNode report = pnl("2001-08");
+        Map<String, JsonNode> l = lines(report);
+        assertThat(l.get("sales").get("thisMonth").decimalValue()).isEqualByComparingTo("300.00");
+        assertThat(l.get("cogs").get("thisMonth").decimalValue()).isEqualByComparingTo("120.00");
+        assertThat(report.get("warnings").get("missingCostLines").asInt()).isEqualTo(1);
     }
 
     @Test

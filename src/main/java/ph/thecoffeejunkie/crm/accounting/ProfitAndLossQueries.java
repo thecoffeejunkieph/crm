@@ -27,11 +27,15 @@ import java.util.TreeSet;
 class ProfitAndLossQueries {
 
     private static final String IN_RANGE = "(%s at time zone 'Asia/Manila')::date between :from and :to";
-    /** Invoices issued in the range (+1, any status) and invoices voided in it (−1). */
-    private static final String SIGNED_INVOICES = "with inv as (select order_id, vatable_sales + vat_exempt_sales "
-            + "+ zero_rated_sales sales, 1 sign from invoice where " + IN_RANGE.formatted("issued_at")
-            + " union all select order_id, vatable_sales + vat_exempt_sales + zero_rated_sales, -1 from invoice "
-            + "where status = 'VOID' and " + IN_RANGE.formatted("voided_at") + ") ";
+    /**
+     * Invoices issued in the range (+1, any status) and invoices voided in it (−1). Cost is the one frozen on the
+     * invoice at issue: a later revision of the order's lines never moves an earlier month.
+     */
+    private static final String SIGNED_INVOICES = "with inv as (select vatable_sales + vat_exempt_sales "
+            + "+ zero_rated_sales sales, coalesce(cogs_amount, 0) cogs, 1 sign from invoice where "
+            + IN_RANGE.formatted("issued_at") + " union all select vatable_sales + vat_exempt_sales + zero_rated_sales, "
+            + "coalesce(cogs_amount, 0), -1 from invoice where status = 'VOID' and " + IN_RANGE.formatted("voided_at")
+            + ") ";
     /** Only refunds citing an invoice touch the P&L; the rest are cash only. */
     private static final String MONEY_REFUNDS = " from refund r join invoice i on i.id = r.invoice_id "
             + "where r.kind = 'MONEY_ONLY' and r.status = 'PAID' and r.paid_on between :from and :to";
@@ -90,9 +94,10 @@ class ProfitAndLossQueries {
         lines.add(line("net_income", "Net income before tax", "net_income", cols));
 
         MapSqlParameterSource month = range(m.atDay(1), m.atEndOfMonth());
-        int missingCost = jdbc.queryForObject("select count(*) from invoice join order_line l on l.order_id = "
-                + "invoice.order_id where l.unit_cost is null and " + IN_RANGE.formatted("issued_at"), month,
-                Integer.class);
+        // An invoice issued and voided in the same month cancels out, so its uncosted lines are not counted.
+        int missingCost = jdbc.queryForObject("select coalesce(sum(missing_cost_lines), 0) from invoice where "
+                + IN_RANGE.formatted("issued_at") + " and not (status = 'VOID' and "
+                + IN_RANGE.formatted("voided_at") + ")", month, Integer.class);
         int pending = jdbc.queryForObject("select count(*) from expense where status = 'PENDING' "
                 + "and spent_on between :from and :to", month, Integer.class);
         boolean closed = periods.isClosed(m);
@@ -108,8 +113,7 @@ class ProfitAndLossQueries {
         Map<String, BigDecimal> out = new HashMap<>();
         jdbc.query(SIGNED_INVOICES + "select "
                 + "(select coalesce(sum(sign * sales), 0) from inv) sales, "
-                + "(select coalesce(sum(inv.sign * l.unit_cost * l.qty), 0) from inv "
-                + "join order_line l on l.order_id = inv.order_id) cogs, "
+                + "(select coalesce(sum(sign * cogs), 0) from inv) cogs, "
                 + "(select coalesce(sum(" + EX_VAT.formatted("r.memo_tax_class", "r.amount", "r.amount") + "), 0)"
                 + MONEY_REFUNDS + ") money_returns, "
                 + "(select coalesce(sum(" + EX_VAT.formatted("l.tax_class", "rl.amount", "rl.amount") + "), 0)"

@@ -111,6 +111,18 @@ class InvoicesIT {
     }
 
     @Test
+    void issueAndReissueFreezeCostOfGoods() throws Exception {
+        long id = confirmedOrder();
+        jdbc.update("update order_line set unit_cost = 60.00 where order_id = ?", id);
+        long first = SalesFixture.id(issue(asRep, id).andExpect(status().isOk()));
+        jdbc.update("update order_line set unit_cost = null where order_id = ?", id);
+        long second = SalesFixture.id(reissue(asAdmin, id, "Wrong TIN").andExpect(status().isOk()));
+        String sql = "select cogs_amount || '|' || missing_cost_lines from invoice where id = ?";
+        assertThat(jdbc.queryForObject(sql, String.class, first)).isEqualTo("180.00|0");
+        assertThat(jdbc.queryForObject(sql, String.class, second)).isEqualTo("0.00|1");
+    }
+
+    @Test
     void dueDateFromTerms() throws Exception {
         long id = confirmedOrder();
         String due = LocalDate.now(ZoneId.of("Asia/Manila")).plusDays(30).toString();

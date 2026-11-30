@@ -37,6 +37,7 @@ Conventions as V30: identity bigint ids, `numeric(14,2)` money, `created_at`/`up
 - `cash_movement`: `account_id` (nullable = Unassigned), `occurred_on`, `direction` in `IN, OUT`, `amount > 0`, `activity` in `OPERATING, INVESTING, FINANCING, TRANSFER`, `line` (cash flow line, below), `source_type` in `CUSTOMER_PAYMENT, REFUND, SUPPLIER_PAYMENT, EXPENSE, AD_SPEND, TRANSFER, OWNER_ENTRY`, `source_id`, `description`, `reverses_id` (FK self, nullable), `reversed_by` (FK self, nullable), `created_by`, `created_at`. Partial unique index on (`source_type`, `source_id`, `direction`) where `reverses_id IS NULL AND reversed_by IS NULL`: one live posting per source and direction.
 - `accounting_period`: `month` (first of month, unique), `closed_at`, `closed_by`, `reopened_at`, `reopened_by`, `reopen_reason`. A month is closed when a row exists with `closed_at` set and no later reopen.
 - Constraint updates: `user_role.role` gains `ACCOUNTANT`; `Role` gains `ACCOUNTANT` (declared last). `document_counter` gains `EXPENSE`.
+- `invoice` gains `cogs_amount numeric(14,2)` and `missing_cost_lines int` (default 0), set by `InvoiceService` on every issue and reissue from the order's lines at that moment; existing invoices are backfilled from their order's current lines (V35).
 - Backfill (same migration): one `cash_movement` per existing VERIFIED payment (IN `cash_amount` on `received_on`), PAID refund (OUT on `paid_on`), supplier payment (OUT on `paid_on`) and ad spend row (OUT on the month's last day), all with `account_id` NULL.
 
 No `account_id` columns are added to `payment`, `refund`, `supplier_payment` or `ad_spend`: the account travels on the event and lives only on `cash_movement`.
@@ -117,7 +118,7 @@ Columns: this month, last month, change, year to date.
 - **Sales**: Σ (`vatable_sales + vat_exempt_sales + zero_rated_sales`) of invoices issued in the month (all statuses), minus the same for invoices voided in the month. A same-month issue and void cancel out. Shipping fees are already inside these figures.
 - **Less returns & allowances**: refunds paid in the month that have an `invoice_id`, ex-VAT. `MONEY_ONLY`: `amount`, ÷ 1.12 when `memo_tax_class = 'VATABLE'` and the cited invoice has `vat > 0`. `GOODS_RETURN`: Σ `refund_line.amount`, each ÷ 1.12 when its order line's `tax_class = 'VATABLE'` and the cited invoice has `vat > 0` (an exempt or zero-rated customer's invoice has no VAT to take out). Refunds without an invoice (money back on an order never invoiced) are cash only and do not touch the P&L.
 - **Net revenue** = Sales − returns.
-- **Cost of goods sold**: Σ `unit_cost × qty` over the order lines of invoices issued in the month, minus the same for invoices voided in the month, minus Σ `unit_cost × qty` of `RESTOCK` refund lines paid in the month. `DAMAGED` returns keep their cost.
+- **Cost of goods sold**: Σ `invoice.cogs_amount` of invoices issued in the month, minus the same for invoices voided in the month, minus Σ `unit_cost × qty` of `RESTOCK` refund lines paid in the month. `DAMAGED` returns keep their cost. Cost is frozen on the invoice at issue (`cogs_amount` = Σ `unit_cost × qty` of the order's lines with a cost, `missing_cost_lines` = lines without), so revising an order never changes an earlier month.
 - **Cost of sales expenses**: approved `COST_OF_SALES` expenses by `spent_on`, net of VAT, minus those voided in the month.
 - **Gross profit** = Net revenue − COGS − cost of sales expenses; **gross margin %**.
 - **Operating expenses**: one line per `OPERATING` category (same rule), plus **Advertising** = ad spend for the month.
@@ -125,7 +126,7 @@ Columns: this month, last month, change, year to date.
 - **Other income**: owner `OTHER_INCOME` entries in the month (minus voided). **Other expenses**: `OTHER` categories.
 - **Net income before tax** = Operating income + other income − other expenses.
 - `ASSET_PURCHASE` and `TAX_REMITTANCE` expenses are excluded.
-- Warnings: count of invoiced lines with null `unit_cost` (excluded from COGS), count of `PENDING` expenses dated in the month, "month not closed".
+- Warnings: count of invoiced lines with null `unit_cost` (Σ `missing_cost_lines` of invoices issued in the month and not voided in it; excluded from COGS), count of `PENDING` expenses dated in the month, "month not closed".
 
 ### Cash flow (`GET /api/accounting/reports/cash-flow?from=&to=`)
 
