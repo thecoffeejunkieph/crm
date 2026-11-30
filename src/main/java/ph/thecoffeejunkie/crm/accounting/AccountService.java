@@ -143,6 +143,10 @@ class AccountService {
         if (categories.existsByNameAndIdNot(name, id)) {
             throw invalid("name", "A category with this name already exists.");
         }
+        if (c.section != req.section() && jdbc.queryForObject("select count(*) from expense where category_id = :c "
+                + "and status <> 'PENDING'", Map.of("c", id), Integer.class) > 0) {
+            throw invalid("section", "This category already has posted expenses, so its section can't change.");
+        }
         c.name = name;
         c.section = req.section();
         c.updatedAt = Instant.now();

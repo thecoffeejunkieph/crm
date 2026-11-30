@@ -326,9 +326,17 @@ class ExpenseService {
         accounts.findAllById(rows.stream().map(e -> e.accountId).distinct().toList())
                 .forEach(a -> accountNames.put(a.id, a.name));
         Map<Long, String> people = users.displayNames(rows.stream().map(e -> e.recordedBy).distinct().toList());
+        Map<Long, String> suppliers = new HashMap<>();
+        List<Long> supplierIds = rows.stream().map(e -> e.supplierId).filter(java.util.Objects::nonNull).distinct().toList();
+        if (!supplierIds.isEmpty()) {
+            jdbc.query("select id, name from supplier where id in (" + String.join(",", supplierIds.stream()
+                    .map(String::valueOf).toList()) + ")", rs -> {
+                suppliers.put(rs.getLong(1), rs.getString(2));
+            });
+        }
         return rows.stream().map(e -> new ExpenseResponse(e.id, e.number, e.spentOn, e.categoryId,
                 cats.get(e.categoryId).name, cats.get(e.categoryId).section, e.description, e.accountId,
-                accountNames.get(e.accountId), e.method, e.supplierId, e.payeeName, e.payeeTin, e.orNumber,
+                accountNames.get(e.accountId), e.method, e.supplierId, suppliers.get(e.supplierId), e.payeeName, e.payeeTin, e.orNumber,
                 e.vatTreatment, e.grossAmount, e.netAmount, e.inputVat, e.ewtPct, e.ewtAmount, e.cashPaid, e.status,
                 presign(e.receiptKey), presign(e.form2307Key), e.rejectReason, e.voidReason, e.voidedOn,
                 e.recordedBy, people.get(e.recordedBy), e.version)).toList();

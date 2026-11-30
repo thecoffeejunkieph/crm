@@ -74,7 +74,7 @@ class AdSpendService {
         List<Long> removed = jdbc.queryForList("delete from ad_spend where source_id = :s and month = :month returning id",
                 Map.of("s", sourceId, "month", m.atDay(1)), Long.class);
         if (!removed.isEmpty()) {
-            events.publishEvent(new AdSpendCleared(removed.get(0)));
+            events.publishEvent(new AdSpendCleared(removed.get(0), m));
             audit.record(AuditAction.AD_SPEND_SET, "AD_SPEND", sourceId, "Cleared " + sourceName(sourceId)
                     + " ad spend for " + m.format(MONTH), null);
         }

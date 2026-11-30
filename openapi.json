@@ -1825,6 +1825,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "supplierName" : {
+            "type" : "string"
+          },
           "vatTreatment" : {
             "enum" : [ "VATABLE", "NON_VAT", "EXEMPT", "ZERO_RATED" ],
             "type" : "string"

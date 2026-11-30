@@ -220,6 +220,8 @@ class SecurityMatrixTest {
             Map.entry("POST /api/delivery-orders/{id}/pick", STAFF),
             Map.entry("POST /api/delivery-orders/{id}/dispatch", STAFF),
             Map.entry("POST /api/delivery-orders/{id}/deliver", STAFF),
+            Map.entry("POST /api/delivery-orders/{id}/shipping-method", STAFF),
+            Map.entry("GET /api/supplier-options", EnumSet.of(Who.ADMIN, Who.WAREHOUSE, Who.ACCOUNTANT)),
             Map.entry("GET /api/scan/{code}", STAFF),
             Map.entry("GET /api/labels", AW),
 

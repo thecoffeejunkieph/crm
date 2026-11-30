@@ -23,6 +23,6 @@ record ExpenseRequest(
         @Size(max = 50) String orNumber,
         @NotNull VatTreatment vatTreatment,
         @NotNull @Positive @Digits(integer = 12, fraction = 2) BigDecimal grossAmount,
-        @DecimalMin("0") @DecimalMax("100") BigDecimal ewtPct,
+        @DecimalMin("0") @DecimalMax("100") @Digits(integer = 3, fraction = 2) BigDecimal ewtPct,
         Long version) {
 }

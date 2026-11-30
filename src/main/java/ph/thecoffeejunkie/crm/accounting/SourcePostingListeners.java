@@ -19,9 +19,11 @@ class SourcePostingListeners {
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
 
     private final CashPosting posting;
+    private final Periods periods;
 
-    SourcePostingListeners(CashPosting posting) {
+    SourcePostingListeners(CashPosting posting, Periods periods) {
         this.posting = posting;
+        this.periods = periods;
     }
 
     @EventListener
@@ -55,6 +57,7 @@ class SourcePostingListeners {
 
     @EventListener
     void on(AdSpendSaved e) {
+        periods.requireOpen(e.month().atEndOfMonth(), "month"); // zero keeps the row but still moves the P&L
         posting.reverse(SourceType.AD_SPEND, e.adSpendId());
         if (e.amount().signum() > 0) {
             posting.post(new Posting(e.accountId(), e.month().atEndOfMonth(), "month", Direction.OUT, e.amount(),
@@ -65,6 +68,7 @@ class SourcePostingListeners {
 
     @EventListener
     void on(AdSpendCleared e) {
+        periods.requireOpen(e.month().atEndOfMonth(), "month");
         posting.reverse(SourceType.AD_SPEND, e.adSpendId());
     }
 }

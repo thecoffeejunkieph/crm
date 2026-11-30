@@ -10,9 +10,11 @@ import ph.thecoffeejunkie.crm.shared.ErrorCode;
 import ph.thecoffeejunkie.crm.shared.Role;
 import ph.thecoffeejunkie.crm.shared.Scope;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
@@ -29,8 +31,10 @@ class Periods {
     private final AccountingPeriodRepository periods;
     private final AuditLog audit;
     private final JdbcTemplate jdbc;
+    private final Clock clock;
 
-    Periods(AccountingPeriodRepository periods, AuditLog audit, JdbcTemplate jdbc) {
+    Periods(AccountingPeriodRepository periods, AuditLog audit, JdbcTemplate jdbc, Clock clock) {
+        this.clock = clock;
         this.periods = periods;
         this.audit = audit;
         this.jdbc = jdbc;
@@ -63,6 +67,9 @@ class Periods {
     @Transactional
     PeriodResponse close(Scope scope, YearMonth m) {
         Books.requireBooks(scope);
+        if (!m.isBefore(YearMonth.now(clock.withZone(ZoneId.of("Asia/Manila"))))) {
+            throw new DomainException(ErrorCode.INVALID_STATE, m.format(NAME) + " hasn't ended yet.");
+        }
         AccountingPeriod p = periods.findByMonth(m.atDay(1)).orElseGet(() -> {
             AccountingPeriod n = new AccountingPeriod();
             n.month = m.atDay(1);

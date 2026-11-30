@@ -76,7 +76,7 @@ No `account_id` columns are added to `payment`, `refund`, `supplier_payment` or 
 | Supplier payment recorded | new `SupplierPaymentRecorded(paymentId, supplierId, accountId, amount, paidOn)` | Payment form (required) | OUT on `paidOn` |
 | Supplier payment deleted | new `SupplierPaymentDeleted(paymentId)` | n/a | reversal dated today |
 | Ad spend saved/changed | new `AdSpendSaved(adSpendId, month, sourceName, amount, accountId)` | Ad spend form (required when amount > 0) | reverse the live posting (if any), then post OUT on month's last day when amount > 0 |
-| Ad spend cleared | new `AdSpendCleared(adSpendId)` | n/a | reversal dated today |
+| Ad spend cleared | new `AdSpendCleared(adSpendId, month)` | n/a | reversal dated today |
 | Expense approved (or saved by ADMIN/ACCOUNTANT) | internal | Expense form | OUT `cash_paid` on `spent_on` |
 | Expense voided | internal | n/a | reversal dated today |
 | Transfer / owner entry saved | internal | Form | per table above |
@@ -103,9 +103,9 @@ Reassigning Unassigned: ADMIN/ACCOUNTANT select movements with `account_id IS NU
 
 ## Month close
 
-- ADMIN/ACCOUNTANT close a month. Refused while any `PENDING` expense is dated in it.
+- ADMIN/ACCOUNTANT close a month. Refused while any `PENDING` expense is dated in it, and refused unless the month has ended (Manila time).
 - Only ADMIN reopens, with a reason; audited.
-- Closed months refuse new postings dated in them: payment verification, refund payout, supplier payment, ad spend, expenses, transfers, owner entries, reassignment.
+- Closed months refuse new postings dated in them: payment verification, refund payout, supplier payment, ad spend, expenses, transfers, owner entries, reassignment. Setting an ad spend to zero or clearing it is refused in a closed month too (the P&L reads ad spend directly), and a category's section is locked once any non-`PENDING` expense uses it (renaming stays allowed).
 
 ## Reports
 
