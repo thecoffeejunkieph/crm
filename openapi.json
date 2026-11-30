@@ -15,6 +15,39 @@
         "required" : [ "password", "token" ],
         "type" : "object"
       },
+      "AccountFlow" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "archived" : {
+            "type" : "boolean"
+          },
+          "closing" : {
+            "type" : "number"
+          },
+          "in" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "opening" : {
+            "type" : "number"
+          },
+          "out" : {
+            "type" : "number"
+          },
+          "transfersIn" : {
+            "type" : "number"
+          },
+          "transfersOut" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "AccountOption" : {
         "properties" : {
           "id" : {
@@ -693,6 +726,70 @@
           },
           "voidedOn" : {
             "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CashFlow" : {
+        "properties" : {
+          "accounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AccountFlow"
+            },
+            "type" : "array"
+          },
+          "closed" : {
+            "type" : "boolean"
+          },
+          "closing" : {
+            "type" : "number"
+          },
+          "financing" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CashFlowRow"
+            },
+            "type" : "array"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "investing" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CashFlowRow"
+            },
+            "type" : "array"
+          },
+          "netChange" : {
+            "type" : "number"
+          },
+          "opening" : {
+            "type" : "number"
+          },
+          "operating" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CashFlowRow"
+            },
+            "type" : "array"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CashFlowRow" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "line" : {
+            "enum" : [ "CUSTOMER_RECEIPTS", "SUPPLIER_PAYMENTS", "REFUNDS", "EXPENSES", "TAXES", "ADVERTISING", "OTHER_INCOME", "ASSET_PURCHASES", "OWNER_CAPITAL", "OWNER_DRAWINGS", "LOANS_IN", "LOAN_REPAYMENTS", "TRANSFER" ],
             "type" : "string"
           }
         },
@@ -6432,6 +6529,49 @@
         "tags" : [ "account-controller" ]
       }
     },
+    "/api/accounting/accounts/{id}/statement.csv" : {
+      "get" : {
+        "operationId" : "accountStatementCsv",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
     "/api/accounting/categories" : {
       "get" : {
         "operationId" : "listCategories",
@@ -7083,6 +7223,77 @@
           }
         },
         "tags" : [ "period-controller" ]
+      }
+    },
+    "/api/accounting/reports/cash-flow" : {
+      "get" : {
+        "operationId" : "cashFlow",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CashFlow"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "accounting-report-controller" ]
+      }
+    },
+    "/api/accounting/reports/cash-flow.csv" : {
+      "get" : {
+        "operationId" : "cashFlowCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "accounting-report-controller" ]
       }
     },
     "/api/accounting/reports/pnl" : {

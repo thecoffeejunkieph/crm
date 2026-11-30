@@ -224,6 +224,17 @@ class AccountService {
     }
 
     @Transactional
+    String statementCsv(Long id, LocalDate from, LocalDate to) {
+        AccountStatement s = statement(id, from, to);
+        List<List<?>> rows = new ArrayList<>();
+        s.lines().forEach(l -> rows.add(java.util.Arrays.asList(l.date(), l.description(), l.sourceType(),
+                l.movementId() == 0 ? null : l.sourceId(), l.in(), l.out(), l.balance())));
+        rows.add(0, java.util.Arrays.asList(from, "Balance brought forward", null, null, null, null, s.opening()));
+        audit.record(AuditAction.EXPORTED, "CASH_ACCOUNT", id, "Exported statement of " + s.accountName(), null);
+        return Csv.write(List.of("Date", "Description", "Source", "Source id", "In", "Out", "Balance"), rows);
+    }
+
+    @Transactional
     Map<String, Integer> assign(AssignRequest req) {
         Books.requireBooks(actor.scope());
         CashAccount a = accounts.findById(req.accountId())

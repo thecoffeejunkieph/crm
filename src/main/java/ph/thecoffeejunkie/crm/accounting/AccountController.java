@@ -2,6 +2,7 @@ package ph.thecoffeejunkie.crm.accounting;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -61,6 +62,14 @@ class AccountController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return service.statement("unassigned".equals(id) ? null : Long.valueOf(id), from, to);
+    }
+
+    @GetMapping("/accounts/{id}/statement.csv")
+    ResponseEntity<byte[]> accountStatementCsv(@PathVariable String id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return AccountingReportController.csv(service.statementCsv("unassigned".equals(id) ? null : Long.valueOf(id),
+                from, to), "statement-" + id + "-" + from + "-" + to + ".csv");
     }
 
     @PostMapping("/movements/assign")
