@@ -16,7 +16,7 @@ final class DealScopes {
         return switch (s.role()) {
             case ADMIN -> Specification.unrestricted();
             case SALES -> (r, q, cb) -> cb.equal(r.get("repId"), s.userId());
-            case WAREHOUSE -> (r, q, cb) -> cb.disjunction();
+            case WAREHOUSE, ACCOUNTANT -> (r, q, cb) -> cb.disjunction();
         };
     }
 

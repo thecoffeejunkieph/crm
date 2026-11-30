@@ -35,7 +35,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 @IntegrationTest
 class SecurityMatrixTest {
 
-    enum Who { ANON, ADMIN, SALES, WAREHOUSE, CUSTOMER }
+    enum Who { ANON, ADMIN, SALES, WAREHOUSE, ACCOUNTANT, CUSTOMER }
 
     private static final Set<Who> A = EnumSet.of(Who.ADMIN);
     private static final Set<Who> S = EnumSet.of(Who.SALES);
