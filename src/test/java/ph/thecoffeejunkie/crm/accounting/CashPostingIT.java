@@ -43,6 +43,8 @@ class CashPostingIT {
 
     @AfterEach
     void cleanUp() {
+        jdbc.update("delete from accounting_period where month = ?",
+                java.sql.Date.valueOf(LocalDate.now(ZoneId.of("Asia/Manila")).withDayOfMonth(1)));
         f.cleanUp();
     }
 
@@ -137,5 +139,30 @@ class CashPostingIT {
     @Test
     void reverseWithNothingLiveIsANoop() {
         assertEquals(Integer.valueOf(0), tx.execute(s -> posting.reverse(SourceType.REFUND, SOURCE.incrementAndGet())));
+    }
+
+    @Test
+    void reverseIsRefusedWhenTodaysMonthIsClosed() {
+        long src = SOURCE.incrementAndGet();
+        post(posting(account, LocalDate.of(2001, 2, 3), Direction.IN, "500.00", src));
+        jdbc.update("insert into accounting_period (month, closed_at) values (?, now())",
+                java.sql.Date.valueOf(LocalDate.now(ZoneId.of("Asia/Manila")).withDayOfMonth(1)));
+        DomainException e = assertThrows(DomainException.class, () -> tx.execute(s -> posting.reverse(SourceType.CUSTOMER_PAYMENT, src)));
+        assertEquals("date", firstError(e).get("field"));
+        assertEquals(1, rows(src));
+    }
+
+    @Test
+    void outAndInForTheSameSourceAreBothAllowed() {
+        long src = SOURCE.incrementAndGet();
+        post(posting(account, LocalDate.of(2001, 2, 3), Direction.OUT, "5.00", src));
+        post(posting(account, LocalDate.of(2001, 2, 3), Direction.IN, "5.00", src));
+        assertEquals(2, rows(src));
+    }
+
+    @Test
+    void postingOutsideATransactionIsRefused() {
+        assertThrows(org.springframework.transaction.IllegalTransactionStateException.class,
+                () -> posting.post(posting(account, LocalDate.of(2001, 2, 3), Direction.IN, "1", SOURCE.incrementAndGet())));
     }
 }

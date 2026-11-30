@@ -14,7 +14,7 @@ import java.time.ZoneId;
 
 /** The one door every money source posts through; always joins the source's own transaction. */
 @Service
-public class CashPosting {
+class CashPosting {
 
     private static final ZoneId MANILA = ZoneId.of("Asia/Manila");
 
@@ -34,7 +34,7 @@ public class CashPosting {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public long post(Posting p) {
+    long post(Posting p) {
         if (p.accountId() == null) {
             throw Periods.invalid("accountId", "Pick the account the money went through.");
         }
@@ -64,7 +64,7 @@ public class CashPosting {
 
     /** Writes the opposite of every live movement of the source, dated today; returns how many were reversed. */
     @Transactional(propagation = Propagation.MANDATORY)
-    public int reverse(SourceType t, long sourceId) {
+    int reverse(SourceType t, long sourceId) {
         var live = movements.findBySourceTypeAndSourceIdAndReversesIdIsNullAndReversedByIsNull(t, sourceId);
         if (live.isEmpty()) {
             return 0;

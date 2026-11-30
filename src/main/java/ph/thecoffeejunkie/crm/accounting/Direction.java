@@ -1,6 +1,6 @@
 package ph.thecoffeejunkie.crm.accounting;
 
-public enum Direction {
+enum Direction {
     IN, OUT;
 
     Direction opposite() {

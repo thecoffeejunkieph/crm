@@ -1,5 +1,5 @@
 package ph.thecoffeejunkie.crm.accounting;
 
-public enum Activity {
+enum Activity {
     OPERATING, INVESTING, FINANCING, TRANSFER
 }
