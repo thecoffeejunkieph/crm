@@ -91,19 +91,19 @@ class SecurityMatrixTest {
             Map.entry("POST /api/portal/quote-requests", CUSTOMER),
             Map.entry("GET /api/portal/orders/{orderId}/refunds/{id}/credit-memo.pdf", CUSTOMER),
 
-            Map.entry("GET /api/me", STAFF),
-            Map.entry("PUT /api/me", STAFF),
-            Map.entry("POST /api/me/password", STAFF),
-            Map.entry("PUT /api/me/avatar", STAFF),
-            Map.entry("DELETE /api/me/avatar", STAFF),
+            Map.entry("GET /api/me", ALL_STAFF),
+            Map.entry("PUT /api/me", ALL_STAFF),
+            Map.entry("POST /api/me/password", ALL_STAFF),
+            Map.entry("PUT /api/me/avatar", ALL_STAFF),
+            Map.entry("DELETE /api/me/avatar", ALL_STAFF),
             Map.entry("GET /api/v1/files/{*key}", STAFF),
-            Map.entry("GET /api/me/sessions", STAFF),
-            Map.entry("DELETE /api/me/sessions", STAFF),
-            Map.entry("DELETE /api/me/sessions/{hash}", STAFF),
-            Map.entry("POST /api/me/totp/setup", STAFF),
-            Map.entry("POST /api/me/totp/enable", STAFF),
+            Map.entry("GET /api/me/sessions", ALL_STAFF),
+            Map.entry("DELETE /api/me/sessions", ALL_STAFF),
+            Map.entry("DELETE /api/me/sessions/{hash}", ALL_STAFF),
+            Map.entry("POST /api/me/totp/setup", ALL_STAFF),
+            Map.entry("POST /api/me/totp/enable", ALL_STAFF),
             // Admins may not turn 2FA off (service rule, answered 403).
-            Map.entry("DELETE /api/me/totp", EnumSet.of(Who.SALES, Who.WAREHOUSE)),
+            Map.entry("DELETE /api/me/totp", EnumSet.of(Who.SALES, Who.WAREHOUSE, Who.ACCOUNTANT)),
 
             Map.entry("GET /api/admin/users", A),
             Map.entry("POST /api/admin/users", A),
@@ -333,11 +333,11 @@ class SecurityMatrixTest {
             Map.entry("POST /api/approvals/{id}/decision", A),
             Map.entry("POST /api/approvals/{id}/cancel", STAFF),
 
-            Map.entry("GET /api/notifications", STAFF),
-            Map.entry("GET /api/notifications/unread-count", STAFF),
-            Map.entry("POST /api/notifications/{id}/read", STAFF),
-            Map.entry("POST /api/notifications/read-all", STAFF),
-            Map.entry("GET /api/notifications/stream", STAFF));
+            Map.entry("GET /api/notifications", ALL_STAFF),
+            Map.entry("GET /api/notifications/unread-count", ALL_STAFF),
+            Map.entry("POST /api/notifications/{id}/read", ALL_STAFF),
+            Map.entry("POST /api/notifications/read-all", ALL_STAFF),
+            Map.entry("GET /api/notifications/stream", ALL_STAFF));
 
     // Personas are real rows: /api/me and the portal session guard look the principal up.
     private final String tag = "sm" + UUID.randomUUID().toString().substring(0, 8);

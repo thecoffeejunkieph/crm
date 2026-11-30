@@ -68,14 +68,14 @@ class SecurityConfig {
                     }
                     // Admins must reach enrolment before they hold a ROLE_ authority.
                     a.requestMatchers(HttpMethod.POST, "/api/me/totp/setup", "/api/me/totp/enable")
-                            .hasAnyAuthority("ENROL_2FA", "ROLE_ADMIN", "ROLE_SALES", "ROLE_WAREHOUSE");
+                            .hasAnyAuthority("ENROL_2FA", "ROLE_ADMIN", "ROLE_SALES", "ROLE_WAREHOUSE", "ROLE_ACCOUNTANT");
                     // Coarse role gates ahead of @PreAuthorize: argument validation runs before method security,
                     // so without these a forbidden caller would get a 400 instead of a 403.
                     a.requestMatchers("/api/admin/**", "/api/approvals/*/decision", "/api/insights/targets",
                                     "/api/insights/targets/**", "/api/insights/admin", "/api/insights/ad-spend",
                                     "/api/insights/ad-spend/**", "/api/insights/ad-performance").hasRole("ADMIN")
                             .requestMatchers("/api/suppliers", "/api/suppliers/**", "/api/purchasing/**").hasRole("ADMIN")
-                            .requestMatchers(HttpMethod.GET, "/api/supplier-options").hasAnyRole("ADMIN", "WAREHOUSE")
+                            .requestMatchers(HttpMethod.GET, "/api/supplier-options").hasAnyRole("ADMIN", "WAREHOUSE", "ACCOUNTANT")
                             // writes are ADMIN here, not only in the service: @Valid would otherwise answer 400 before a role check
                             .requestMatchers(HttpMethod.POST, "/api/purchase-orders", "/api/purchase-orders/*/cancel",
                                     "/api/purchase-orders/*/close").hasRole("ADMIN")
@@ -112,7 +112,10 @@ class SecurityConfig {
                             .hasAnyRole("ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT")
                             .requestMatchers("/api/accounting/expenses", "/api/accounting/expenses/**")
                             .hasAnyRole("ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT")
-                            .requestMatchers("/api/accounting/**").hasAnyRole("ADMIN", "ACCOUNTANT");
+                            .requestMatchers("/api/accounting/**").hasAnyRole("ADMIN", "ACCOUNTANT")
+                            // ACCOUNTANT is kept out of the /api/** catch-all and reaches only these.
+                            .requestMatchers("/api/me", "/api/me/**", "/api/notifications/**")
+                            .hasAnyRole("ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT");
                     a.requestMatchers("/api/portal/**").hasRole("CUSTOMER")
                             .requestMatchers("/api/**").hasAnyRole("ADMIN", "SALES", "WAREHOUSE")
                             .anyRequest().permitAll();
