@@ -25,7 +25,10 @@ import ph.thecoffeejunkie.crm.shared.SortRequest;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,10 +56,11 @@ class ExpenseService {
     private final CurrentActor actor;
     private final Users users;
     private final JdbcTemplate jdbc;
+    private final Clock clock;
 
     ExpenseService(ExpenseRepository repo, ExpenseCategoryRepository categories, CashAccountRepository accounts,
                    CashPosting posting, Periods periods, DocumentCounters counters, Notifications notifications,
-                   StorageService storage, AuditLog audit, CurrentActor actor, Users users, JdbcTemplate jdbc) {
+                   StorageService storage, AuditLog audit, CurrentActor actor, Users users, JdbcTemplate jdbc, Clock clock) {
         this.repo = repo;
         this.categories = categories;
         this.accounts = accounts;
@@ -69,6 +73,7 @@ class ExpenseService {
         this.actor = actor;
         this.users = users;
         this.jdbc = jdbc;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -137,6 +142,84 @@ class ExpenseService {
         repo.delete(e);
         repo.flush();
         audit.record(AuditAction.EXPENSE_DELETED, ENTITY, id, "Deleted expense " + e.number, null);
+    }
+
+    /** ADMIN only. Posts like a books-role expense; a closed month refuses it and the expense stays PENDING. */
+    @Transactional
+    ExpenseResponse approve(Scope s, long id, ApproveExpenseRequest req) {
+        requireAdmin(s, "approve");
+        Expense e = pendingForDecision(id, req.version());
+        e.status = ExpenseStatus.APPROVED;
+        e.approvedBy = s.userId();
+        e.approvedAt = Instant.now();
+        e.updatedAt = Instant.now();
+        repo.saveAndFlush(e);
+        post(e, categories.findById(e.categoryId).orElseThrow());
+        audit.record(AuditAction.EXPENSE_APPROVED, ENTITY, id, "Approved expense " + e.number, null);
+        return toResponses(List.of(e)).getFirst();
+    }
+
+    /** ADMIN only. Nothing is posted; the recorder is told why. */
+    @Transactional
+    ExpenseResponse reject(Scope s, long id, RejectExpenseRequest req) {
+        requireAdmin(s, "reject");
+        String reason = cleanReason(req.reason());
+        Expense e = pendingForDecision(id, req.version());
+        e.status = ExpenseStatus.REJECTED;
+        e.rejectReason = reason;
+        e.updatedAt = Instant.now();
+        repo.saveAndFlush(e);
+        notifications.toUser(e.recordedBy, NotificationType.EXPENSE_REJECTED, ENTITY, id,
+                "Expense rejected", e.number + ": " + reason);
+        audit.record(AuditAction.EXPENSE_REJECTED, ENTITY, id, "Rejected expense " + e.number + ": " + reason, null);
+        return toResponses(List.of(e)).getFirst();
+    }
+
+    /** Books roles. Reverses the posting, dated today; the expense keeps its own date. */
+    @Transactional
+    ExpenseResponse voidExpense(Scope s, long id, VoidRequest req) {
+        Books.requireBooks(s);
+        String reason = cleanReason(req.reason());
+        Expense e = visible(id);
+        if (e.status != ExpenseStatus.APPROVED) {
+            throw new DomainException(ErrorCode.INVALID_STATE, "Only an approved expense can be voided.");
+        }
+        posting.reverse(SourceType.EXPENSE, id);
+        e.status = ExpenseStatus.VOID;
+        e.voidReason = reason;
+        e.voidedOn = LocalDate.now(clock.withZone(ZoneId.of("Asia/Manila")));
+        e.updatedAt = Instant.now();
+        repo.saveAndFlush(e);
+        audit.record(AuditAction.EXPENSE_VOIDED, ENTITY, id, "Voided expense " + e.number + ": " + reason, null);
+        return toResponses(List.of(e)).getFirst();
+    }
+
+    private static void requireAdmin(Scope s, String verb) {
+        if (!s.has(Role.ADMIN)) {
+            throw new DomainException(ErrorCode.FORBIDDEN, "Only an administrator can " + verb + " an expense.");
+        }
+    }
+
+    private static String cleanReason(String raw) {
+        String reason = raw == null ? "" : raw.trim();
+        if (reason.isEmpty() || reason.length() > 500) {
+            throw Periods.invalid("reason", "Give a reason of up to 500 characters.");
+        }
+        return reason;
+    }
+
+    private Expense pendingForDecision(long id, Long version) {
+        Expense e = visible(id);
+        if (version == null) {
+            throw Periods.invalid("version", "Version is required.");
+        }
+        if (version != e.version) {
+            throw new DomainException(ErrorCode.STALE_VERSION, "Expense changed; reload it.");
+        }
+        if (e.status != ExpenseStatus.PENDING) {
+            throw new DomainException(ErrorCode.INVALID_STATE, "Only a pending expense can be decided.");
+        }
+        return e;
     }
 
     @Transactional

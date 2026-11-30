@@ -73,4 +73,20 @@ class ExpenseController {
     ExpenseResponse attachExpenseForm2307(@PathVariable long id, @RequestPart("file") MultipartFile file) {
         return service.attach2307(id, file);
     }
+
+    // No @Valid: the service checks the role first so a non-admin gets 403 rather than 400.
+    @PostMapping("/{id}/approve")
+    ExpenseResponse approveExpense(@PathVariable long id, @RequestBody ApproveExpenseRequest req) {
+        return service.approve(actor.scope(), id, req);
+    }
+
+    @PostMapping("/{id}/reject")
+    ExpenseResponse rejectExpense(@PathVariable long id, @RequestBody RejectExpenseRequest req) {
+        return service.reject(actor.scope(), id, req);
+    }
+
+    @PostMapping("/{id}/void")
+    ExpenseResponse voidExpense(@PathVariable long id, @RequestBody VoidRequest req) {
+        return service.voidExpense(actor.scope(), id, req);
+    }
 }
