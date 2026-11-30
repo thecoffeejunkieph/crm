@@ -140,6 +140,34 @@ class CashFlowIT {
         assertThat(cf.get("closed").asBoolean()).isFalse();
     }
 
+    private BigDecimal statementClosing(long id) throws Exception {
+        return JSON.readTree(mvc.perform(get("/api/accounting/accounts/" + id + "/statement?" + MARCH).with(admin))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
+                .get("closing").decimalValue();
+    }
+
+    @Test
+    void closingsMatchStatements() throws Exception {
+        JsonNode cf = flow(MARCH);
+        for (long id : new long[] {bank, cash}) {
+            assertThat(account(cf, id).get("closing").decimalValue()).isEqualByComparingTo(statementClosing(id));
+        }
+    }
+
+    @Test
+    void accountOpenedMidRangeKeepsItsOpeningBalance() throws Exception {
+        for (String opened : new String[] {"2001-03-10", "2001-03-01"}) {
+            long acct = f.account("Mid" + opened, "10000", LocalDate.parse(opened));
+            jdbc.update("insert into cash_movement (account_id, occurred_on, direction, amount, activity, line, "
+                    + "source_type, source_id, description) values (?, '2001-03-15', 'IN', 500, 'OPERATING', "
+                    + "'CUSTOMER_RECEIPTS', 'CUSTOMER_PAYMENT', ?, ?)", acct, source++, f.tag + "mid");
+            JsonNode a = account(flow(MARCH), acct);
+            assertThat(a.get("opening").decimalValue()).isEqualByComparingTo("10000.00");
+            assertThat(a.get("closing").decimalValue()).isEqualByComparingTo("10500.00");
+            assertThat(a.get("closing").decimalValue()).isEqualByComparingTo(statementClosing(acct));
+        }
+    }
+
     @Test
     void totalsTieOut() throws Exception {
         JsonNode cf = flow(MARCH);

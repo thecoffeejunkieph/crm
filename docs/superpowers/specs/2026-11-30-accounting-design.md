@@ -130,7 +130,7 @@ Columns: this month, last month, change, year to date.
 
 ### Cash flow (`GET /api/accounting/reports/cash-flow?from=&to=`)
 
-- Opening cash = Σ over accounts of `opening_balance` (if `opening_date < from`) + movements dated before `from`, plus the Unassigned movements before `from`.
+- Opening cash = Σ over accounts of `opening_balance` (if `opening_date <= to`; an account opened inside the range shows its opening balance under opening cash) + movements dated before `from`, plus the Unassigned movements before `from`.
 - Operating, investing, financing sections, one row per `line`, IN positive and OUT negative, from movements in the range. `TRANSFER` rows are excluded from the sections.
 - Net change in cash; closing cash = opening + net change.
 - Per-account table: opening, in, out, transfers in, transfers out, closing; includes an Unassigned row. Σ closing = closing cash.

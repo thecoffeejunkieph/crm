@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /**
  * The direct-method cash flow, computed on read from {@code cash_movement} (spec "Cash flow"). An account's opening
- * balance counts only when its opening date is before {@code from}.
+ * balance counts when its opening date is on or before {@code to}.
  */
 @Component
 class CashFlowQueries {
@@ -29,7 +29,7 @@ class CashFlowQueries {
             + "'TRANSFER' and " + IN_RANGE + "), 0.00) ";
     /** Every account plus a synthetic Unassigned one (null id), each with its movements up to {@code to}. */
     private static final String ACCOUNTS = "select a.id, a.name, a.archived_at is not null archived, "
-            + "(case when a.opening_date < :from then a.opening_balance else 0.00 end) "
+            + "(case when a.opening_date <= :to then a.opening_balance else 0.00 end) "
             + "+ coalesce(sum(" + SIGNED + ") filter (where m.occurred_on < :from), 0.00) opening, "
             + SUM.formatted("IN", "<>") + "in_, " + SUM.formatted("OUT", "<>") + "out_, "
             + SUM.formatted("IN", "=") + "tin, " + SUM.formatted("OUT", "=") + "tout "
