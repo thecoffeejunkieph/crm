@@ -71,6 +71,12 @@ class Periods {
         if (p.closedAt != null) {
             throw new DomainException(ErrorCode.INVALID_STATE, m.format(NAME) + " is already closed.");
         }
+        int pending = jdbc.queryForObject("select count(*) from expense where status = 'PENDING' "
+                + "and spent_on between ? and ?", Integer.class, m.atDay(1), m.atEndOfMonth());
+        if (pending > 0) {
+            throw new DomainException(ErrorCode.INVALID_STATE, pending + " expenses dated in " + m.format(NAME)
+                    + " are waiting for approval.");
+        }
         p.closedAt = Instant.now();
         p.closedBy = scope.userId();
         periods.saveAndFlush(p);

@@ -141,6 +141,18 @@ class SecurityMatrixTest {
             Map.entry("POST /api/accounting/transfers/{id}/void", BOOKS),
             Map.entry("POST /api/accounting/owner-entries", BOOKS),
             Map.entry("POST /api/accounting/owner-entries/{id}/void", BOOKS),
+            Map.entry("GET /api/accounting/expenses", ALL_STAFF),
+            Map.entry("POST /api/accounting/expenses", ALL_STAFF),
+            Map.entry("GET /api/accounting/expenses/{id}", ALL_STAFF),
+            Map.entry("PUT /api/accounting/expenses/{id}", ALL_STAFF),
+            Map.entry("DELETE /api/accounting/expenses/{id}", ALL_STAFF),
+            Map.entry("PUT /api/accounting/expenses/{id}/receipt", ALL_STAFF),
+            Map.entry("PUT /api/accounting/expenses/{id}/form-2307", ALL_STAFF),
+            // approve/reject: ACCOUNTANT passes the HTTP gate but the service answers 403, so only ADMIN is "allowed".
+            Map.entry("POST /api/accounting/expenses/{id}/approve", A),
+            Map.entry("POST /api/accounting/expenses/{id}/reject", A),
+            // void: the service answers 403 to non-books roles.
+            Map.entry("POST /api/accounting/expenses/{id}/void", BOOKS),
             Map.entry("GET /api/suppliers", A),
             Map.entry("GET /api/suppliers/{id}", A),
             Map.entry("POST /api/suppliers", A),

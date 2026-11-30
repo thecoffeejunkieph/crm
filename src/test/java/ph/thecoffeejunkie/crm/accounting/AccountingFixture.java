@@ -55,6 +55,12 @@ final class AccountingFixture {
     }
 
     void cleanUp() {
+        String mine = "select id from cash_account where name like ?";
+        jdbc.update("delete from notification where entity_type = 'EXPENSE' and entity_id in "
+                + "(select id from expense where account_id in (" + mine + "))", tag + "%");
+        jdbc.update("delete from cash_movement where source_type = 'EXPENSE' and source_id in "
+                + "(select id from expense where account_id in (" + mine + "))", tag + "%");
+        jdbc.update("delete from expense where account_id in (" + mine + ")", tag + "%");
         jdbc.update("delete from cash_movement where account_id in (select id from cash_account where name like ?)", tag + "%");
         jdbc.update("delete from cash_transfer where from_account_id in (select id from cash_account where name like ?)", tag + "%");
         jdbc.update("delete from owner_entry where account_id in (select id from cash_account where name like ?)", tag + "%");
