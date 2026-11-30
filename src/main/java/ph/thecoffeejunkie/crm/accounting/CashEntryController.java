@@ -22,7 +22,7 @@ class CashEntryController {
 
     @PostMapping("/transfers")
     @ResponseStatus(HttpStatus.CREATED)
-    CashEntryResponse transfer(@Valid @RequestBody TransferRequest req) {
+    CashEntryResponse createTransfer(@Valid @RequestBody TransferRequest req) {
         return service.transfer(req);
     }
 
@@ -33,7 +33,7 @@ class CashEntryController {
 
     @PostMapping("/owner-entries")
     @ResponseStatus(HttpStatus.CREATED)
-    CashEntryResponse ownerEntry(@Valid @RequestBody OwnerEntryRequest req) {
+    CashEntryResponse createOwnerEntry(@Valid @RequestBody OwnerEntryRequest req) {
         return service.ownerEntry(req);
     }
 

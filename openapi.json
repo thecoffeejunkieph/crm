@@ -6097,7 +6097,7 @@
     },
     "/api/accounting/owner-entries" : {
       "post" : {
-        "operationId" : "ownerEntry",
+        "operationId" : "createOwnerEntry",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -6254,7 +6254,7 @@
     },
     "/api/accounting/transfers" : {
       "post" : {
-        "operationId" : "transfer",
+        "operationId" : "createTransfer",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -13550,7 +13550,7 @@
     },
     "/api/transfers/{id}.pdf" : {
       "get" : {
-        "operationId" : "transfer_1",
+        "operationId" : "transfer",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
