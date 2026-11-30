@@ -56,6 +56,7 @@ final class AccountingFixture {
 
     void cleanUp() {
         jdbc.update("delete from cash_movement where account_id in (select id from cash_account where name like ?)", tag + "%");
+        jdbc.update("delete from accounting_period where month between '2001-01-01' and '2001-12-01'");
         jdbc.update("delete from cash_account where name like ?", tag + "%");
         jdbc.update("delete from expense_category where name like ?", tag + "%");
         jdbc.update("delete from user_role where user_id in (select id from app_user where email like ?)", tag + "%");

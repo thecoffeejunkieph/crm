@@ -129,6 +129,10 @@ class SecurityMatrixTest {
             Map.entry("PUT /api/accounting/accounts/{id}", BOOKS),
             Map.entry("POST /api/accounting/accounts/{id}/archive", BOOKS),
             Map.entry("GET /api/accounting/account-options", ALL_STAFF),
+            Map.entry("GET /api/accounting/periods", BOOKS),
+            Map.entry("POST /api/accounting/periods/{month}/close", BOOKS),
+            // ACCOUNTANT passes the HTTP gate but the service answers 403, so only ADMIN is "allowed" here.
+            Map.entry("POST /api/accounting/periods/{month}/reopen", A),
             Map.entry("GET /api/accounting/categories", ALL_STAFF),
             Map.entry("POST /api/accounting/categories", BOOKS),
             Map.entry("PUT /api/accounting/categories/{id}", BOOKS),
