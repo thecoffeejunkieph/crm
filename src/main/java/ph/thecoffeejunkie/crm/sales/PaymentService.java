@@ -62,6 +62,9 @@ class PaymentService {
     /** Recorded by an admin: VERIFIED at once. By anyone else: PENDING and settling nothing until an admin confirms it. */
     @Transactional
     PaymentResponse record(Scope s, long orderId, PaymentRequest req, MultipartFile proof) {
+        if (s.isAdmin() && req.accountId() == null) {
+            throw OrderService.invalid("accountId", "Pick the account the money went into.");
+        }
         SalesOrder o = access.findVisibleForUpdate(orderId, s);
         OrderStateMachine.require(o.status, OrderAction.RECORD_PAYMENT);
         Payment p = newPayment(o, req);
@@ -81,7 +84,7 @@ class PaymentService {
         audit.record(AuditAction.PAYMENT_RECORDED, OrderService.ENTITY, o.id, "Recorded payment of "
                 + p.amount().toPlainString() + " (" + p.method + ")" + (s.isAdmin() ? "" : ", awaiting admin confirmation"), null);
         if (s.isAdmin()) {
-            verified(o, p);
+            verified(o, p, req.accountId());
         } else {
             submitted(o, p);
         }
@@ -107,7 +110,7 @@ class PaymentService {
     }
 
     @Transactional
-    PaymentResponse verify(Scope s, long paymentId, long version) {
+    PaymentResponse verify(Scope s, long paymentId, long version, long accountId) {
         Payment p = find(paymentId);
         SalesOrder o = access.findVisibleForUpdate(p.orderId, s);
         requirePending(p, version);
@@ -120,7 +123,7 @@ class PaymentService {
         repo.saveAndFlush(p);
         audit.record(AuditAction.PAYMENT_VERIFIED, OrderService.ENTITY, o.id,
                 "Verified payment of " + p.amount().toPlainString(), null);
-        verified(o, p);
+        verified(o, p, accountId);
         return toResponse(p);
     }
 
@@ -144,10 +147,11 @@ class PaymentService {
                 "Payment to verify for " + o.number, label(p));
     }
 
-    private void verified(SalesOrder o, Payment p) {
+    private void verified(SalesOrder o, Payment p, long accountId) {
         notifications.toUser(OrderStockMapper.rep(o), NotificationType.PAYMENT_VERIFIED, OrderService.ENTITY, o.id,
                 "Payment verified for " + o.number, label(p));
-        events.publishEvent(new PaymentVerified(o.id, p.id, o.repId, p.verifiedAt));
+        events.publishEvent(new PaymentVerified(o.id, p.id, o.repId, p.verifiedAt, accountId,
+                p.cashAmount, p.receivedOn, o.number));
     }
 
     private static String label(Payment p) {

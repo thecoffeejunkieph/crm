@@ -3419,6 +3419,10 @@
       },
       "PaymentRequest" : {
         "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "cashAmount" : {
             "type" : "number"
           },
@@ -4427,6 +4431,10 @@
       },
       "RefundPayoutRequest" : {
         "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "method" : {
             "enum" : [ "CASH", "BANK_TRANSFER", "CHECK", "GCASH", "CARD", "OTHER" ],
             "type" : "string"
@@ -4443,7 +4451,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "method", "paidOn", "version" ],
+        "required" : [ "accountId", "method", "paidOn", "version" ],
         "type" : "object"
       },
       "RefundRequest" : {
@@ -5696,6 +5704,20 @@
             "type" : "array"
           }
         },
+        "type" : "object"
+      },
+      "VerifyPaymentRequest" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "accountId", "version" ],
         "type" : "object"
       },
       "WarehouseInsights" : {
@@ -10703,7 +10725,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/TransitionRequest"
+                "$ref" : "#/components/schemas/VerifyPaymentRequest"
               }
             }
           },

@@ -84,7 +84,7 @@ class CreditMemoIT {
     private long paid(String amount) throws Exception {
         long id = approved(amount);
         long version = jdbc.queryForObject("select version from refund where id = ?", Long.class, id);
-        String json = "{\"method\":\"CASH\",\"paidOn\":\"" + java.time.LocalDate.now() + "\",\"version\":" + version + "}";
+        String json = "{\"method\":\"CASH\",\"paidOn\":\"" + java.time.LocalDate.now() + "\",\"accountId\":" + f.account() + ",\"version\":" + version + "}";
         mvc.perform(multipart("/api/refunds/" + id + "/payout")
                 .file(new MockMultipartFile("payout", "", "application/json", json.getBytes()))
                 .header("Idempotency-Key", UUID.randomUUID().toString()).with(csrf(mvc)).with(asAdmin))
@@ -125,7 +125,7 @@ class CreditMemoIT {
                         + ",\"warehouseId\":" + wh + ",\"qty\":1,\"disposition\":\"RESTOCK\"}]}")
                 .header("Idempotency-Key", UUID.randomUUID().toString()).with(asAdmin)).andExpect(status().isCreated()));
         long version = jdbc.queryForObject("select version from refund where id = ?", Long.class, id);
-        String json = "{\"method\":\"CASH\",\"paidOn\":\"" + java.time.LocalDate.now() + "\",\"version\":" + version + "}";
+        String json = "{\"method\":\"CASH\",\"paidOn\":\"" + java.time.LocalDate.now() + "\",\"accountId\":" + f.account() + ",\"version\":" + version + "}";
         mvc.perform(multipart("/api/refunds/" + id + "/payout")
                 .file(new MockMultipartFile("payout", "", "application/json", json.getBytes()))
                 .header("Idempotency-Key", UUID.randomUUID().toString()).with(csrf(mvc)).with(asAdmin))
