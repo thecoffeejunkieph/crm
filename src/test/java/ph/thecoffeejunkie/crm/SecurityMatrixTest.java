@@ -42,6 +42,8 @@ class SecurityMatrixTest {
     private static final Set<Who> AS = EnumSet.of(Who.ADMIN, Who.SALES);
     private static final Set<Who> AW = EnumSet.of(Who.ADMIN, Who.WAREHOUSE);
     private static final Set<Who> STAFF = EnumSet.of(Who.ADMIN, Who.SALES, Who.WAREHOUSE);
+    private static final Set<Who> BOOKS = EnumSet.of(Who.ADMIN, Who.ACCOUNTANT);
+    private static final Set<Who> ALL_STAFF = EnumSet.of(Who.ADMIN, Who.SALES, Who.WAREHOUSE, Who.ACCOUNTANT);
     private static final Set<Who> PUBLIC = EnumSet.allOf(Who.class);
     private static final Set<Who> CUSTOMER = EnumSet.of(Who.CUSTOMER);
     /** Needs a PRE_2FA partial session, which none of the personas holds: everyone is turned away with 401. */
@@ -122,6 +124,15 @@ class SecurityMatrixTest {
             Map.entry("PUT /api/warehouses/{id}", A),
             Map.entry("POST /api/warehouses/{id}/archive", A),
 
+            Map.entry("GET /api/accounting/accounts", BOOKS),
+            Map.entry("POST /api/accounting/accounts", BOOKS),
+            Map.entry("PUT /api/accounting/accounts/{id}", BOOKS),
+            Map.entry("POST /api/accounting/accounts/{id}/archive", BOOKS),
+            Map.entry("GET /api/accounting/account-options", ALL_STAFF),
+            Map.entry("GET /api/accounting/categories", ALL_STAFF),
+            Map.entry("POST /api/accounting/categories", BOOKS),
+            Map.entry("PUT /api/accounting/categories/{id}", BOOKS),
+            Map.entry("POST /api/accounting/categories/{id}/archive", BOOKS),
             Map.entry("GET /api/suppliers", A),
             Map.entry("GET /api/suppliers/{id}", A),
             Map.entry("POST /api/suppliers", A),

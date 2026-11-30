@@ -107,6 +107,12 @@ class SecurityConfig {
                             .requestMatchers(HttpMethod.POST, "/api/payments/*/verify", "/api/payments/*/reject").hasRole("ADMIN")
                             .requestMatchers("/api/customers/**", "/api/orders/**", "/api/payments/**", "/api/refunds/**", "/api/invoices/**",
                                     "/api/reports/**").hasAnyRole("ADMIN", "SALES");
+                    // Accounting: pickers and expense submission for all staff, the books for ADMIN and ACCOUNTANT.
+                    a.requestMatchers(HttpMethod.GET, "/api/accounting/account-options", "/api/accounting/categories")
+                            .hasAnyRole("ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT")
+                            .requestMatchers("/api/accounting/expenses", "/api/accounting/expenses/**")
+                            .hasAnyRole("ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT")
+                            .requestMatchers("/api/accounting/**").hasAnyRole("ADMIN", "ACCOUNTANT");
                     a.requestMatchers("/api/portal/**").hasRole("CUSTOMER")
                             .requestMatchers("/api/**").hasAnyRole("ADMIN", "SALES", "WAREHOUSE")
                             .anyRequest().permitAll();
