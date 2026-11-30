@@ -155,6 +155,8 @@ class SecurityMatrixTest {
             Map.entry("POST /api/accounting/expenses/{id}/reject", A),
             // void: the service answers 403 to non-books roles.
             Map.entry("POST /api/accounting/expenses/{id}/void", BOOKS),
+            Map.entry("GET /api/accounting/reports/pnl", BOOKS),
+            Map.entry("GET /api/accounting/reports/pnl.csv", BOOKS),
             Map.entry("GET /api/suppliers", A),
             Map.entry("GET /api/suppliers/{id}", A),
             Map.entry("POST /api/suppliers", A),

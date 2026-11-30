@@ -3885,6 +3885,32 @@
         "required" : [ "lines" ],
         "type" : "object"
       },
+      "PnlLine" : {
+        "properties" : {
+          "change" : {
+            "type" : "number"
+          },
+          "group" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "lastMonth" : {
+            "type" : "number"
+          },
+          "thisMonth" : {
+            "type" : "number"
+          },
+          "ytd" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "PoLineRequest" : {
         "properties" : {
           "productId" : {
@@ -4587,6 +4613,26 @@
           },
           "value" : {
             "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "ProfitAndLoss" : {
+        "properties" : {
+          "closed" : {
+            "type" : "boolean"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PnlLine"
+            },
+            "type" : "array"
+          },
+          "month" : {
+            "type" : "string"
+          },
+          "warnings" : {
+            "$ref" : "#/components/schemas/Warnings"
           }
         },
         "type" : "object"
@@ -6194,6 +6240,22 @@
           }
         },
         "type" : "object"
+      },
+      "Warnings" : {
+        "properties" : {
+          "missingCostLines" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "monthOpen" : {
+            "type" : "boolean"
+          },
+          "pendingExpenses" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
       }
     }
   },
@@ -7021,6 +7083,59 @@
           }
         },
         "tags" : [ "period-controller" ]
+      }
+    },
+    "/api/accounting/reports/pnl" : {
+      "get" : {
+        "operationId" : "profitAndLoss",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfitAndLoss"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "accounting-report-controller" ]
+      }
+    },
+    "/api/accounting/reports/pnl.csv" : {
+      "get" : {
+        "operationId" : "profitAndLossCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "accounting-report-controller" ]
       }
     },
     "/api/accounting/transfers" : {
