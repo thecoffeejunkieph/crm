@@ -18,7 +18,7 @@ Track what the business spends next to what it already sells, so that at month e
 | Expense detail | BIR-ready: payee + TIN, OR/invoice no., VAT treatment, input VAT, EWT and 2307. Only date, category, amount, account required. |
 | Who records | Anyone. SALES/WAREHOUSE entries need ADMIN approval; ADMIN/ACCOUNTANT entries post directly. |
 | New role | `ACCOUNTANT`: full accounting access, no sales/purchasing writes, 2FA required. |
-| Structure | New Spring Modulith module `accounting`. It listens to events from `sales`, `purchasing`, `insights` and uses `approvals`, `attachments`, `notifications`, `audit`. Nothing depends on it. |
+| Structure | New Spring Modulith module `accounting`. It listens to events from `sales`, `purchasing`, `insights` and uses `files` (receipts), `notifications`, `audit`, `shared`. Nothing depends on it. |
 | Corrections | Posted rows are never edited. Voids/deletes post a reversal dated the day they happen, and count in that day's month, so closed months never change. |
 
 ## Out of scope (v1)
@@ -29,14 +29,14 @@ Balance sheet and trial balance, double-entry journal, depreciation, payroll, VA
 
 Conventions as V30: identity bigint ids, `numeric(14,2)` money, `created_at`/`updated_at`/`version` on mutable tables. All dates are business dates in `SalesTime.MANILA`.
 
-- `cash_account`: `name` (unique), `kind` in `CASH, BANK, E_WALLET`, `opening_balance` (default 0, may be negative), `opening_date`, `archived_at`.
+- `cash_account`: `name` (unique), `kind` in `CASH, BANK, E_WALLET`, `opening_balance` (default 0, may be negative), `opening_date`, `archived_at`. Opening balance and date can't change once the account has movements.
 - `expense_category`: `name` (unique), `section` in `COST_OF_SALES, OPERATING, OTHER, ASSET_PURCHASE, TAX_REMITTANCE`, `archived_at`. Seeded: Rent, Salaries & wages, Utilities, Delivery & freight, Fuel & transport, Supplies, Bank charges, Professional fees, Taxes & licenses, Repairs & maintenance, Other (all `OPERATING`); Freight-in (`COST_OF_SALES`); Equipment (`ASSET_PURCHASE`); VAT payment, EWT remittance, Income tax (`TAX_REMITTANCE`).
-- `expense`: `number` (unique, `EXP-` sequence like other documents), `spent_on`, `category_id`, `description`, `account_id` (required), `method` (`PaymentMethod` values), `supplier_id` (FK, nullable) or `payee_name` + `payee_tin`, `or_number`, `vat_treatment` in `VATABLE, NON_VAT, EXEMPT, ZERO_RATED`, `gross_amount > 0`, `net_amount`, `input_vat`, `ewt_pct` (0–100, default 0), `ewt_amount`, `cash_paid`, `form2307_key`, `status` in `PENDING, APPROVED, REJECTED, VOID`, `approval_request_id`, `reject_reason`, `void_reason`, `voided_on`, `recorded_by`, `approved_by`, `approved_at`. Receipt photos are attachments with new `subject_type` `EXPENSE`.
+- `expense`: `number` (unique, `EXP-` sequence like other documents), `spent_on`, `category_id`, `description`, `account_id` (required), `method` (`PaymentMethod` values), `supplier_id` (FK, nullable) or `payee_name` + `payee_tin`, `or_number`, `vat_treatment` in `VATABLE, NON_VAT, EXEMPT, ZERO_RATED`, `gross_amount > 0`, `net_amount`, `input_vat`, `ewt_pct` (0–100, default 0), `ewt_amount`, `cash_paid`, `form2307_key`, `status` in `PENDING, APPROVED, REJECTED, VOID`, `receipt_key`, `reject_reason`, `void_reason`, `voided_on`, `recorded_by`, `approved_by`, `approved_at`. The receipt and the 2307 are stored like payment proofs (`StorageService`, keys on the row), one of each per expense.
 - `cash_transfer`: `from_account_id`, `to_account_id` (different), `amount > 0`, `transferred_on`, `reference`, `notes`, `voided_on`, `created_by`.
 - `owner_entry`: `kind` in `CAPITAL_IN, DRAWING, LOAN_IN, LOAN_REPAYMENT, OTHER_INCOME`, `account_id`, `amount > 0`, `entry_date`, `notes`, `voided_on`, `created_by`.
 - `cash_movement`: `account_id` (nullable = Unassigned), `occurred_on`, `direction` in `IN, OUT`, `amount > 0`, `activity` in `OPERATING, INVESTING, FINANCING, TRANSFER`, `line` (cash flow line, below), `source_type` in `CUSTOMER_PAYMENT, REFUND, SUPPLIER_PAYMENT, EXPENSE, AD_SPEND, TRANSFER, OWNER_ENTRY`, `source_id`, `description`, `reverses_id` (FK self, nullable), `reversed_by` (FK self, nullable), `created_by`, `created_at`. Partial unique index on (`source_type`, `source_id`, `direction`) where `reverses_id IS NULL AND reversed_by IS NULL`: one live posting per source and direction.
 - `accounting_period`: `month` (first of month, unique), `closed_at`, `closed_by`, `reopened_at`, `reopened_by`, `reopen_reason`. A month is closed when a row exists with `closed_at` set and no later reopen.
-- Constraint updates: `app_user_role.role` gains `ACCOUNTANT`; `approval_request.type` gains `EXPENSE`; `attachment.subject_type` gains `EXPENSE`. Enums `Role`, `ApprovalType`, `SubjectType` gain the same.
+- Constraint updates: `user_role.role` gains `ACCOUNTANT`; `Role` gains `ACCOUNTANT` (declared last). `document_counter` gains `EXPENSE`.
 - Backfill (same migration): one `cash_movement` per existing VERIFIED payment (IN `cash_amount` on `received_on`), PAID refund (OUT on `paid_on`), supplier payment (OUT on `paid_on`) and ad spend row (OUT on the month's last day), all with `account_id` NULL.
 
 No `account_id` columns are added to `payment`, `refund`, `supplier_payment` or `ad_spend`: the account travels on the event and lives only on `cash_movement`.
@@ -70,11 +70,12 @@ No `account_id` columns are added to `payment`, `refund`, `supplier_payment` or 
 
 | Trigger | Event | Account from | Posts |
 |---|---|---|---|
-| Admin verifies a customer payment | `PaymentVerified` gains `accountId`, `cashAmount`, `receivedOn` | Verify dialog (required) | IN `cashAmount` on `receivedOn` |
+| Admin verifies a customer payment, or records one (admin records are verified at once) | `PaymentVerified` gains `accountId`, `cashAmount`, `receivedOn`, `orderNumber` | Verify dialog / admin payment form (required) | IN `cashAmount` on `receivedOn` |
 | Refund paid | `RefundPaid` gains `accountId`, `paidOn` | Payout form (required) | OUT `amount` on `paidOn` |
 | Supplier payment recorded | new `SupplierPaymentRecorded(paymentId, supplierId, accountId, amount, paidOn)` | Payment form (required) | OUT on `paidOn` |
 | Supplier payment deleted | new `SupplierPaymentDeleted(paymentId)` | n/a | reversal dated today |
-| Ad spend saved/changed | new `AdSpendSaved(adSpendId, month, amount, accountId)` | Ad spend form (required) | reverse the live posting (if any), post OUT on month's last day |
+| Ad spend saved/changed | new `AdSpendSaved(adSpendId, month, sourceName, amount, accountId)` | Ad spend form (required when amount > 0) | reverse the live posting (if any), then post OUT on month's last day when amount > 0 |
+| Ad spend cleared | new `AdSpendCleared(adSpendId)` | n/a | reversal dated today |
 | Expense approved (or saved by ADMIN/ACCOUNTANT) | internal | Expense form | OUT `cash_paid` on `spent_on` |
 | Expense voided | internal | n/a | reversal dated today |
 | Transfer / owner entry saved | internal | Form | per table above |
@@ -92,8 +93,9 @@ Reassigning Unassigned: ADMIN/ACCOUNTANT select movements with `account_id IS NU
 
 ## Expense lifecycle
 
-- SALES/WAREHOUSE save → `PENDING`, `ApprovalType.EXPENSE` request created, admins notified. Recorder may edit or cancel (delete) while pending.
-- ADMIN approves → `APPROVED`, posted. Approval is refused if `spent_on` is in a closed month (the recorder or admin edits the date first). ADMIN rejects with reason → `REJECTED`, recorder notified, nothing posted.
+- SALES/WAREHOUSE save → `PENDING`, admins notified (`NotificationType.EXPENSE_SUBMITTED`). The recorder and admins may edit it, and the recorder may delete it, while pending.
+- Approval happens on the Expenses page (`approve` / `reject` endpoints), not through the `approvals` module, so that a closed month can refuse the approval in the same request.
+- ADMIN approves → `APPROVED`, posted. Approval is refused if `spent_on` is in a closed month (edit the date first). ADMIN rejects with reason → `REJECTED`, recorder notified (`EXPENSE_REJECTED`), nothing posted.
 - ADMIN/ACCOUNTANT save → `APPROVED` and posted immediately.
 - `APPROVED` → `VOID` (ADMIN/ACCOUNTANT, reason required): reversal dated today; P&L counts the void in today's month.
 - Approved expenses are never edited; void and re-enter.
@@ -113,7 +115,7 @@ All amounts VAT-exclusive where VAT applies. Months are Manila calendar months.
 Columns: this month, last month, change, year to date.
 
 - **Sales**: Σ (`vatable_sales + vat_exempt_sales + zero_rated_sales`) of invoices issued in the month (all statuses), minus the same for invoices voided in the month. A same-month issue and void cancel out. Shipping fees are already inside these figures.
-- **Less returns & allowances**: refunds paid in the month that have an `invoice_id`, ex-VAT per `memo_tax_class` (VATABLE ÷ 1.12). Refunds without an invoice (money back on an order never invoiced) are cash only and do not touch the P&L.
+- **Less returns & allowances**: refunds paid in the month that have an `invoice_id`, ex-VAT. `MONEY_ONLY`: `amount`, ÷ 1.12 when `memo_tax_class = 'VATABLE'` and the cited invoice has `vat > 0`. `GOODS_RETURN`: Σ `refund_line.amount`, each ÷ 1.12 when its order line's `tax_class = 'VATABLE'` and the cited invoice has `vat > 0` (an exempt or zero-rated customer's invoice has no VAT to take out). Refunds without an invoice (money back on an order never invoiced) are cash only and do not touch the P&L.
 - **Net revenue** = Sales − returns.
 - **Cost of goods sold**: Σ `unit_cost × qty` over the order lines of invoices issued in the month, minus the same for invoices voided in the month, minus Σ `unit_cost × qty` of `RESTOCK` refund lines paid in the month. `DAMAGED` returns keep their cost.
 - **Cost of sales expenses**: approved `COST_OF_SALES` expenses by `spent_on`, net of VAT, minus those voided in the month.
@@ -143,9 +145,9 @@ Opening balance, then movements in date order: date, description, source link (t
 
 ## API (all under `/api/accounting`)
 
-`expenses` (CRUD, `approve`, `reject`, `void`; SALES/WAREHOUSE see only their own), `categories`, `accounts` (CRUD, archive, balances), `accounts/{id}/statement`, `movements/assign` (reassign Unassigned), `transfers` (create, void), `owner-entries` (create, void), `periods` (list, close, reopen), `reports/pnl`, `reports/cash-flow`. Account pickers in the existing forms read `GET /api/accounting/account-options` (active accounts; ADMIN, ACCOUNTANT).
+`expenses` (CRUD, `approve`, `reject`, `void`; SALES/WAREHOUSE see only their own), `expenses/{id}/receipt` and `expenses/{id}/form-2307` (multipart), `categories`, `accounts` (CRUD, archive, balances), `accounts/{id}/statement`, `movements/assign` (reassign Unassigned), `transfers` (create, void), `owner-entries` (create, void), `periods` (list, close, reopen), `reports/pnl`, `reports/cash-flow`. Account pickers read `GET /api/accounting/account-options` (active accounts; all staff roles, since every expense names its account).
 
-Existing request DTOs gain a required `accountId`: payment verify, refund payout, supplier payment, ad spend.
+Existing request DTOs gain `accountId`: payment verify (new `VerifyPaymentRequest`), `PaymentRequest` (required when an admin records), refund payout, supplier payment, ad spend (required when amount > 0).
 
 ## Roles
 
@@ -161,7 +163,8 @@ Existing request DTOs gain a required `accountId`: payment verify, refund payout
 | Close month | no | yes | yes |
 | Reopen month | no | no | yes |
 
-- `SecurityConfig`: `ROLE_ACCOUNTANT` joins the authenticated-user authorities; `/api/accounting/**` limited to ADMIN/ACCOUNTANT except the `expenses` paths and attachment upload for EXPENSE, which all roles reach (service enforces own-only and status rules).
+- `SecurityConfig`: `/api/accounting/**` limited to ADMIN/ACCOUNTANT except `expenses`, `expenses/**`, `categories` (GET) and `account-options`, which all staff roles reach (service enforces own-only and status rules). ACCOUNTANT otherwise reaches only `/api/me/**`, `/api/notifications/**` and `GET /api/supplier-options`.
+- User admin rejects ACCOUNTANT combined with SALES or WAREHOUSE (as it rejects SALES with WAREHOUSE). ADMIN + ACCOUNTANT is allowed.
 - `LoginService`: 2FA enrolment is enforced for ACCOUNTANT as for ADMIN.
 - The accountant gets no sales/purchasing access; source links in statements open only for roles that already see that source.
 
@@ -175,7 +178,6 @@ New **Accounting** nav section (ADMIN, ACCOUNTANT; SALES/WAREHOUSE see only **My
 - **Periods**: months with status, close and reopen (reason).
 - **Settings → Expense categories**.
 - Account picker added to: payment verify dialog, refund payout form, supplier payment form, ad spend form.
-- Approvals inbox shows `EXPENSE` requests.
 
 ## Testing
 
