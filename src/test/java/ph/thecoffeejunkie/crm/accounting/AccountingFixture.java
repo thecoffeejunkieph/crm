@@ -54,6 +54,15 @@ final class AccountingFixture {
                 Long.class, tag + name, section.name());
     }
 
+    long supplier(String code) {
+        return jdbc.queryForObject("insert into supplier (code, name, credit_limit) values (?, ?, 0) returning id",
+                Long.class, tag + code, "Supplier " + code);
+    }
+
+    long leadSource(String name) {
+        return jdbc.queryForObject("insert into lead_source (name) values (?) returning id", Long.class, tag + name);
+    }
+
     void cleanUp() {
         String mine = "select id from cash_account where name like ?";
         jdbc.update("delete from notification where entity_type = 'EXPENSE' and entity_id in "
@@ -64,6 +73,10 @@ final class AccountingFixture {
         jdbc.update("delete from cash_movement where account_id in (select id from cash_account where name like ?)", tag + "%");
         jdbc.update("delete from cash_transfer where from_account_id in (select id from cash_account where name like ?)", tag + "%");
         jdbc.update("delete from owner_entry where account_id in (select id from cash_account where name like ?)", tag + "%");
+        jdbc.update("delete from supplier_payment where supplier_id in (select id from supplier where code like ?)", tag + "%");
+        jdbc.update("delete from supplier where code like ?", tag + "%");
+        jdbc.update("delete from ad_spend where source_id in (select id from lead_source where name like ?)", tag + "%");
+        jdbc.update("delete from lead_source where name like ?", tag + "%");
         jdbc.update("delete from accounting_period where month between '2001-01-01' and '2001-12-01'");
         jdbc.update("delete from cash_account where name like ?", tag + "%");
         jdbc.update("delete from expense_category where name like ?", tag + "%");

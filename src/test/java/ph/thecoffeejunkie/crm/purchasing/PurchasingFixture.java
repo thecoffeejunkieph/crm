@@ -30,7 +30,20 @@ final class PurchasingFixture {
                 Long.class, inv.tag + code, "Supplier " + code, limit);
     }
 
+    private Long accountId;
+
+    /** One cash account for the fixture's supplier payments; removed with its movements in {@link #cleanUp()}. */
+    long account() {
+        if (accountId == null) {
+            accountId = jdbc.queryForObject("insert into cash_account (name, kind, opening_balance, opening_date) "
+                    + "values (?, 'BANK', 0, '2000-01-01') returning id", Long.class, inv.tag + "ACC");
+        }
+        return accountId;
+    }
+
     void cleanUp() {
+        jdbc.update("delete from cash_movement where account_id in (select id from cash_account where name like ?)", inv.tag + "%");
+        jdbc.update("delete from cash_account where name like ?", inv.tag + "%");
         jdbc.update("update product set preferred_supplier_id = null where sku like ?", inv.tag + "%");
         jdbc.update("delete from stock_receipt where purchase_order_id in (select id from purchase_order where supplier_id in "
                 + "(select id from supplier where code like ?))", inv.tag + "%");

@@ -189,7 +189,20 @@ class InsightsFixture {
         return InsightsMonth.start(m).plus(Duration.ofHours(hours));
     }
 
+    private Long accountId;
+
+    /** One cash account for ad spend postings; removed with its movements in {@link #cleanUp()}. */
+    long account() {
+        if (accountId == null) {
+            accountId = jdbc.queryForObject("insert into cash_account (name, kind, opening_balance, opening_date) "
+                    + "values (?, 'BANK', 0, '2000-01-01') returning id", Long.class, tag + "ACC");
+        }
+        return accountId;
+    }
+
     void cleanUp() {
+        jdbc.update("delete from cash_movement where account_id in (select id from cash_account where name like ?)", tag + "%");
+        jdbc.update("delete from cash_account where name like ?", tag + "%");
         String users = "select id from app_user where email like '" + tag + "%'";
         String orders = "select o.id from sales_order o join customer c on c.id = o.customer_id where c.display_name like '"
                 + tag + "%'";

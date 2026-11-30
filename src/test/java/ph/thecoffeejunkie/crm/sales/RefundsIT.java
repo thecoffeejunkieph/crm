@@ -108,7 +108,7 @@ class RefundsIT {
     private ResultActions payout(RequestPostProcessor who, long refundId) throws Exception {
         long version = jdbc.queryForObject("select version from refund where id = ?", Long.class, refundId);
         return payout(who, refundId, "{\"method\":\"BANK_TRANSFER\",\"reference\":\"TRX-1\",\"paidOn\":\""
-                + java.time.LocalDate.now() + "\",\"version\":" + version + "}");
+                + java.time.LocalDate.now() + "\",\"accountId\":" + f.account() + ",\"version\":" + version + "}");
     }
 
     private ResultActions payout(RequestPostProcessor who, long refundId, String json) throws Exception {
@@ -354,7 +354,7 @@ class RefundsIT {
     void payoutRetryWithSameKeyReplays() throws Exception {
         long id = approved(money("100.00"));
         String key = UUID.randomUUID().toString();
-        String json = "{\"method\":\"CASH\",\"paidOn\":\"" + java.time.LocalDate.now() + "\",\"version\":"
+        String json = "{\"method\":\"CASH\",\"paidOn\":\"" + java.time.LocalDate.now() + "\",\"accountId\":" + f.account() + ",\"version\":"
                 + jdbc.queryForObject("select version from refund where id = ?", Long.class, id) + "}";
         String[] memos = new String[2];
         for (int i = 0; i < 2; i++) {
@@ -481,7 +481,7 @@ class RefundsIT {
         long id = approved(money("100.00"));
         long version = jdbc.queryForObject("select version from refund where id = ?", Long.class, id);
         String today = java.time.LocalDate.now().toString();
-        payout(asAdmin, id, "{\"method\":\"CASH\",\"paidOn\":\"" + today + "\",\"version\":" + (version + 1) + "}")
+        payout(asAdmin, id, "{\"method\":\"CASH\",\"paidOn\":\"" + today + "\",\"accountId\":" + f.account() + ",\"version\":" + (version + 1) + "}")
                 .andExpect(status().isConflict());
         payout(asAdmin, id, "{\"method\":\"CASH\",\"paidOn\":\"" + today + "\"}").andExpect(status().isBadRequest());
         assertThat(refundStatus(id)).isEqualTo("APPROVED");
@@ -492,7 +492,7 @@ class RefundsIT {
         long id = approved(money("100.00"));
         long version = jdbc.queryForObject("select version from refund where id = ?", Long.class, id);
         payout(asAdmin, id, "{\"method\":\"CASH\",\"paidOn\":\"" + java.time.LocalDate.now().plusDays(2)
-                + "\",\"version\":" + version + "}").andExpect(status().isBadRequest())
+                + "\",\"accountId\":" + f.account() + ",\"version\":" + version + "}").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
         assertThat(refundStatus(id)).isEqualTo("APPROVED");
     }

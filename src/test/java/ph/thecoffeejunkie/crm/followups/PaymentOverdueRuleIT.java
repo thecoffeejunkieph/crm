@@ -88,7 +88,7 @@ class PaymentOverdueRuleIT {
         jdbc.update("update sales_order set settled_amount = total where id = ?", o);
 
         new TransactionTemplate(txm).executeWithoutResult(s ->
-                events.publishEvent(new PaymentVerified(o, 1L, rep, Instant.now())));
+                events.publishEvent(new PaymentVerified(o, 1L, rep, Instant.now(), 1L, java.math.BigDecimal.ZERO, java.time.LocalDate.now(), "SO-1")));
 
         Map<String, Object> r = rows().getFirst();
         assertThat(r.get("done_at")).isNotNull();

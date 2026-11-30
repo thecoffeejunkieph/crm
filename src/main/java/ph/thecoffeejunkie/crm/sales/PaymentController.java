@@ -43,8 +43,8 @@ class PaymentController {
 
     @PostMapping("/api/payments/{id}/verify")
     @PreAuthorize("@salesPermissions.canVerifyPayments()")
-    PaymentResponse verify(@PathVariable long id, @Valid @RequestBody TransitionRequest req) {
-        return payments.verify(actor.scope(), id, req.version());
+    PaymentResponse verify(@PathVariable long id, @Valid @RequestBody VerifyPaymentRequest req) {
+        return payments.verify(actor.scope(), id, req.version(), req.accountId());
     }
 
     @PostMapping("/api/payments/{id}/reject")

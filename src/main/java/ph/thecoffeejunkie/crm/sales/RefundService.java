@@ -214,7 +214,8 @@ class RefundService {
         recipients.add(OrderStockMapper.rep(o));
         notifications.toUsers(recipients, NotificationType.REFUND_PAID, OrderService.ENTITY, o.id, "Refund paid",
                 "Refund ₱%s paid on %s (%s)".formatted(r.amount.toPlainString(), o.number, r.creditMemoNo));
-        events.publishEvent(new RefundPaid(o.id, r.id, o.repId, r.amount, r.paidAt));
+        events.publishEvent(new RefundPaid(o.id, r.id, o.repId, r.amount, r.paidAt, req.accountId(), r.paidOn,
+                r.creditMemoNo));
         return toResponse(r, o);
     }
 

@@ -167,8 +167,21 @@ final class SalesFixture {
         return r.andReturn().getResponse().getContentAsString();
     }
 
+    private Long accountId;
+
+    /** One tagged cash account (open since 2000) for payments and refunds to post into; removed by cleanUp. */
+    long account() {
+        if (accountId == null) {
+            accountId = jdbc.queryForObject("insert into cash_account (name, kind, opening_balance, opening_date) "
+                    + "values (?, 'BANK', 0, '2000-01-01') returning id", Long.class, tag + "ACC");
+        }
+        return accountId;
+    }
+
     void cleanUp() {
         SecurityContextHolder.clearContext();
+        jdbc.update("delete from cash_movement where account_id in (select id from cash_account where name like ?)",
+                tag + "%");
         String orders = "select o.id from sales_order o join customer c on c.id = o.customer_id where c.display_name like '"
                 + tag + "%'";
         String products = "select id from product where sku like '" + tag + "%'";
@@ -193,6 +206,7 @@ final class SalesFixture {
         jdbc.update("delete from customer_address where customer_id in (select id from customer where display_name like ?)",
                 tag + "%");
         jdbc.update("delete from customer where display_name like ?", tag + "%");
+        jdbc.update("delete from cash_account where name like ?", tag + "%");
         jdbc.update("delete from product where sku like ?", tag + "%");
         jdbc.update("delete from warehouse where code like ?", tag + "WH%");
         jdbc.update("delete from app_user where email like ?", tag + "%");
