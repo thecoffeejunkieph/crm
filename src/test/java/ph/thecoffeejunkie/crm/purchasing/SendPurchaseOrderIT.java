@@ -206,7 +206,7 @@ class SendPurchaseOrderIT {
 
     private String pay(long supplier, long po, String amount) throws Exception {
         return mvc.perform(post("/api/suppliers/" + supplier + "/payments").contentType("application/json")
-                .content("{\"amount\":" + amount + ",\"paidOn\":\"2026-11-20\",\"purchaseOrderId\":" + po + "}")
+                .content("{\"amount\":" + amount + ",\"paidOn\":\"2026-11-20\",\"accountId\":" + f.account() + ",\"purchaseOrderId\":" + po + "}")
                 .with(csrf(mvc)).with(admin)).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
     }
 

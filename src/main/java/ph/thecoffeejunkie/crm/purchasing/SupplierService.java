@@ -1,5 +1,6 @@
 package ph.thecoffeejunkie.crm.purchasing;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
@@ -39,9 +40,11 @@ class SupplierService {
     private final SupplierPaymentRepository payments;
     private final CurrentActor actor;
     private final PurchaseOrderRepository orders;
+    private final ApplicationEventPublisher events;
 
     SupplierService(SupplierRepository repo, AuditLog audit, CreditQuery credit, SupplierPaymentRepository payments,
-                    CurrentActor actor, PurchaseOrderRepository orders) {
+                    CurrentActor actor, PurchaseOrderRepository orders, ApplicationEventPublisher events) {
+        this.events = events;
         this.orders = orders;
         this.repo = repo;
         this.audit = audit;
@@ -144,6 +147,7 @@ class SupplierService {
         payments.saveAndFlush(p);
         audit.record(AuditAction.PAYMENT_RECORDED, PAYMENT_ENTITY, p.id,
                 "Recorded payment of " + p.amount + " to supplier " + s.code, null);
+        events.publishEvent(new SupplierPaymentRecorded(p.id, supplierId, s.code, req.accountId(), p.amount, p.paidOn));
         return toResponse(p, po == null ? null : po.number);
     }
 
@@ -161,6 +165,7 @@ class SupplierService {
         payments.delete(p);
         audit.record(AuditAction.PAYMENT_DELETED, PAYMENT_ENTITY, paymentId,
                 "Deleted payment of " + p.amount + " (" + p.paidOn + ") for supplier " + s.code, null);
+        events.publishEvent(new SupplierPaymentDeleted(paymentId));
     }
 
     @Transactional(readOnly = true)

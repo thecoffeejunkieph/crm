@@ -6,5 +6,6 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 import java.math.BigDecimal;
 
-record AdSpendRequest(@NotNull @PositiveOrZero @Digits(integer = 17, fraction = 2) BigDecimal amount) {
+record AdSpendRequest(@NotNull @PositiveOrZero @Digits(integer = 17, fraction = 2) BigDecimal amount,
+                      Long accountId) {
 }

@@ -151,6 +151,10 @@
       },
       "AdSpendRequest" : {
         "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "amount" : {
             "type" : "number"
           }
@@ -5067,6 +5071,10 @@
       },
       "SupplierPaymentRequest" : {
         "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "amount" : {
             "type" : "number"
           },
@@ -5094,7 +5102,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "amount", "paidOn" ],
+        "required" : [ "accountId", "amount", "paidOn" ],
         "type" : "object"
       },
       "SupplierPaymentResponse" : {
