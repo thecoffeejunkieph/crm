@@ -157,6 +157,18 @@ class InvoiceService {
         return repo.findByOrderIdAndStatus(o.id, InvoiceStatus.ISSUED);
     }
 
+    /** Caller holds the order lock. Due date is the Manila date of issue plus the term; the label follows. */
+    void retime(SalesOrder o, PaymentTermResponse term) {
+        active(o).ifPresent(i -> {
+            i.dueDate = i.issuedAt.atZone(SalesTime.MANILA).toLocalDate().plusDays(term.days());
+            Map<String, Object> snap = new LinkedHashMap<>(i.customerSnapshot);
+            snap.put("paymentTerms", term.name());
+            i.customerSnapshot = snap;
+            repo.saveAndFlush(i);
+            o.dueDate = i.dueDate;
+        });
+    }
+
     /** The approval a void needs: subject is the invoice, version the order fingerprint after the change. */
     static RequiredApproval voidApproval(Invoice i, long fingerprint, String reason) {
         return new RequiredApproval(ApprovalType.INVOICE_VOID, SUBJECT, i.id, fingerprint,

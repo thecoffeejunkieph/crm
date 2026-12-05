@@ -77,6 +77,12 @@ class OrderController {
         return orders.assignRep(actor.scope(), id, req.repId());
     }
 
+    @PutMapping("/{id}/payment-terms")
+    @PreAuthorize("hasRole('ADMIN')")
+    OrderResponse changeTerms(@PathVariable long id, @Valid @RequestBody ChangeTermsRequest req) {
+        return orders.changeTerms(actor.scope(), id, req);
+    }
+
     @PostMapping("/{id}/send-quote")
     @PreAuthorize("@salesPermissions.canWrite()")
     SendQuoteResponse sendQuote(@PathVariable long id, @Valid @RequestBody TransitionRequest req) {

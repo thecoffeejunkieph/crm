@@ -217,6 +217,26 @@ class OrderService {
         return toResponse(o, s);
     }
 
+    /** Admin moves a confirmed, released or fulfilled order to another term; an active invoice's due date follows. */
+    @Transactional
+    OrderResponse changeTerms(Scope s, long id, ChangeTermsRequest req) {
+        SalesOrder o = access.findVisibleForUpdate(id, s);
+        requireVersion(o, req.version());
+        OrderStateMachine.require(o.status, OrderAction.CHANGE_TERMS);
+        if (req.paymentTermId() == o.paymentTermId) {
+            throw new DomainException(ErrorCode.INVALID_STATE, "Pick a different term.");
+        }
+        PaymentTermResponse old = paymentTerms.get(o.paymentTermId);
+        PaymentTermResponse term = paymentTerms.requireActive(req.paymentTermId());
+        o.paymentTermId = term.id();
+        invoiceService.retime(o, term);
+        save(o, Instant.now());
+        audit.record(AuditAction.PAYMENT_TERMS_CHANGED, ENTITY, id,
+                "Payment terms " + old.name() + " → " + term.name() + ": " + req.reason().trim(),
+                AuditChanges.diff().field("paymentTermId", old.id(), term.id()));
+        return toResponse(o, s);
+    }
+
     @Transactional
     OrderResponse create(Scope s, OrderRequest req) {
         if (req.customerId() == null) {
