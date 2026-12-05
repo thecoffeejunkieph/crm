@@ -67,7 +67,7 @@ class PaymentOverdueRuleIT {
         engine.run(due.plusDays(1));
 
         Map<String, Object> r = rows().getFirst();
-        assertThat(r.get("auto_key")).isEqualTo("PAYMENT_OVERDUE:order:" + o);
+        assertThat(r.get("auto_key")).isEqualTo("PAYMENT_OVERDUE:order:" + o + ":" + due);
         assertThat(r.get("assignee_id")).isEqualTo(rep);
     }
 
@@ -115,6 +115,20 @@ class PaymentOverdueRuleIT {
         engine.run(due.plusDays(2));
 
         assertThat(rows().getFirst().get("closed_reason")).isEqualTo("Terms changed");
+
+        engine.run(due.plusDays(31));
+        assertThat(rows()).hasSize(2).filteredOn(r -> r.get("done_at") == null).hasSize(1);
+    }
+
+    @Test
+    void legacyOpenRowBlocksDuplicate() {
+        long o = owing("500", "0");
+        engine.run(due.plusDays(1));
+        jdbc.update("update follow_up set auto_key = ? where order_id = ?", "PAYMENT_OVERDUE:order:" + o, o);
+
+        engine.run(due.plusDays(2));
+
+        assertThat(rows()).hasSize(1);
     }
 
     @Test

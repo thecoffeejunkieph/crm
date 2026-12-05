@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * customerId is required on create and ignored on update; null paymentTermId = the customer's. Null
+ * customerId is required on create and ignored on update; null paymentTermId = the customer's on create; on update, the order's own. Null
  * shipFromWarehouseId / deliveryMethod / discount / withholdingPct keep the current value (on create: the default
  * warehouse, DELIVERY, no discount, the Settings rate for a business customer and 0 otherwise).
  */

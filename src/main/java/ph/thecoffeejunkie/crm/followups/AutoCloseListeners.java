@@ -72,7 +72,7 @@ class AutoCloseListeners {
 
     private void closePayment(long orderId, String reason, boolean onlyIfSettled) {
         jdbc.update("update follow_up f set done_at = now(), done_by = null, closed_reason = ?, updated_at = now(), "
-                + "version = f.version + 1 from sales_order o where o.id = ? and f.auto_key = 'PAYMENT_OVERDUE:order:' || o.id "
+                + "version = f.version + 1 from sales_order o where o.id = ? and f.order_id = o.id and f.rule = 'PAYMENT_OVERDUE' "
                 + "and f.done_at is null and (?::boolean = false or o.total - o.settled_amount <= 0)", reason, orderId, onlyIfSettled);
     }
 }
