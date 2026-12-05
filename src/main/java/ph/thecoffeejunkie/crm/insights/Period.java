@@ -12,14 +12,14 @@ import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.TemporalAdjusters;
 
-/** A dashboard period in Manila: a week (Monday first), month or year. {@code to} is exclusive. */
+/** A dashboard period in Manila: a day, week (Monday first), month or year. {@code to} is exclusive. */
 record Period(String unit, LocalDate from, LocalDate to) {
 
     static Period of(YearMonth m) {
         return new Period("month", m.atDay(1), m.plusMonths(1).atDay(1));
     }
 
-    /** {@code unit} week|month|year (default month) holding {@code date} (default today), at most 24 months back. */
+    /** {@code unit} day|week|month|year (default month) holding {@code date} (default today), at most 24 months back. */
     static Period parse(String unit, String date, Clock clock) {
         LocalDate today = InsightsMonth.today(clock);
         LocalDate d;
@@ -32,6 +32,7 @@ record Period(String unit, LocalDate from, LocalDate to) {
             throw bad();
         }
         return switch (unit == null || unit.isBlank() ? "month" : unit.trim()) {
+            case "day" -> new Period("day", d, d.plusDays(1));
             case "week" -> {
                 LocalDate f = d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
                 yield new Period("week", f, f.plusWeeks(1));
@@ -44,6 +45,7 @@ record Period(String unit, LocalDate from, LocalDate to) {
 
     Period previous() {
         LocalDate f = switch (unit) {
+            case "day" -> from.minusDays(1);
             case "week" -> from.minusWeeks(1);
             case "year" -> from.minusYears(1);
             default -> from.minusMonths(1);
@@ -58,6 +60,6 @@ record Period(String unit, LocalDate from, LocalDate to) {
 
     private static DomainException bad() {
         return new DomainException(ErrorCode.INSIGHTS_BAD_MONTH,
-                "Pick a week, month or year within the last 24 months.");
+                "Pick a day, week, month or year within the last 24 months.");
     }
 }

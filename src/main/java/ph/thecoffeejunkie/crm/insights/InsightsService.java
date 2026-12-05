@@ -69,7 +69,7 @@ class InsightsService {
         InsightsQueries.Balance owed = q.outstanding(null, today);
         return new AdminInsights(YearMonth.from(p.from()), p.unit(), p.from(), p.to().minusDays(1), collected,
                 q.collected(null, p.previous()), q.invoiced(null, p), q.margin(p), owed.outstanding(), owed.overdue(),
-                q.toVerify(null), q.collectedTrend(p), reps(p),
+                q.toVerify(null), q.trend(p), q.collectedSpark(p), reps(p),
                 q.topProducts(p, TOP), q.topCustomers(null, p, TOP), q.operations());
     }
 

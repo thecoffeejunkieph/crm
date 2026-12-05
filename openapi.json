@@ -387,9 +387,9 @@
           "collectedPrev" : {
             "type" : "number"
           },
-          "collectedTrend" : {
+          "collectedSpark" : {
             "items" : {
-              "$ref" : "#/components/schemas/DayAmount"
+              "type" : "number"
             },
             "type" : "array"
           },
@@ -440,6 +440,12 @@
           "topProducts" : {
             "items" : {
               "$ref" : "#/components/schemas/ProductRow"
+            },
+            "type" : "array"
+          },
+          "trend" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TrendPoint"
             },
             "type" : "array"
           }
@@ -6299,6 +6305,21 @@
           }
         },
         "required" : [ "version" ],
+        "type" : "object"
+      },
+      "TrendPoint" : {
+        "properties" : {
+          "bucket" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "profit" : {
+            "type" : "number"
+          },
+          "sales" : {
+            "type" : "number"
+          }
+        },
         "type" : "object"
       },
       "UpdateMeRequest" : {

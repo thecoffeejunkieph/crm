@@ -166,16 +166,67 @@ class AdminInsightsIT {
     }
 
     @Test
-    void trendFollowsThePeriod() throws Exception {
-        payments();
-        adminView(q).andExpect(jsonPath("$.collectedTrend.length()").value(q.lengthOfMonth()))
-                .andExpect(jsonPath("$.collectedTrend[1].date").value(q.atDay(2).toString()))
-                .andExpect(jsonPath("$.collectedTrend[1].amount").value(1500.00));
+    void trendHasSalesAndProfitPerDay() throws Exception {
+        long o = f.order(custA, repA, "FULFILLED", "1500.00", "0.00", null);
+        f.line(o, f.product("costed", "600.00"), "1", "1000.00", "600.00");
+        f.line(o, f.product("uncosted", null), "1", "500.00", null);
+        confirmedIn(o);
+        adminView(q).andExpect(jsonPath("$.trend.length()").value(q.lengthOfMonth()))
+                .andExpect(jsonPath("$.trend[1].bucket").value(q.atDay(2) + "T00:00:00"))
+                .andExpect(jsonPath("$.trend[1].sales").value(1500.00))
+                .andExpect(jsonPath("$.trend[1].profit").value(400.00))
+                .andExpect(jsonPath("$.trend[0].sales").value(0.00))
+                .andExpect(jsonPath("$.collectedSpark.length()").value(q.lengthOfMonth()));
         caches.getCache("insights").invalidate();
         mvc.perform(get("/api/insights/admin").param("period", "year").param("date", q.atDay(1).toString())
                         .with(as(admin, Role.ADMIN)))
-                .andExpect(jsonPath("$.collectedTrend.length()").value(12))
-                .andExpect(jsonPath("$.collectedTrend[" + (q.getMonthValue() - 1) + "].amount").value(1500.00));
+                .andExpect(jsonPath("$.trend.length()").value(12))
+                .andExpect(jsonPath("$.trend[" + (q.getMonthValue() - 1) + "].sales").value(1500.00))
+                .andExpect(jsonPath("$.trend[" + (q.getMonthValue() - 1) + "].profit").value(400.00));
+    }
+
+    private static Timestamp manila(java.time.LocalDate d, int h, int min) {
+        return Timestamp.from(java.time.OffsetDateTime.of(d, java.time.LocalTime.of(h, min), java.time.ZoneOffset.ofHours(8)).toInstant());
+    }
+
+    private ResultActions dayView(java.time.LocalDate d) throws Exception {
+        caches.getCache("insights").invalidate();
+        return mvc.perform(get("/api/insights/admin").param("period", "day").param("date", d.toString())
+                .with(as(admin, Role.ADMIN)));
+    }
+
+    @Test
+    void dayTrendBucketsByManilaHour() throws Exception {
+        java.time.LocalDate d = q.atDay(5);
+        long morning = f.order(custA, repA, "FULFILLED", "1000.00", "0.00", null);
+        f.line(morning, f.product("am", "600.00"), "1", "1000.00", "600.00");
+        f.set(morning, "confirmed_at", manila(d, 9, 15));
+        long night = f.order(custA, repA, "FULFILLED", "1000.00", "0.00", null);
+        f.line(night, f.product("pm", "500.00"), "1", "800.00", "500.00");
+        f.line(night, f.product("pmnocost", null), "1", "200.00", null);
+        f.set(night, "confirmed_at", manila(d, 23, 30));
+        dayView(d).andExpect(status().isOk())
+                .andExpect(jsonPath("$.period").value("day"))
+                .andExpect(jsonPath("$.trend.length()").value(24))
+                .andExpect(jsonPath("$.trend[9].bucket").value(d + "T09:00:00"))
+                .andExpect(jsonPath("$.trend[9].sales").value(1000.00))
+                .andExpect(jsonPath("$.trend[9].profit").value(400.00))
+                .andExpect(jsonPath("$.trend[23].sales").value(1000.00))
+                .andExpect(jsonPath("$.trend[23].profit").value(300.00))
+                .andExpect(jsonPath("$.trend[0].sales").value(0.00))
+                .andExpect(jsonPath("$.trend[0].profit").value(0.00))
+                .andExpect(jsonPath("$.collectedSpark.length()").value(24));
+    }
+
+    @Test
+    void dayComparesWithYesterday() throws Exception {
+        java.time.LocalDate d = q.atDay(5);
+        long o = f.order(custA, repA, "FULFILLED", "5000.00", "0.00", null);
+        f.payment(o, "VERIFIED", "700.00", "0.00", manila(d, 10, 0).toInstant());
+        f.payment(o, "VERIFIED", "200.00", "0.00", manila(d.minusDays(1), 10, 0).toInstant());
+        dayView(d).andExpect(jsonPath("$.collected").value(700.00))
+                .andExpect(jsonPath("$.collectedPrev").value(200.00))
+                .andExpect(jsonPath("$.collectedSpark[10]").value(700.00));
     }
 
     @Test
