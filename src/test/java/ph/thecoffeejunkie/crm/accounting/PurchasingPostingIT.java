@@ -92,6 +92,20 @@ class PurchasingPostingIT {
     }
 
     @Test
+    void supplierPaymentBeforeAccountOpenedIsNotPosted() throws Exception {
+        account = f.account("Late", "0", LocalDate.of(2001, 3, 1));
+        String res = pay("{\"amount\":250.50,\"paidOn\":\"2001-02-10\",\"accountId\":" + account + "}")
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = ((Number) JsonPath.read(res, "$.id")).longValue();
+        assertThat(movements("SUPPLIER_PAYMENT")).isEmpty();
+        assertThat(jdbc.queryForObject("select count(*) from audit_event where action = 'CASH_NOT_POSTED' "
+                + "and entity_type = 'SUPPLIER_PAYMENT' and entity_id = ?", Integer.class, id)).isEqualTo(1);
+        mvc.perform(delete("/api/suppliers/" + supplier + "/payments/" + id).with(csrf(mvc)).with(admin))
+                .andExpect(status().isNoContent());
+        assertThat(movements("SUPPLIER_PAYMENT")).isEmpty();
+    }
+
+    @Test
     void supplierPaymentWithoutAccountIsRefused() throws Exception {
         pay("{\"amount\":10,\"paidOn\":\"2001-03-15\"}").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("accountId"));

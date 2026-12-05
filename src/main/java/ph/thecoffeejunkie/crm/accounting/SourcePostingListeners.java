@@ -2,6 +2,8 @@ package ph.thecoffeejunkie.crm.accounting;
 
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import ph.thecoffeejunkie.crm.audit.AuditAction;
+import ph.thecoffeejunkie.crm.audit.AuditLog;
 import ph.thecoffeejunkie.crm.insights.AdSpendCleared;
 import ph.thecoffeejunkie.crm.insights.AdSpendSaved;
 import ph.thecoffeejunkie.crm.purchasing.SupplierPaymentDeleted;
@@ -9,6 +11,7 @@ import ph.thecoffeejunkie.crm.purchasing.SupplierPaymentRecorded;
 import ph.thecoffeejunkie.crm.sales.PaymentVerified;
 import ph.thecoffeejunkie.crm.sales.RefundPaid;
 
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -20,16 +23,34 @@ class SourcePostingListeners {
 
     private final CashPosting posting;
     private final Periods periods;
+    private final CashAccountRepository accounts;
+    private final AuditLog audit;
 
-    SourcePostingListeners(CashPosting posting, Periods periods) {
+    SourcePostingListeners(CashPosting posting, Periods periods, CashAccountRepository accounts, AuditLog audit) {
         this.posting = posting;
         this.periods = periods;
+        this.accounts = accounts;
+        this.audit = audit;
+    }
+
+    /** Money that moved before the account opened is already inside its opening balance: audit it, don't post it. */
+    private boolean countedInOpening(long accountId, LocalDate on, String entityType, long entityId, String verb) {
+        CashAccount a = accounts.findById(accountId).orElse(null);
+        if (a == null || a.archivedAt != null || !on.isBefore(a.openingDate)) {
+            return false;
+        }
+        audit.record(AuditAction.CASH_NOT_POSTED, entityType, entityId, verb + " " + on + ", before " + a.name
+                + " opened on " + a.openingDate + ": counted in its opening balance, not posted.", null);
+        return true;
     }
 
     @EventListener
     void on(PaymentVerified e) {
         if (e.cashAmount().signum() == 0) {
             return; // all withholding: no cash moved
+        }
+        if (countedInOpening(e.accountId(), e.receivedOn(), "ORDER", e.orderId(), "Received")) {
+            return;
         }
         posting.post(new Posting(e.accountId(), e.receivedOn(), "receivedOn", Direction.IN, e.cashAmount(),
                 Activity.OPERATING, CashLine.CUSTOMER_RECEIPTS, SourceType.CUSTOMER_PAYMENT, e.paymentId(),
@@ -38,6 +59,9 @@ class SourcePostingListeners {
 
     @EventListener
     void on(RefundPaid e) {
+        if (countedInOpening(e.accountId(), e.paidOn(), "ORDER", e.orderId(), "Paid")) {
+            return;
+        }
         posting.post(new Posting(e.accountId(), e.paidOn(), "paidOn", Direction.OUT, e.amount(),
                 Activity.OPERATING, CashLine.REFUNDS, SourceType.REFUND, e.refundId(),
                 "Refund " + e.creditMemoNo()));
@@ -45,6 +69,9 @@ class SourcePostingListeners {
 
     @EventListener
     void on(SupplierPaymentRecorded e) {
+        if (countedInOpening(e.accountId(), e.paidOn(), "SUPPLIER_PAYMENT", e.paymentId(), "Paid")) {
+            return;
+        }
         posting.post(new Posting(e.accountId(), e.paidOn(), "paidOn", Direction.OUT, e.amount(),
                 Activity.OPERATING, CashLine.SUPPLIER_PAYMENTS, SourceType.SUPPLIER_PAYMENT, e.paymentId(),
                 "Payment to " + e.supplierCode()));
