@@ -1,29 +1,29 @@
 # Graph Report - crm-settings-lists  (2026-12-05)
 
 ## Corpus Check
-- 864 files · ~389,679 words
+- 865 files · ~390,408 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 19 file(s) not represented in the graph (top: .properties 6, (none) 4, .css 3)
 
 ## Summary
-- 7210 nodes · 26225 edges · 300 communities (187 shown, 113 thin omitted)
-- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 4025 edges (avg confidence: 0.81)
+- 7222 nodes · 26273 edges · 295 communities (188 shown, 107 thin omitted)
+- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 4035 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dd941b31`
+- Built from commit: `13aeaa92`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - org.springframework.web.bind.annotation.GetMapping
-- DealService
-- SessionAdmin
+- .record
+- PaymentsIT
 - org.springframework.jdbc.core.JdbcTemplate
 - PageQuery
 - org.junit.jupiter.api.Test
 - AuditAction
-- org.springframework.transaction.annotation.Transactional
+- ErrorCode
 - org.springframework.data.jpa.repository.JpaRepository
 - jakarta.persistence.Entity
 - Notification
@@ -36,16 +36,16 @@
 - org.junit.jupiter.api.AfterEach
 - TwoFactorIT
 - CommissionTest
-- HtmlMail
+- AuditLog
 - .receive
 - PortalAuthIT
 - .createdOrder
 - PaymentService
-- .diff
+- LeadService
 - .as
 - ReportRange
 - RefundsIT
-- BalancesTest
+- Catalog
 - DeliveryService
 - TaxClass
 - TargetService
@@ -55,33 +55,33 @@
 - .order
 - CustomerStatusMailsIT
 - Role
-- .createCategory
+- AccountService
 - PaymentTerms
-- Catalog
+- Warehouses
 - OrderStockIT
 - OrderAction
-- PortalOrderService
-- ExpenseService
-- TrustedDevices
+- .create
+- StorageService
 - jakarta.servlet.http.HttpServletRequest
+- jakarta.servlet.http.HttpServletResponse
 - org.springframework.context.annotation.Bean
 - .at
-- OneTimeTokens
+- .issue
 - TransferService
 - UserAdminIT
-- ProblemDetailAdvice
+- PasswordResetIT
 - org.springframework.jdbc.core.namedparam.MapSqlParameterSource
 - LogRedactorTest
 - Inventory
-- StockAdjustment
+- .create
 - TargetsIT
-- AttachmentsFixture
+- AttachmentsIT
 - SupplierCreditIT
 - MailIntegrationTest
 - Backend (`crm/crm`)
-- org.springframework.context.event.EventListener
+- PaymentVerified
 - .version
-- CustomersIT
+- .csrf
 - .followUp
 - SalesTime
 - .delivered
@@ -90,15 +90,16 @@
 - SendPurchaseOrderIT
 - SettingKey
 - ServiceCallLogging.java
-- RefundService
+- .payout
 - .run
 - UserAdminService
 - SecurityMatrixTest
+- FirstOrderRuleIT
 - CustomerPermissions
 - ReorderReminderIT
-- AccountService
-- .onHand
-- FollowUpsIT
+- .update
+- AdjustmentsIT
+- LoginThrottle
 - LoginIT
 - V5__inventory_fulfilment.sql
 - ProfitAndLossIT
@@ -109,18 +110,18 @@
 - AttachmentService
 - Part A — Backend (`crm`)
 - StockReadsIT
-- .enable
+- .requireBooks
 - CustomerScopingIT
 - CatalogIT
 - Redesign #3 — Inventory & Fulfilment
-- ApprovalStatus
-- MeController
+- org.springframework.transaction.annotation.Transactional
+- IntegrationTest.java
 - CashLine
-- AccountingFixture
+- AccountsIT
 - Part A — Backend (`crm`)
-- .json
+- InvoicesIT
 - .contains
-- .toUser
+- NotificationsIT
 - ProductUnit
 - LeadSources
 - FollowUpRule
@@ -140,58 +141,58 @@
 - NotificationStreams
 - Leads (F-120) — design
 - Deals / opportunities (F-130) — design
-- org.springframework.stereotype.Component
+- org.springframework.scheduling.annotation.Scheduled
 - .as
 - UI polish bundle — design (2026-11-17)
 - Accounting: expenses, cash accounts, P&L, cash flow
 - mail.mjs
 - VatTreatment
 - CustomerAddresses
-- .record
+- Scope
 - .customer
 - AdminInsights
 - SettingsIT
-- ProfitAndLossQueries
+- PaymentMethod
 - DealsFixture
-- org.springframework.transaction.event.TransactionalEventListener
+- org.springframework.context.event.EventListener
 - PurchaseOrdersIT
 - ReceivePurchaseOrderIT
 - ProductCategories
 - TargetMilestonesIT
 - Retail POS — Design
-- lombok.extern.slf4j.Slf4j
+- org.springframework.data.redis.core.StringRedisTemplate
 - RateLimitFilterIT
 - WarehousesIT
 - SettingKey.java
 - Review Focus
-- PurchaseOrderService
-- AdjustmentSource
+- PoResponse
+- .receive
 - Design
-- OrdersIT
+- .update
 - Review Focus
 - SupplierPaymentRepository
 - Review Focus
 - Redesign #4 — Dashboards
 - CashPostingIT
-- PoResponse
+- StorageServiceIT.java
 - SuggestionsIT
 - .cleanUp
 - Automatic follow-ups — design (2026-11-17)
 - ReportsIT
-- TransfersIT
-- java.util.regex.Pattern
+- .onHand
+- CoverShortageTest
 - RestockRule.java
 - LeadSourcesIT
 - .post
-- OrderLine
-- .raw
+- .of
+- AutoRule
 - PurchaseOrderDocumentIT
 - OwnerEntryKind
 - Redesign #2 — Sales lifecycle
 - CreditMemoIT
 - AdSpendIT
 - FollowUpEditIT
-- .reverse
+- .overview
 - Redesign #4 — POS
 - V33__accounting.sql
 - .parse
@@ -201,25 +202,25 @@
 - PurchasingPostingIT
 - Purchasing: suppliers, credit limits, purchase orders, reorder suggestions
 - .statement
-- .report
+- AdPerformanceService
 - V30__purchasing.sql
 - AccountingPeriod
 - Review Focus
 - AttachmentAccess
-- AutoFollowUps
+- PaymentOverdueRule
 - AccountingBackfillIT
 - Purchasing: supplier downpayment terms, PO document, resend
 - org.springframework.jdbc.datasource.DriverManagerDataSource
-- org.springframework.data.redis.core.StringRedisTemplate
+- RedisTestSupport
 - lead
-- ExpenseIT
+- DeliveryOrder
 - ReceiptsIT
 - Frontend (`crm-dashboard-ui`)
 - Attachments (M-08) — design
 - Ad performance (spend vs acquired-customer value) — design
-- AttachmentsIT
+- LogLevelIT
 - Review Focus
-- Scope
+- .scope
 - Follow-ups (F-141) — design
 - CustomerSourceIT
 - ExpenseApprovalIT
@@ -227,25 +228,25 @@
 - Review Focus
 - Customer status emails — design (2026-11-18)
 - Review Focus
-- attachment
-- FakeRule
+- .mailView
+- RuleSettings
 - ProductReorderFieldsIT
 - Review Focus
 - Settings lists, order profit, day dashboard, pre-opening payments — design
-- .update
+- LedgerConsistencyIT
 - PdfText
-- IdempotencyFilterIT
+- Candidate
 - DealStalledRuleIT
 - follow_up
 - Review Focus
 - migrate.py
-- ProblemDetailAdviceTest
+- .dueAfterDays
 - Portal quote requests and reorder — design (2026-11-22)
-- RedisSessionAdmin
+- .find
 - java.time.YearMonth
-- AccountKind
-- InsightsFixture
-- MinioHealthIndicator
+- CashAccountRepository
+- OrderProfitIT
+- QuoteExpiringRule
 - deal
 - Production cutover (P5-2)
 - MovementType
@@ -253,41 +254,36 @@
 - Customer self-service profile — design (2026-11-22)
 - Statements of account, AR aging and overdue reminders — design (2026-11-22)
 - CrmApplication
-- PoStatus
+- .check
 - V26__product_category.sql
 - Part A — Backend (`crm`)
 - Review Focus
 - Review Focus
-- SuggestionMathTest
+- .setup
 - Staff Today queue — design (2026-11-23)
 - Review Focus
 - Per-category sales targets — design
 - gradlew
 - DocsDisabledTest
-- customer_address
+- customer
 - Review Focus
-- CacheConfig.java
-- .statementCsv
+- QuoteChaseRule
+- QuoteDeclinedRule
 - user_role
 - 01-roles.sh
 - V12__follow_up_reminder_run.sql
 - AuditLogIT
 - SalesPostingIT
-- WarehouseInsights
+- .warehouse
 - PaymentOverdueRuleIT
-- .statement
-- PurchaseOrderDocument
-- RefundDisposition
-- SalesPermissions
-- .order
-- AuditEvent
-- .options
-- LogLevelController
-- OrderFingerprint
-- AppUser
+- RefundStatus
+- TransferStatus
+- .account
+- .staff
+- Warehouse
+- OrderRevision
+- AppUserRepository
 - V36__settings_lists.sql
-- ContextLoadsIT
-- ApprovalPushAfterCommitIT
 
 ## God Nodes (most connected - your core abstractions)
 1. `Role` - 242 edges
@@ -297,7 +293,7 @@
 5. `CurrentActor` - 163 edges
 6. `AuditAction` - 158 edges
 7. `ErrorCode` - 137 edges
-8. `Customers` - 126 edges
+8. `Customers` - 127 edges
 9. `DomainException` - 124 edges
 10. `PageQuery` - 96 edges
 
@@ -316,70 +312,66 @@
 ## Import Cycles
 - None detected.
 
-## Communities (300 total, 113 thin omitted)
+## Communities (295 total, 107 thin omitted)
 
 ### Community 0 - "org.springframework.web.bind.annotation.GetMapping"
-Cohesion: 0.03
-Nodes (52): org.springframework.http.HttpHeaders, org.springframework.http.HttpStatus, org.springframework.http.MediaType, org.springframework.http.ResponseEntity, org.springframework.security.access.prepost.PreAuthorize, org.springframework.security.web.csrf.CsrfToken, org.springframework.validation.annotation.Validated, org.springframework.web.bind.annotation.DeleteMapping (+44 more)
+Cohesion: 0.04
+Nodes (44): org.springframework.boot.logging.LoggingSystem, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatus, org.springframework.http.ResponseEntity, org.springframework.security.access.prepost.PreAuthorize, org.springframework.security.web.csrf.CsrfToken, org.springframework.validation.annotation.Validated, org.springframework.web.bind.annotation.DeleteMapping (+36 more)
 
-### Community 1 - "DealService"
-Cohesion: 0.06
-Nodes (23): DealOrder.Key, jakarta.persistence.IdClass, Deal, DealOrder, Key, DealOrderRepository, DealReassignmentListener, DealRef (+15 more)
-
-### Community 2 - "SessionAdmin"
-Cohesion: 0.10
-Nodes (8): AcceptInviteRequest, ForgotPasswordRequest, InviteAcceptController, PasswordResetService, ResetPasswordRequest, SessionAdmin, SessionController, SessionResponse
+### Community 1 - ".record"
+Cohesion: 0.05
+Nodes (25): DealOrder.Key, jakarta.persistence.IdClass, Deal, DealController, ResponseEntity, DealOrder, Key, DealOrderRepository (+17 more)
 
 ### Community 3 - "org.springframework.jdbc.core.JdbcTemplate"
 Cohesion: 0.08
-Nodes (30): com.fasterxml.jackson.databind.ObjectMapper, org.junit.jupiter.api.BeforeEach, org.springframework.cache.CacheManager, org.springframework.context.ApplicationContext, org.springframework.core.env.Environment, org.springframework.jdbc.core.JdbcTemplate, org.springframework.test.context.event.ApplicationEvents, org.springframework.test.context.event.RecordApplicationEvents (+22 more)
+Nodes (27): com.fasterxml.jackson.databind.ObjectMapper, org.junit.jupiter.api.BeforeEach, org.springframework.cache.CacheManager, org.springframework.context.ApplicationContext, org.springframework.jdbc.core.JdbcTemplate, org.springframework.test.context.event.ApplicationEvents, org.springframework.test.context.event.RecordApplicationEvents, org.springframework.test.web.servlet.MockMvc (+19 more)
 
 ### Community 4 - "PageQuery"
-Cohesion: 0.07
-Nodes (12): AuditEventResponse, CustomerSummary, AdjustmentRequest, AdjustmentResponse, MovementResponse, CustomerSalesController, Missing2307Row, PortalOrderSummary (+4 more)
+Cohesion: 0.06
+Nodes (28): org.springframework.context.ApplicationEventPublisher, org.springframework.data.domain.Pageable, org.springframework.data.domain.Sort, ApprovalResponse, AuditEventResponse, ProductInfo, CustomerSummary, Users (+20 more)
 
 ### Community 5 - "org.junit.jupiter.api.Test"
 Cohesion: 0.04
-Nodes (16): org.junit.jupiter.api.Test, org.springframework.mock.env.MockEnvironment, org.springframework.mock.web.MockMultipartFile, AuditChangesTest, FollowUpReminderTest, ModularityTest, NoSpringCsrfPostProcessorTest, PaymentsIT (+8 more)
+Nodes (14): org.junit.jupiter.api.Test, org.springframework.mock.env.MockEnvironment, AuditChangesTest, FollowUpsIT, ModularityTest, NoSpringCsrfPostProcessorTest, SuggestionMathTest, BaselineSchemaIT (+6 more)
 
 ### Community 6 - "AuditAction"
 Cohesion: 0.02
 Nodes (100): AuditAction, ACCOUNT_LOCKED, AD_SPEND_SET, APPROVAL_CANCELLED, APPROVAL_DECIDED, APPROVAL_REQUESTED, ARCHIVED, ASSIGNMENT_CHANGED (+92 more)
 
-### Community 7 - "org.springframework.transaction.annotation.Transactional"
-Cohesion: 0.04
-Nodes (77): io.minio.MinioClient, java.sql.ResultSet, org.springframework.boot.context.event.ApplicationReadyEvent, org.springframework.context.ApplicationEventPublisher, org.springframework.data.domain.Pageable, org.springframework.data.domain.Sort, org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate, org.springframework.security.crypto.password.PasswordEncoder (+69 more)
+### Community 7 - "ErrorCode"
+Cohesion: 0.05
+Nodes (53): java.util.regex.Pattern, org.springframework.boot.context.event.ApplicationReadyEvent, org.springframework.stereotype.Service, AuditChanges, DomainException, ErrorCode, ACCOUNT_LOCKED, APPROVAL_REQUIRED (+45 more)
 
 ### Community 8 - "org.springframework.data.jpa.repository.JpaRepository"
-Cohesion: 0.06
-Nodes (26): org.springframework.data.jpa.repository.JpaRepository, org.springframework.data.jpa.repository.JpaSpecificationExecutor, org.springframework.data.jpa.repository.Lock, org.springframework.data.jpa.repository.Modifying, org.springframework.data.jpa.repository.Query, CashTransferRepository, ExpenseRepository, OwnerEntryRepository (+18 more)
+Cohesion: 0.08
+Nodes (18): org.springframework.data.jpa.repository.JpaRepository, org.springframework.data.jpa.repository.JpaSpecificationExecutor, org.springframework.data.jpa.repository.Lock, org.springframework.data.jpa.repository.Query, CashTransferRepository, ExpenseRepository, OwnerEntryRepository, ApprovalRequestRepository (+10 more)
 
 ### Community 9 - "jakarta.persistence.Entity"
-Cohesion: 0.07
-Nodes (17): jakarta.persistence.Entity, jakarta.persistence.PreUpdate, jakarta.persistence.Table, CashTransfer, ExpenseCategory, OwnerEntry, RecoveryCode, StockMovement (+9 more)
+Cohesion: 0.06
+Nodes (22): jakarta.persistence.Entity, jakarta.persistence.Table, org.hibernate.annotations.Immutable, CashMovement, CashMovementRepository, CashTransfer, Expense, ExpenseCategory (+14 more)
 
 ### Community 10 - "Notification"
-Cohesion: 0.36
+Cohesion: 0.33
 Nodes (3): org.springframework.data.domain.Page, Notification, NotificationRepository
 
 ### Community 11 - "InsightsQueries"
-Cohesion: 0.14
-Nodes (6): org.springframework.cache.annotation.Cacheable, RepRow, Balance, InsightsQueries, RepAmounts, InsightsService
+Cohesion: 0.16
+Nodes (5): RepRow, TrendPoint, Balance, InsightsQueries, RepAmounts
 
 ### Community 12 - "ApprovalsIT"
-Cohesion: 0.07
-Nodes (16): ApprovalRequest, ApprovalResponse, Link, ApprovalType, BELOW_COST, CREDIT_LIMIT, DISCOUNT, INVOICE_VOID (+8 more)
+Cohesion: 0.08
+Nodes (13): ApprovalRequest, ApprovalType, BELOW_COST, CREDIT_LIMIT, DISCOUNT, INVOICE_VOID, PO_OVER_CREDIT, REFUND (+5 more)
 
 ### Community 13 - "Customers"
-Cohesion: 0.07
-Nodes (17): ContactRequest, ContactResponse, Customer, CustomerContact, CustomerContactRepository, CustomerRequest, CustomerResponse, Customers (+9 more)
+Cohesion: 0.06
+Nodes (17): org.springframework.data.jpa.domain.Specification, ContactRequest, ContactResponse, Customer, CustomerContact, CustomerContactRepository, CustomerRequest, CustomerResponse (+9 more)
 
 ### Community 14 - "OrderService"
-Cohesion: 0.05
-Nodes (23): RequiredApproval, CustomerSalesProfile, ApprovalChecks, ChangeTermsRequest, DiscountType, AMOUNT, PERCENT, Invoice (+15 more)
+Cohesion: 0.07
+Nodes (14): RequiredApproval, CustomerSalesProfile, ChangeTermsRequest, DeclineRequest, DiscountType, AMOUNT, PERCENT, LineRequest (+6 more)
 
 ### Community 15 - "Sheets"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (5): ImportResult, RowError, Sheets, Req, SheetsTest
 
 ### Community 16 - ".lead"
@@ -388,147 +380,147 @@ Nodes (5): LeadConvertIT, LeadDuplicatesIT, LeadEditIT, LeadsFixture, LeadsIT
 
 ### Community 17 - "org.junit.jupiter.api.AfterEach"
 Cohesion: 0.06
-Nodes (3): org.junit.jupiter.api.AfterEach, SessionTransportIT, CurrentActorTest
+Nodes (4): org.junit.jupiter.api.AfterEach, PeriodsIT, SessionTransportIT, ApprovalPushAfterCommitIT
 
 ### Community 18 - "TwoFactorIT"
-Cohesion: 0.19
-Nodes (3): jakarta.servlet.http.Cookie, org.springframework.test.web.servlet.MvcResult, TwoFactorIT
+Cohesion: 0.13
+Nodes (5): jakarta.servlet.http.Cookie, org.springframework.test.web.servlet.MvcResult, Totp, TotpTest, TwoFactorIT
 
-### Community 19 - "CommissionTest"
-Cohesion: 0.19
-Nodes (3): Commission, CategoryProgress, CommissionTest
-
-### Community 20 - "HtmlMail"
-Cohesion: 0.07
-Nodes (19): org.slf4j.Logger, org.springframework.core.task.TaskExecutor, org.thymeleaf.TemplateEngine, DeliveryDispatched, DeliveryMailView, Line, OrderDelivered, IdentityMailer (+11 more)
+### Community 20 - "AuditLog"
+Cohesion: 0.04
+Nodes (39): java.sql.ResultSet, org.slf4j.Logger, org.springframework.core.task.TaskExecutor, org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate, org.springframework.security.crypto.password.PasswordEncoder, org.springframework.stereotype.Component, org.springframework.transaction.PlatformTransactionManager, org.thymeleaf.TemplateEngine (+31 more)
 
 ### Community 21 - ".receive"
-Cohesion: 0.17
-Nodes (4): LineStock, AllocatorIT, Line, ReservationsIT
+Cohesion: 0.18
+Nodes (3): LineStock, Line, ReservationsIT
+
+### Community 22 - "PortalAuthIT"
+Cohesion: 0.08
+Nodes (8): org.springframework.session.FindByIndexNameSessionRepository, org.springframework.session.Session, Override, RedisSessionAdmin, SessionAdmin, SessionController, SessionResponse, PortalAuthIT
 
 ### Community 23 - ".createdOrder"
-Cohesion: 0.08
-Nodes (5): ConfirmIT, DealWonIT, ReleaseCancelIT, ResultActions, SendQuoteIT
+Cohesion: 0.05
+Nodes (6): ConfirmIT, DealWonIT, OrdersIT, ReleaseCancelIT, ResultActions, SendQuoteIT
 
 ### Community 24 - "PaymentService"
 Cohesion: 0.08
-Nodes (15): Payment, PaymentRepository, PaymentRequest, PaymentResponse, Attachment, FORM_2307, PROOF, key() (+7 more)
+Nodes (17): Payment, PaymentController, PaymentRequest, PaymentResponse, Attachment, FORM_2307, PROOF, key() (+9 more)
 
-### Community 25 - ".diff"
-Cohesion: 0.08
-Nodes (18): com.fasterxml.jackson.annotation.JsonIgnore, jakarta.validation.constraints.AssertTrue, Lead, LeadAssignRequest, LeadController, LeadConvertRequest, LeadCounts, LeadRequest (+10 more)
+### Community 25 - "LeadService"
+Cohesion: 0.06
+Nodes (25): com.fasterxml.jackson.annotation.JsonIgnore, jakarta.validation.constraints.AssertTrue, Candidate, ContactMatches, Match, Lead, LeadAssignRequest, LeadController (+17 more)
+
+### Community 26 - ".as"
+Cohesion: 0.09
+Nodes (3): CustomerSelfServiceIT, OrderScopingIT, ReportsIT
 
 ### Community 27 - "ReportRange"
-Cohesion: 0.10
-Nodes (18): parse(), ReportBy, CUSTOMER, MONTH, PRODUCT, REP, Named, ProductSum (+10 more)
+Cohesion: 0.05
+Nodes (33): jakarta.validation.ConstraintViolationException, org.springframework.dao.OptimisticLockingFailureException, org.springframework.http.HttpStatusCode, org.springframework.http.ProblemDetail, org.springframework.security.access.AccessDeniedException, org.springframework.web.bind.annotation.ExceptionHandler, org.springframework.web.bind.annotation.RestControllerAdvice, org.springframework.web.bind.MethodArgumentNotValidException (+25 more)
 
-### Community 29 - "BalancesTest"
-Cohesion: 0.25
-Nodes (3): Balances, Result, BalancesTest
+### Community 29 - "Catalog"
+Cohesion: 0.16
+Nodes (5): Catalog, Product, ProductRequest, ProductResponse, OrderProfits
 
 ### Community 30 - "DeliveryService"
-Cohesion: 0.12
-Nodes (13): DeliveryOrder, DeliveryOrderController, DeliveryLineResponse, DeliveryOrderResponse, DeliveryService, DeliveryStatus, CANCELLED, DELIVERED (+5 more)
+Cohesion: 0.16
+Nodes (7): DeliveryOrderController, DeliveryOrderResponse, DeliveryService, OrderDelivered, PickLineRequest, PickRequest, ShippingMethodRequest
 
 ### Community 31 - "TaxClass"
-Cohesion: 0.13
-Nodes (9): TaxClass, VAT_EXEMPT, VATABLE, ZERO_RATED, Line, OrderTotals, Line, PortalQuoteRequest (+1 more)
+Cohesion: 0.08
+Nodes (17): TaxClass, VAT_EXEMPT, VATABLE, ZERO_RATED, TaxTreatment, REGULAR, VAT_EXEMPT, ZERO_RATED (+9 more)
 
 ### Community 32 - "TargetService"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (12): CategoryTargetRequest, CategoryTargetRow, Category, SalesCategoryTarget, SalesCategoryTargetRepository, SalesTarget, SalesTargetRepository, TargetController (+4 more)
 
-### Community 35 - "SupplierService"
+### Community 34 - ".detect"
 Cohesion: 0.13
-Nodes (7): SupplierCredit, SupplierOptionController, SupplierPaymentRequest, SupplierPaymentResponse, SupplierRequest, SupplierResponse, SupplierService
+Nodes (3): java.util.zip.ZipOutputStream, Detected, StorageDetectTest
 
-### Community 37 - "CustomerStatusMailsIT"
-Cohesion: 0.10
-Nodes (4): jakarta.mail.internet.MimeMessage, PasswordResetIT, PurchaseOrderMailIT, CustomerStatusMailsIT
+### Community 35 - "SupplierService"
+Cohesion: 0.08
+Nodes (12): SupplierController, SupplierOption, SupplierOptionController, SupplierPaymentDeleted, SupplierPaymentRecorded, SupplierPaymentRequest, SupplierPaymentResponse, SupplierRequest (+4 more)
 
 ### Community 38 - "Role"
 Cohesion: 0.11
-Nodes (15): java.sql.Timestamp, org.springframework.security.authentication.UsernamePasswordAuthenticationToken, org.springframework.security.core.AuthenticatedPrincipal, org.springframework.security.core.authority.SimpleGrantedAuthority, org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder, UpdateUserRequest, UserSummary, dominant() (+7 more)
+Nodes (16): java.sql.Timestamp, org.springframework.security.authentication.UsernamePasswordAuthenticationToken, org.springframework.security.core.AuthenticatedPrincipal, org.springframework.security.core.authority.SimpleGrantedAuthority, org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder, org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder, UserSummary, dominant() (+8 more)
 
-### Community 39 - ".createCategory"
-Cohesion: 0.11
-Nodes (10): CategoryController, CategoryRequest, CategoryResponse, CategorySection, ASSET_PURCHASE, COST_OF_SALES, OPERATING, OTHER (+2 more)
+### Community 39 - "AccountService"
+Cohesion: 0.10
+Nodes (11): AccountService, CategoryController, CategoryRequest, CategoryResponse, CategorySection, ASSET_PURCHASE, COST_OF_SALES, OPERATING (+3 more)
 
 ### Community 40 - "PaymentTerms"
-Cohesion: 0.16
-Nodes (6): PaymentTerm, PaymentTermController, PaymentTermRepository, PaymentTermRequest, PaymentTermResponse, PaymentTerms
+Cohesion: 0.10
+Nodes (8): jakarta.validation.Validator, ProductSheets, CustomerSheets, PaymentTerm, PaymentTermRepository, PaymentTermRequest, PaymentTermResponse, PaymentTerms
 
-### Community 41 - "Catalog"
-Cohesion: 0.04
-Nodes (36): Approvals, Catalog, Product, ProductController, ProductInfo, ProductRequest, ProductResponse, LabelKind (+28 more)
+### Community 41 - "Warehouses"
+Cohesion: 0.09
+Nodes (8): LabelController, LabelService, ScanController, ScanResult, AvailabilityResponse, WarehouseRequest, WarehouseResponse, Warehouses
 
 ### Community 43 - "OrderAction"
 Cohesion: 0.04
-Nodes (46): org.junit.jupiter.params.provider.Arguments, org.junit.jupiter.params.provider.MethodSource, CustomerInvoiceRow, InvoiceStatus, ISSUED, VOID, InvoiceSummary, OrderAction (+38 more)
+Nodes (43): org.junit.jupiter.params.provider.Arguments, CustomerInvoiceRow, InvoiceSummary, OrderAction, ACCEPT, CANCEL, CHANGE_TERMS, CONFIRM (+35 more)
 
-### Community 44 - "PortalOrderService"
-Cohesion: 0.12
-Nodes (5): DeclineRequest, PortalOrderService, PortalPaymentResponse, PortalQuoteRequestResponse, PortalRefundResponse
+### Community 45 - "StorageService"
+Cohesion: 0.09
+Nodes (12): io.minio.MinioClient, org.springframework.boot.health.contributor.Health, org.springframework.boot.health.contributor.HealthIndicator, ExpenseController, ExpenseResponse, ExpenseService, FileController, Override (+4 more)
 
-### Community 45 - "ExpenseService"
-Cohesion: 0.06
-Nodes (18): ApproveExpenseRequest, CashEntryController, CashEntryResponse, CashEntryService, CashPosting, CashTransferRequest, Expense, ExpenseController (+10 more)
+### Community 46 - "jakarta.servlet.http.HttpServletRequest"
+Cohesion: 0.10
+Nodes (14): jakarta.servlet.http.HttpServletRequest, org.springframework.security.core.Authentication, org.springframework.security.web.context.HttpSessionSecurityContextRepository, org.springframework.session.web.http.CookieHttpSessionIdResolver, HeaderOrCookieSessionIdResolver, Override, LoginRequest, LoginResponse (+6 more)
 
-### Community 46 - "TrustedDevices"
+### Community 47 - "jakarta.servlet.http.HttpServletResponse"
 Cohesion: 0.11
-Nodes (8): org.springframework.security.core.Authentication, LoginResponse, QrCodes, RecoveryCodesResponse, TotpCodeRequest, TotpController, TotpSetupResponse, TrustedDevices
-
-### Community 47 - "jakarta.servlet.http.HttpServletRequest"
-Cohesion: 0.07
-Nodes (24): jakarta.servlet.FilterChain, jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse, org.springframework.beans.factory.annotation.Autowired, org.springframework.core.annotation.Order, org.springframework.security.web.context.HttpSessionSecurityContextRepository, org.springframework.session.web.http.CookieHttpSessionIdResolver, org.springframework.session.web.http.HttpSessionIdResolver (+16 more)
+Nodes (16): jakarta.servlet.FilterChain, jakarta.servlet.http.HttpServletResponse, org.springframework.beans.factory.annotation.Autowired, org.springframework.core.annotation.Order, org.springframework.util.AntPathMatcher, org.springframework.web.filter.OncePerRequestFilter, org.springframework.web.util.ContentCachingResponseWrapper, AbsoluteSessionTimeoutFilter (+8 more)
 
 ### Community 48 - "org.springframework.context.annotation.Bean"
 Cohesion: 0.10
 Nodes (19): org.springframework.boot.web.servlet.FilterRegistrationBean, org.springframework.context.annotation.Bean, org.springframework.context.annotation.Configuration, org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity, org.springframework.security.config.annotation.web.builders.HttpSecurity, org.springframework.security.config.annotation.web.configuration.EnableWebSecurity, org.springframework.security.web.SecurityFilterChain, org.springframework.session.web.http.CookieSerializer (+11 more)
 
-### Community 50 - "OneTimeTokens"
-Cohesion: 0.11
-Nodes (12): jakarta.persistence.EntityManager, BootstrapAdmin, OneTimeTokens, Subject, TokenPurpose, INVITE, PASSWORD_RESET, PAYMENT_PROOF (+4 more)
+### Community 50 - ".issue"
+Cohesion: 0.12
+Nodes (11): jakarta.persistence.EntityManager, BootstrapAdmin, Subject, TokenPurpose, INVITE, PASSWORD_RESET, PAYMENT_PROOF, PORTAL_LOGIN (+3 more)
 
 ### Community 51 - "TransferService"
-Cohesion: 0.09
-Nodes (16): CoverShortage, ReceiveLineRequest, ReceiveRequest, StockTransfer, TransferController, TransferLineRequest, TransferRequest, TransferLineResponse (+8 more)
-
-### Community 53 - "ProblemDetailAdvice"
-Cohesion: 0.22
-Nodes (12): jakarta.validation.ConstraintViolationException, org.springframework.dao.OptimisticLockingFailureException, org.springframework.http.HttpStatusCode, org.springframework.http.ProblemDetail, org.springframework.security.access.AccessDeniedException, org.springframework.web.bind.annotation.ExceptionHandler, org.springframework.web.bind.annotation.RestControllerAdvice, org.springframework.web.bind.MethodArgumentNotValidException (+4 more)
+Cohesion: 0.15
+Nodes (10): ReceiveLineRequest, ReceiveRequest, StockTransfer, StockTransferRepository, TransferController, TransferLineRequest, TransferRequest, TransferLineResponse (+2 more)
 
 ### Community 54 - "org.springframework.jdbc.core.namedparam.MapSqlParameterSource"
-Cohesion: 0.27
-Nodes (5): org.springframework.jdbc.core.namedparam.MapSqlParameterSource, TodayQueries, Item, Section, TodayQueue
+Cohesion: 0.17
+Nodes (7): org.springframework.jdbc.core.namedparam.MapSqlParameterSource, InsightsController, InsightsService, TodayQueries, Item, Section, TodayQueue
 
 ### Community 55 - "LogRedactorTest"
 Cohesion: 0.13
 Nodes (7): LogRedactor, Render, Create, Customer, Login, LogRedactorTest, Node
 
 ### Community 56 - "Inventory"
-Cohesion: 0.10
-Nodes (9): Inventory, Override, Key, OrderStock, ReserveLine, ReturnLine, StockLevel, StockReservation (+1 more)
+Cohesion: 0.11
+Nodes (10): Inventory, Override, Key, OrderStock, ReserveLine, ReturnLine, StockLevel, StockLevelRepository (+2 more)
 
-### Community 57 - "StockAdjustment"
-Cohesion: 0.18
-Nodes (8): AdjustmentMode, COUNTED, DELTA, AdjustmentStatus, PENDING_APPROVAL, POSTED, REJECTED, StockAdjustment
+### Community 57 - ".create"
+Cohesion: 0.14
+Nodes (9): AdjustmentMode, COUNTED, DELTA, AdjustmentRequest, AdjustmentResponse, AdjustmentStatus, PENDING_APPROVAL, POSTED (+1 more)
+
+### Community 59 - "AttachmentsIT"
+Cohesion: 0.14
+Nodes (3): AttachmentsAllOrNothingIT, AttachmentsFixture, AttachmentsIT
 
 ### Community 60 - "SupplierCreditIT"
 Cohesion: 0.12
-Nodes (5): PurchasingFixture, ResultActions, SupplierCreditIT, ResultActions, SuppliersIT
+Nodes (5): SupplierCredit, ResultActions, SupplierCreditIT, ResultActions, SuppliersIT
 
 ### Community 61 - "MailIntegrationTest"
-Cohesion: 0.14
-Nodes (14): jakarta.mail.Multipart, jakarta.mail.Session, java.lang.annotation.Retention, java.lang.annotation.Target, org.springframework.mail.javamail.JavaMailSender, org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor, org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder, org.springframework.test.context.bean.override.mockito.MockitoBean (+6 more)
+Cohesion: 0.10
+Nodes (14): jakarta.mail.Multipart, jakarta.mail.Session, java.lang.annotation.Retention, java.lang.annotation.Target, org.springframework.mail.javamail.JavaMailSender, org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor, org.springframework.test.context.bean.override.mockito.MockitoBean, AccountingSecurityIT (+6 more)
 
 ### Community 62 - "Backend (`crm/crm`)"
 Cohesion: 0.12
 Nodes (15): Backend (`crm/crm`), Dashboards (#4) Implementation Plan, Frontend (`crm-dashboard-ui`), Global Constraints, Review Focus, Task 10: End-to-end smoke, Task 1: Snapshots at confirm and the V10 migration, Task 2: Insights module, month parsing and sales targets (+7 more)
 
-### Community 63 - "org.springframework.context.event.EventListener"
-Cohesion: 0.16
-Nodes (9): org.springframework.context.event.EventListener, SourcePostingListeners, AdSpendCleared, YearMonth, TargetMilestones, SupplierPaymentDeleted, SupplierPaymentRecorded, PaymentVerified (+1 more)
+### Community 66 - ".followUp"
+Cohesion: 0.13
+Nodes (5): Due, FollowUpQueries, Overdue, FollowUpReassignIT, FollowUpReminderIT
 
 ### Community 68 - ".delivered"
 Cohesion: 0.19
@@ -547,28 +539,32 @@ Cohesion: 0.07
 Nodes (29): SettingKey, APPROVAL_DISCOUNT_PERCENT_MAX, APPROVAL_WRITE_OFF_VALUE_MAX, COMPANY_ADDRESS, COMPANY_NAME, COMPANY_TIN, FOLLOW_UPS_AUTO_DEAL_STALLED_ENABLED, FOLLOW_UPS_AUTO_FIRST_ORDER_ENABLED (+21 more)
 
 ### Community 73 - "ServiceCallLogging.java"
-Cohesion: 0.14
-Nodes (9): java.lang.reflect.Method, org.aopalliance.intercept.MethodInvocation, org.springframework.aop.Advisor, org.springframework.aop.Pointcut, org.springframework.beans.factory.config.BeanPostProcessor, org.springframework.context.annotation.Role, org.springframework.core.ParameterNameDiscoverer, JobMdc (+1 more)
+Cohesion: 0.21
+Nodes (8): java.lang.reflect.Method, org.aopalliance.intercept.MethodInvocation, org.springframework.aop.Advisor, org.springframework.aop.Pointcut, org.springframework.beans.factory.config.BeanPostProcessor, org.springframework.context.annotation.Role, org.springframework.core.ParameterNameDiscoverer, ServiceCallLogging
 
-### Community 74 - "RefundService"
-Cohesion: 0.07
-Nodes (24): PaymentMethod, BANK_TRANSFER, CARD, CASH, CHECK, GCASH, OTHER, Refund (+16 more)
+### Community 74 - ".payout"
+Cohesion: 0.09
+Nodes (13): RefundDisposition, DAMAGED, RESTOCK, RefundKind, GOODS_RETURN, MONEY_ONLY, RefundLineRequest, RefundPayoutRequest (+5 more)
 
 ### Community 76 - "UserAdminService"
-Cohesion: 0.17
-Nodes (4): InviteIssued, InviteUserRequest, UserAdminService, UserResponse
+Cohesion: 0.14
+Nodes (6): InviteIssued, InviteUserRequest, UpdateUserRequest, UserAdminController, UserAdminService, UserResponse
 
 ### Community 77 - "SecurityMatrixTest"
 Cohesion: 0.16
 Nodes (9): org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping, SecurityMatrixTest, Who, ACCOUNTANT, ADMIN, ANON, CUSTOMER, SALES (+1 more)
 
 ### Community 80 - "ReorderReminderIT"
-Cohesion: 0.18
-Nodes (7): ReorderReminderSchedule, Row, SuggestionQuery, SuggestionGroup, SuggestionItem, SuggestionResponse, ReorderReminderIT
+Cohesion: 0.22
+Nodes (6): ReorderReminderSchedule, Row, SuggestionGroup, SuggestionItem, SuggestionResponse, ReorderReminderIT
 
-### Community 81 - "AccountService"
-Cohesion: 0.13
-Nodes (8): AccountController, AccountRequest, AccountResponse, AccountService, AssignRequest, Books, CashAccount, CashAccountRepository
+### Community 81 - ".update"
+Cohesion: 0.16
+Nodes (4): AccountController, AccountRequest, AccountResponse, AssignRequest
+
+### Community 83 - "LoginThrottle"
+Cohesion: 0.18
+Nodes (9): LoginThrottle, Result, ALREADY_LOCKED, COUNTED, LOCKED, ChangePasswordRequest, MeController, UpdateMeRequest (+1 more)
 
 ### Community 84 - "LoginIT"
 Cohesion: 0.21
@@ -579,20 +575,20 @@ Cohesion: 0.12
 Nodes (27): warehouse, warehouse_code_uq, warehouse_one_default, delivery_order_line_delivery_order_idx, stock_transfer_line_transfer_idx, product, product_name_idx, product_sku_uq (+19 more)
 
 ### Community 86 - "ProfitAndLossIT"
-Cohesion: 0.14
-Nodes (3): com.fasterxml.jackson.databind.JsonNode, CashFlowIT, ProfitAndLossIT
+Cohesion: 0.06
+Nodes (6): com.fasterxml.jackson.databind.JsonNode, AccountingFixture, AccountStatementIT, CashFlowIT, ExpenseIT, ProfitAndLossIT
 
 ### Community 87 - "Settings"
-Cohesion: 0.08
-Nodes (15): com.microsoft.playwright.Browser, com.microsoft.playwright.Page, com.microsoft.playwright.Playwright, jakarta.annotation.PreDestroy, DocumentController, AgingBuckets, ArAgingRow, CreditMemoDocument (+7 more)
+Cohesion: 0.04
+Nodes (29): com.microsoft.playwright.Browser, com.microsoft.playwright.Page, com.microsoft.playwright.Playwright, jakarta.annotation.PreDestroy, DocumentController, AgingBuckets, ApprovalChecks, ArAgingRow (+21 more)
 
 ### Community 88 - "Review Focus"
 Cohesion: 0.22
 Nodes (8): Attachments (M-08) Implementation Plan, Global Constraints, Review Focus, Task 1: StorageService — detect, put, presign for download, Task 2: Table, entity and access, Task 3: Upload, list, download, archive, Task 4: UI — FilesSection, Task 5: Place it, and e2e
 
 ### Community 89 - "ServiceCallLoggingIT"
-Cohesion: 0.08
-Nodes (14): org.junit.jupiter.api.extension.ExtendWith, org.springframework.boot.logging.LoggingSystem, org.springframework.boot.test.system.CapturedOutput, org.springframework.boot.test.system.OutputCaptureExtension, org.springframework.context.annotation.Import, ServiceCallLoggingIT.Probes, AuditLogLoggingIT, AccessLogFilterIT (+6 more)
+Cohesion: 0.10
+Nodes (12): org.junit.jupiter.api.extension.ExtendWith, org.springframework.boot.test.system.CapturedOutput, org.springframework.boot.test.system.OutputCaptureExtension, org.springframework.context.annotation.Import, ServiceCallLoggingIT.Probes, JobMdc, AuditLogLoggingIT, AccessLogFilterIT (+4 more)
 
 ### Community 90 - "sales_order"
 Cohesion: 0.15
@@ -600,67 +596,63 @@ Nodes (20): order_revision, payment_status_verified_idx, sales_order_rep_idx, sa
 
 ### Community 91 - "AttachmentService"
 Cohesion: 0.17
-Nodes (10): Attachment, AttachmentRepository, AttachmentResponse, AttachmentService, Checked, SubjectType, CUSTOMER, INVOICE (+2 more)
+Nodes (9): Attachment, AttachmentRepository, AttachmentResponse, AttachmentService, Checked, SubjectType, CUSTOMER, INVOICE (+1 more)
 
 ### Community 92 - "Part A — Backend (`crm`)"
 Cohesion: 0.07
 Nodes (27): Explicitly deferred (not in this plan), Global Constraints, Part A — Backend (`crm`), Part B — Frontend (`crm-dashboard-ui`), Redesign #2 Sales Lifecycle — Implementation Plan, Review Focus, Task 10: Payments — record, verify, reject, 2307, Task 11: Release, fulfil, cancel (+19 more)
 
-### Community 94 - ".enable"
-Cohesion: 0.13
-Nodes (4): Base32, Totp, Base32Test, TotpTest
+### Community 94 - ".requireBooks"
+Cohesion: 0.21
+Nodes (4): Books, CashEntryResponse, OwnerEntryRequest, VoidRequest
 
 ### Community 97 - "Redesign #3 — Inventory & Fulfilment"
 Cohesion: 0.07
 Nodes (27): 1. Modules, 2. Data (Flyway, Postgres), 3. Stock rules, 4. Flows, 5. API, 6. Access, 7. Audit and notifications, 8. Frontend (+19 more)
 
-### Community 98 - "ApprovalStatus"
-Cohesion: 0.14
-Nodes (9): ApprovalDecided, ApprovalStatus, APPROVED, CANCELLED, PENDING, REJECTED, AdjustmentApprovalListener, RefundApprovalListener (+1 more)
-
-### Community 99 - "MeController"
+### Community 98 - "org.springframework.transaction.annotation.Transactional"
 Cohesion: 0.06
-Nodes (24): org.junit.jupiter.api.BeforeAll, org.springframework.boot.test.context.SpringBootTest, org.springframework.boot.test.context.TestConfiguration, org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc, org.springframework.context.ApplicationContextInitializer, org.springframework.context.ConfigurableApplicationContext, org.springframework.test.context.ActiveProfiles, org.springframework.test.context.ContextConfiguration (+16 more)
+Nodes (22): org.springframework.http.MediaType, org.springframework.transaction.annotation.Transactional, org.springframework.transaction.event.TransactionalEventListener, ApprovalDecided, Approvals, Link, ApprovalStatus, APPROVED (+14 more)
+
+### Community 99 - "IntegrationTest.java"
+Cohesion: 0.14
+Nodes (16): org.springframework.boot.test.context.SpringBootTest, org.springframework.boot.test.context.TestConfiguration, org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc, org.springframework.context.ApplicationContextInitializer, org.springframework.context.ConfigurableApplicationContext, org.springframework.test.context.ActiveProfiles, org.springframework.test.context.ContextConfiguration, org.testcontainers.containers.PostgreSQLContainer (+8 more)
 
 ### Community 100 - "CashLine"
-Cohesion: 0.13
-Nodes (14): CashLine, ADVERTISING, ASSET_PURCHASES, CUSTOMER_RECEIPTS, EXPENSES, LOAN_REPAYMENTS, LOANS_IN, OTHER_INCOME (+6 more)
-
-### Community 101 - "AccountingFixture"
-Cohesion: 0.12
-Nodes (4): AccountingFixture, AccountsIT, AccountStatementIT, FinalFixesIT
+Cohesion: 0.09
+Nodes (17): AccountFlow, CashFlow, CashFlowRow, CashLine, ADVERTISING, ASSET_PURCHASES, CUSTOMER_RECEIPTS, EXPENSES (+9 more)
 
 ### Community 102 - "Part A — Backend (`crm`)"
 Cohesion: 0.06
 Nodes (31): Explicitly deferred (not in this plan), Global Constraints, Part A — Backend (`crm`), Part B — Frontend (`crm-dashboard-ui`), Redesign #1 Foundation — Implementation Plan, Review Focus, Task 10: Identity — TOTP 2FA and recovery codes, Task 11: Notifications (carried over, re-keyed to users) (+23 more)
 
 ### Community 106 - "ProductUnit"
-Cohesion: 0.09
-Nodes (21): com.fasterxml.jackson.annotation.JsonInclude, ProductUnit, BOX, G, KG, L, M, ML (+13 more)
+Cohesion: 0.14
+Nodes (12): ProductUnit, BOX, G, KG, L, M, ML, PACK (+4 more)
 
 ### Community 107 - "LeadSources"
-Cohesion: 0.18
-Nodes (5): LeadSource, LeadSourceRepository, LeadSourceRequest, LeadSourceResponse, LeadSources
+Cohesion: 0.15
+Nodes (6): LeadSource, LeadSourceController, LeadSourceRepository, LeadSourceRequest, LeadSourceResponse, LeadSources
 
 ### Community 108 - "FollowUpRule"
-Cohesion: 0.05
-Nodes (28): AutoRule, Candidate, FollowUpRule, DEAL_STALLED, FIRST_ORDER, PAYMENT_OVERDUE, QUOTE_CHASE, QUOTE_DECLINED (+20 more)
+Cohesion: 0.11
+Nodes (12): FollowUpRule, DEAL_STALLED, FIRST_ORDER, PAYMENT_OVERDUE, QUOTE_CHASE, QUOTE_DECLINED, QUOTE_EXPIRING, RESTOCK (+4 more)
 
 ### Community 109 - "NotificationType"
-Cohesion: 0.07
+Cohesion: 0.06
 Nodes (28): NotificationType, APPROVAL_DECIDED, APPROVAL_REQUESTED, DELIVERY_CREATED, EXPENSE_REJECTED, EXPENSE_SUBMITTED, FOLLOW_UP_OVERDUE, FOLLOW_UPS_DUE (+20 more)
 
 ### Community 111 - "app_user"
-Cohesion: 0.14
-Nodes (24): app_setting, app_user, app_user_email_uq, approval_one_pending, approval_request, approval_subject_idx, audit_actor_idx, audit_at_idx (+16 more)
+Cohesion: 0.19
+Nodes (18): app_setting, app_user, app_user_email_uq, approval_one_pending, approval_request, approval_subject_idx, audit_actor_idx, audit_at_idx (+10 more)
 
 ### Community 112 - "Backend (`crm/crm`)"
 Cohesion: 0.11
 Nodes (17): Backend (`crm/crm`), Frontend (`crm-dashboard-ui`), Global Constraints, Notification copy (exact), Notifications Implementation Plan, Review Focus, Task 10: Remove Inbox, Task 11: Graph refresh and final check (+9 more)
 
 ### Community 114 - "ShippingMethods"
-Cohesion: 0.12
-Nodes (7): CustomerSheets, ShippingMethod, ShippingMethodController, ShippingMethodRepository, ShippingMethodResponse, ShippingMethods, ShippingMethodSaveRequest
+Cohesion: 0.17
+Nodes (6): ShippingMethod, ShippingMethodController, ShippingMethodRepository, ShippingMethodResponse, ShippingMethods, ShippingMethodSaveRequest
 
 ### Community 115 - "Redesign #1 — Foundation"
 Cohesion: 0.07
@@ -671,7 +663,7 @@ Cohesion: 0.14
 Nodes (13): 1. Data model, 2. Lifecycle, 3. Money and payment status, 4. Insights, reports, dashboard, 5. Notifications, 6. Credit memo, 7. Frontend (`crm-dashboard-ui`), 8. Testing (+5 more)
 
 ### Community 117 - "DeliveryMethod"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (8): DeliveryMethod, DELIVERY, PICKUP, DeliverySummary, PortalDeliveryStatus, DELIVERED, OUT_FOR_DELIVERY, PREPARING
 
 ### Community 119 - "Backend (`C:\Users\The Coffee Junkie\Documents\Codes\crm\crm-settings-lists`)"
@@ -694,9 +686,9 @@ Nodes (10): API, Approach, Data — Flyway `V14__leads.sql`, Decisions (from the
 Cohesion: 0.18
 Nodes (10): API, Approach, Data — Flyway `V15__deals.sql`, Deals / opportunities (F-130) — design, Decisions (from the user), Goal, Out of scope, Rules (+2 more)
 
-### Community 125 - "org.springframework.stereotype.Component"
-Cohesion: 0.14
-Nodes (10): jakarta.annotation.PostConstruct, org.springframework.boot.autoconfigure.condition.ConditionalOnProperty, org.springframework.scheduling.annotation.Scheduled, org.springframework.stereotype.Component, AutoFollowUpsSchedule, FollowUpReminder, FollowUpReminderSchedule, OverdueReminders (+2 more)
+### Community 125 - "org.springframework.scheduling.annotation.Scheduled"
+Cohesion: 0.12
+Nodes (8): org.springframework.boot.autoconfigure.condition.ConditionalOnProperty, org.springframework.scheduling.annotation.Scheduled, AutoFollowUpsSchedule, FollowUpReminder, FollowUpReminderSchedule, OverdueReminderSchedule, FollowUpDayTest, FollowUpReminderTest
 
 ### Community 127 - "UI polish bundle — design (2026-11-17)"
 Cohesion: 0.10
@@ -718,41 +710,41 @@ Nodes (8): Amounts, ExpenseMath, VatTreatment, EXEMPT, NON_VAT, VATABLE, ZERO_RA
 Cohesion: 0.16
 Nodes (6): AddressRequest, AddressResponse, CustomerAddress, CustomerAddresses, CustomerAddressRepository, PortalProfileController
 
-### Community 132 - ".record"
-Cohesion: 0.05
-Nodes (22): CustomerReassigned, FollowUp, FollowUpCounts, Bucket, DONE, OVERDUE, TODAY, UPCOMING (+14 more)
+### Community 132 - "Scope"
+Cohesion: 0.06
+Nodes (20): ApproveExpenseRequest, RejectExpenseRequest, FollowUp, FollowUpController, FollowUpCounts, Bucket, DONE, OVERDUE (+12 more)
 
 ### Community 134 - "AdminInsights"
 Cohesion: 0.21
-Nodes (12): AdminInsights, Margin, Operations, ProductRow, TrendPoint, CustomerAmount, DayAmount, NeedsAction (+4 more)
+Nodes (12): AdminInsights, Margin, Operations, ProductRow, CategoryProgress, CustomerAmount, DayAmount, NeedsAction (+4 more)
 
-### Community 136 - "ProfitAndLossQueries"
+### Community 136 - "PaymentMethod"
 Cohesion: 0.16
-Nodes (6): AccountFlow, AccountingReportController, CashFlow, CashFlowQueries, CashFlowRow, ProfitAndLossQueries
+Nodes (8): ExpenseRequest, PaymentMethod, BANK_TRANSFER, CARD, CASH, CHECK, GCASH, OTHER
 
 ### Community 137 - "DealsFixture"
 Cohesion: 0.08
 Nodes (5): DealEditIT, DealLinkIT, DealReassignIT, DealsFixture, DealsIT
 
-### Community 138 - "org.springframework.transaction.event.TransactionalEventListener"
-Cohesion: 0.16
-Nodes (6): org.springframework.transaction.event.TransactionalEventListener, DealDeleted, DealStageChanged, OrderConfirmedListener, AutoCloseListeners, OrderConfirmed
+### Community 138 - "org.springframework.context.event.EventListener"
+Cohesion: 0.07
+Nodes (12): org.springframework.context.event.EventListener, CustomerReassigned, DealDeleted, DealReassignmentListener, DealStageChanged, OrderConfirmedListener, AutoCloseListeners, ReassignmentListener (+4 more)
 
 ### Community 141 - "ProductCategories"
-Cohesion: 0.10
-Nodes (9): jakarta.validation.Validator, CatalogPermissions, ProductCategories, ProductCategory, ProductCategoryController, ProductCategoryRepository, ProductCategoryRequest, ProductCategoryResponse (+1 more)
+Cohesion: 0.14
+Nodes (7): CatalogPermissions, ProductCategories, ProductCategory, ProductCategoryController, ProductCategoryRepository, ProductCategoryRequest, ProductCategoryResponse
 
 ### Community 143 - "Retail POS — Design"
 Cohesion: 0.11
 Nodes (18): Backend (`crm`), Backend tests, Checkout flow, Components — `src/components/pos/`, Decisions, Emailed, Endpoints — new `PosController` at `/api/v1/pos`, `@PreAuthorize("hasAnyAuthority('ADMIN','SALES')")`, Frontend checks (+10 more)
 
-### Community 144 - "lombok.extern.slf4j.Slf4j"
-Cohesion: 0.11
-Nodes (12): lombok.extern.slf4j.Slf4j, lombok.RequiredArgsConstructor, org.springframework.data.redis.core.script.RedisScript, LoginRequest, Outcome, LoginThrottle, DistributedLock, RateLimiter (+4 more)
+### Community 144 - "org.springframework.data.redis.core.StringRedisTemplate"
+Cohesion: 0.13
+Nodes (13): lombok.extern.slf4j.Slf4j, lombok.RequiredArgsConstructor, org.springframework.cache.annotation.CachingConfigurer, org.springframework.cache.annotation.EnableCaching, org.springframework.cache.interceptor.CacheErrorHandler, org.springframework.data.redis.core.script.RedisScript, org.springframework.data.redis.core.StringRedisTemplate, CacheConfig (+5 more)
 
 ### Community 145 - "RateLimitFilterIT"
-Cohesion: 0.20
-Nodes (7): org.junit.jupiter.params.ParameterizedTest, org.junit.jupiter.params.provider.CsvSource, org.junit.jupiter.params.provider.ValueSource, org.springframework.mock.web.MockFilterChain, org.springframework.mock.web.MockHttpServletResponse, IdempotencyFilterPathsTest, RateLimitFilterIT
+Cohesion: 0.13
+Nodes (11): org.junit.jupiter.params.ParameterizedTest, org.junit.jupiter.params.provider.CsvSource, org.junit.jupiter.params.provider.MethodSource, org.junit.jupiter.params.provider.ValueSource, org.springframework.mock.web.MockFilterChain, org.springframework.mock.web.MockHttpServletResponse, Line, Override (+3 more)
 
 ### Community 147 - "SettingKey.java"
 Cohesion: 0.25
@@ -762,13 +754,13 @@ Nodes (12): bankAccounts(), bool(), field(), invalid(), number(), of(), positive
 Cohesion: 0.15
 Nodes (12): Deals (F-130) Implementation Plan, Global Constraints, Review Focus, Task 1: Table, create, list, get, summary, Task 2: Edit and stages (except Won), Task 3: Linking orders, Task 4: Won — automatic and by hand, Task 5: Follow the customer on reassignment (+4 more)
 
-### Community 149 - "PurchaseOrderService"
-Cohesion: 0.17
-Nodes (6): CreditCheck, PoResendResponse, PurchaseOrder, PurchaseOrderRepository, Downpayment, PurchaseOrderService
+### Community 149 - "PoResponse"
+Cohesion: 0.07
+Nodes (18): CreditCheck, DraftFromSuggestionsRequest, PoReceiveLine, PoReceiveRequest, PoLineRequest, PoRequest, PoResendResponse, PoLineResponse (+10 more)
 
-### Community 150 - "AdjustmentSource"
-Cohesion: 0.33
-Nodes (5): AdjustmentSource, MANUAL, RETURN_DAMAGED, SHORT_PICK, TRANSIT_LOSS
+### Community 150 - ".receive"
+Cohesion: 0.15
+Nodes (9): AdjustmentSource, MANUAL, RETURN_DAMAGED, SHORT_PICK, TRANSIT_LOSS, ReceiptLineRequest, ReceiptRequest, ReceiptLineResponse (+1 more)
 
 ### Community 151 - "Design"
 Cohesion: 0.12
@@ -787,52 +779,56 @@ Cohesion: 0.12
 Nodes (15): API — module `insights`, Caching, Cost snapshot, Data model — `V10__insights.sql`, Decisions, Figures, Frontend — `crm-dashboard-ui`, `GET /api/insights/admin` — role ADMIN (+7 more)
 
 ### Community 157 - "CashPostingIT"
-Cohesion: 0.26
-Nodes (3): Posting, CashPostingIT, SuppressWarnings
+Cohesion: 0.08
+Nodes (19): CashTransferRequest, Direction, IN, OUT, opposite(), Posting, SourceType, AD_SPEND (+11 more)
 
-### Community 158 - "PoResponse"
-Cohesion: 0.19
-Nodes (5): PoReceiveLine, PoReceiveRequest, PoLineResponse, PoResponse, PurchaseOrderController
+### Community 158 - "StorageServiceIT.java"
+Cohesion: 0.18
+Nodes (4): org.junit.jupiter.api.BeforeAll, org.testcontainers.containers.MinIOContainer, org.testcontainers.junit.jupiter.Testcontainers, StorageServiceIT
 
 ### Community 161 - "Automatic follow-ups — design (2026-11-17)"
 Cohesion: 0.13
 Nodes (14): 1. Data — `V24__auto_follow_ups.sql`, 2. Settings (`SettingKey`, admin-editable, validated like existing keys), 3. Daily scan — `followups/AutoFollowUps`, 4. Rules (each is one class in `followups/rules/`, implementing `AutoRule`), 5. Overdue notification, 6. API, 7. Frontend (`crm-dashboard-ui`), 8. Testing (+6 more)
 
-### Community 164 - "java.util.regex.Pattern"
-Cohesion: 0.15
-Nodes (7): java.util.regex.Pattern, ScanController, ScanResult, AdPerformanceService, AdSpendController, AdSpendRequest, AdSpendRow
-
 ### Community 165 - "RestockRule.java"
+Cohesion: 0.25
+Nodes (4): RestockRhythm, Delivery, Override, RestockRule
+
+### Community 167 - ".post"
+Cohesion: 0.10
+Nodes (3): CashEntriesIT, SettingsListsIT, IdempotencyFilterIT
+
+### Community 168 - ".of"
 Cohesion: 0.17
-Nodes (5): RestockRhythm, Delivery, Override, RestockRule, RestockRhythmTest
+Nodes (3): OrderFingerprint, OrderLine, OrderFingerprintTest
+
+### Community 169 - "AutoRule"
+Cohesion: 0.22
+Nodes (3): AutoRule, DealStalledRule, Override
 
 ### Community 171 - "OwnerEntryKind"
-Cohesion: 0.12
-Nodes (15): Activity, FINANCING, INVESTING, OPERATING, TRANSFER, Direction, IN, OUT (+7 more)
+Cohesion: 0.15
+Nodes (11): Activity, FINANCING, INVESTING, OPERATING, TRANSFER, OwnerEntryKind, CAPITAL_IN, DRAWING (+3 more)
 
 ### Community 172 - "Redesign #2 — Sales lifecycle"
 Cohesion: 0.06
 Nodes (33): 1. Modules, 2. Data model, 3. Order lifecycle, 4. Money, invoices and payments, 5. Access and API, 6. Screens (`crm-dashboard-ui`), 7. Testing, approvals (+25 more)
 
 ### Community 173 - "CreditMemoIT"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (3): CreditMemoIT, Environment, PdfRendererTest
 
-### Community 176 - ".reverse"
-Cohesion: 0.17
-Nodes (10): CashMovement, CashMovementRepository, SourceType, AD_SPEND, CUSTOMER_PAYMENT, EXPENSE, OWNER_ENTRY, REFUND (+2 more)
+### Community 176 - ".overview"
+Cohesion: 0.26
+Nodes (8): com.fasterxml.jackson.annotation.JsonInclude, Health, LOW, OK, OUT, InventoryOverview, ProductStock, WarehouseValue
 
 ### Community 177 - "Redesign #4 — POS"
 Cohesion: 0.12
 Nodes (15): Backend (`crm`), Decisions, Elsewhere, Endpoints — `PosController`, `ADMIN` and `SALES`, Frontend (`crm-dashboard-ui`), Goal, Other backend changes, Out of scope (+7 more)
 
 ### Community 178 - "V33__accounting.sql"
-Cohesion: 0.28
-Nodes (12): accounting_period, cash_account, cash_movement, cash_movement_account_date_idx, cash_movement_live_uq, cash_transfer, expense, expense_category (+4 more)
-
-### Community 179 - ".parse"
-Cohesion: 0.20
-Nodes (3): InsightsMonth, AdCohortRow, InsightsMonthTest
+Cohesion: 0.22
+Nodes (14): accounting_period, cash_account, cash_movement, cash_movement_account_date_idx, cash_movement_live_uq, cash_transfer, expense, expense_category (+6 more)
 
 ### Community 180 - "Review Focus"
 Cohesion: 0.20
@@ -847,12 +843,12 @@ Cohesion: 0.13
 Nodes (14): Daily reminder, Data model (`V30__purchasing.sql`), Decisions, Errors, Frontend (`crm-dashboard-ui`), Goal, Money (computed, never stored), Out of scope (+6 more)
 
 ### Community 185 - ".statement"
-Cohesion: 0.25
-Nodes (3): AccountStatement, StatementLine, StatementQueries
+Cohesion: 0.19
+Nodes (3): AccountStatement, Csv, StatementLine
 
-### Community 186 - ".report"
-Cohesion: 0.36
-Nodes (3): AdMonth, AdPerformance, AdRow
+### Community 186 - "AdPerformanceService"
+Cohesion: 0.29
+Nodes (5): AdMonth, AdPerformance, AdRow, AdPerformanceService, AdCohortRow
 
 ### Community 187 - "V30__purchasing.sql"
 Cohesion: 0.27
@@ -863,8 +859,12 @@ Cohesion: 0.18
 Nodes (10): Global Constraints, Review Focus, Task 1: Backend sort infrastructure (`SortRequest`) applied to Orders and Customers, Task 2: Order search by customer name, Task 3: Sort keys on every other paged endpoint, Task 4: Frontend sorting (DataTable `sortKey`, `SortableHeader`, `useSortedRows`), Task 5: Image viewer, Task 6: Notification date and time (+2 more)
 
 ### Community 190 - "AttachmentAccess"
-Cohesion: 0.28
-Nodes (4): AttachmentAccess, InvoiceRef, InvoiceRow, OrderRow
+Cohesion: 0.20
+Nodes (5): AttachmentAccess, InvoiceRef, InvoiceRow, OrderRow, AttachmentAccessIT
+
+### Community 191 - "PaymentOverdueRule"
+Cohesion: 0.22
+Nodes (3): Override, PaymentOverdueRule, Quotes
 
 ### Community 193 - "Purchasing: supplier downpayment terms, PO document, resend"
 Cohesion: 0.17
@@ -874,13 +874,17 @@ Nodes (11): Data model (`V31__purchasing_terms.sql`), Decisions, Emailing, Front
 Cohesion: 0.35
 Nodes (3): org.flywaydb.core.Flyway, org.springframework.jdbc.datasource.DriverManagerDataSource, LeadSourceBackfillIT
 
-### Community 195 - "org.springframework.data.redis.core.StringRedisTemplate"
-Cohesion: 0.07
-Nodes (16): AssertTrue, org.springframework.context.annotation.AnnotationConfigApplicationContext, org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory, org.springframework.data.redis.connection.RedisConnectionFactory, org.springframework.data.redis.core.StringRedisTemplate, org.springframework.data.redis.listener.RedisMessageListenerContainer, org.testcontainers.containers.GenericContainer, Override (+8 more)
+### Community 195 - "RedisTestSupport"
+Cohesion: 0.08
+Nodes (14): AssertTrue, org.springframework.context.annotation.AnnotationConfigApplicationContext, org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory, org.springframework.data.redis.connection.RedisConnectionFactory, org.springframework.data.redis.listener.RedisMessageListenerContainer, org.testcontainers.containers.GenericContainer, Override, RedisListenerConfig (+6 more)
 
 ### Community 196 - "lead"
 Cohesion: 0.31
 Nodes (9): lead, lead_customer_idx, lead_email_idx, lead_phone_idx, lead_rep_status_idx, lead_source, lead_source_name_uq, lead_status_idx (+1 more)
+
+### Community 197 - "DeliveryOrder"
+Cohesion: 0.27
+Nodes (7): DeliveryOrder, DeliveryOrderRepository, DeliveryStatus, CANCELLED, DELIVERED, DISPATCHED, PICKING
 
 ### Community 199 - "Frontend (`crm-dashboard-ui`)"
 Cohesion: 0.13
@@ -898,9 +902,9 @@ Nodes (9): Ad performance (spend vs acquired-customer value) — design, API (al
 Cohesion: 0.20
 Nodes (9): Global Constraints, Per-Category Sales Targets Implementation Plan, Review Focus, Task 1: Category targets table and admin CRUD API, Task 2: Category progress on the rep dashboard (backend), Task 3: Category milestone notifications, Task 4: Copy from last month includes category targets, Task 5: Admin editor for category targets (frontend) (+1 more)
 
-### Community 204 - "Scope"
+### Community 204 - ".scope"
 Cohesion: 0.06
-Nodes (12): org.springframework.data.jpa.domain.Specification, Candidate, ContactMatches, Match, CustomerScopes, LeadDuplicates, LeadDuplicatesResponse, OrderAccess (+4 more)
+Nodes (14): AssignmentRequest, Invoice, InvoiceResponse, InvoiceStatus, ISSUED, VOID, OrderController, OrderProfit (+6 more)
 
 ### Community 205 - "Follow-ups (F-141) — design"
 Cohesion: 0.20
@@ -922,9 +926,13 @@ Nodes (9): 1. Emails, 2. Events, 3. Components, 4. Error handling, 5. Testing, C
 Cohesion: 0.22
 Nodes (8): Events (decided), Global Constraints, In-App Notifications Implementation Plan, Review Focus, Task 1: Live delivery — `NotificationStreams` + Redis fan-out, Task 2: Stored notifications — entity, migration, `NotificationService`, Task 3: REST + SSE endpoints, Task 4: Fire the events
 
-### Community 213 - "FakeRule"
-Cohesion: 0.39
-Nodes (3): FakeRule, Fakes, Override
+### Community 212 - ".mailView"
+Cohesion: 0.47
+Nodes (3): DeliveryMailView, attachment, attachment_subject_idx
+
+### Community 213 - "RuleSettings"
+Cohesion: 0.29
+Nodes (4): RuleSettings, FakeRule, Fakes, Override
 
 ### Community 215 - "Review Focus"
 Cohesion: 0.22
@@ -934,9 +942,13 @@ Nodes (8): Global Constraints, Reports (F-172) Implementation Plan, Review Focus
 Cohesion: 0.18
 Nodes (10): 1. Payments received before a cash account opened, 2. Admin dashboard: day filter, sales and gross profit chart, 3. Orders: profit (admins only) and payment terms at any time, 4. Settings lists: payment terms and shipping methods, Intent, Out of scope, Payment terms after confirm, Process notes (+2 more)
 
-### Community 217 - ".update"
+### Community 217 - "LedgerConsistencyIT"
 Cohesion: 0.29
-Nodes (3): DraftFromSuggestionsRequest, PoLineRequest, PoRequest
+Nodes (4): jakarta.annotation.PostConstruct, org.springframework.core.env.Environment, EncryptionSecretsCheck, LedgerConsistencyIT
+
+### Community 219 - "Candidate"
+Cohesion: 0.31
+Nodes (3): Candidate, FirstOrderRule, Override
 
 ### Community 221 - "follow_up"
 Cohesion: 0.36
@@ -950,29 +962,21 @@ Nodes (7): Customer Status Emails Implementation Plan, Global Constraints, Revie
 Cohesion: 0.43
 Nodes (6): copy_legacy(), env(), main(), One-time MySQL -> Postgres migration (P5-1). See deploy/migrate/CUTOVER.md.…, Records which referenced uploads exist on disk, so proofs can become…, stat_files()
 
-### Community 224 - "ProblemDetailAdviceTest"
-Cohesion: 0.20
-Nodes (3): Body, ProblemDetailAdviceTest, TestController
-
 ### Community 225 - "Portal quote requests and reorder — design (2026-11-22)"
 Cohesion: 0.29
 Nodes (6): API, Decisions, Goal, Out of scope, Portal quote requests and reorder — design (2026-11-22), UI
 
-### Community 226 - "RedisSessionAdmin"
-Cohesion: 0.36
-Nodes (4): org.springframework.session.FindByIndexNameSessionRepository, org.springframework.session.Session, Override, RedisSessionAdmin
+### Community 226 - ".find"
+Cohesion: 0.22
+Nodes (6): LabelKind, DO, PR, TR, WH, Label
 
 ### Community 227 - "java.time.YearMonth"
-Cohesion: 0.14
-Nodes (11): java.time.YearMonth, ExpenseFilter, ExpenseStatus, APPROVED, PENDING, REJECTED, VOID, PnlLine (+3 more)
+Cohesion: 0.08
+Nodes (15): java.time.YearMonth, ExpenseFilter, ExpenseStatus, APPROVED, PENDING, REJECTED, VOID, PeriodResponse (+7 more)
 
-### Community 228 - "AccountKind"
-Cohesion: 0.22
-Nodes (5): AccountKind, BANK, CASH, E_WALLET, AccountOption
-
-### Community 230 - "MinioHealthIndicator"
-Cohesion: 0.32
-Nodes (4): org.springframework.boot.health.contributor.Health, org.springframework.boot.health.contributor.HealthIndicator, Override, MinioHealthIndicator
+### Community 228 - "CashAccountRepository"
+Cohesion: 0.21
+Nodes (7): AccountKind, BANK, CASH, E_WALLET, AccountOption, CashAccount, CashAccountRepository
 
 ### Community 231 - "deal"
 Cohesion: 0.52
@@ -1001,10 +1005,6 @@ Nodes (4): Decisions, Goal, Out of scope, Statements of account, AR aging and ov
 ### Community 237 - "CrmApplication"
 Cohesion: 0.53
 Nodes (4): org.springframework.boot.autoconfigure.SpringBootApplication, org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration, org.springframework.scheduling.annotation.EnableScheduling, CrmApplication
-
-### Community 238 - "PoStatus"
-Cohesion: 0.25
-Nodes (7): PoStatus, CANCELLED, DRAFT, PARTIALLY_RECEIVED, PENDING_APPROVAL, RECEIVED, SENT
 
 ### Community 239 - "V26__product_category.sql"
 Cohesion: 0.40
@@ -1038,29 +1038,29 @@ Nodes (6): API (ADMIN), Notifications, Out of scope, Per-category sales targets 
 Cohesion: 0.83
 Nodes (3): gradlew script, die(), warn()
 
-### Community 249 - "customer_address"
-Cohesion: 0.83
-Nodes (3): customer_address, customer_address_customer, customer_address_one_default
+### Community 249 - "customer"
+Cohesion: 0.24
+Nodes (9): customer, customer_name_idx, customer_rep_idx, customer_address, customer_address_customer, customer_address_one_default, customer_payment_term_idx, customer_shipping_method_idx (+1 more)
 
 ### Community 250 - "Review Focus"
 Cohesion: 0.10
 Nodes (20): Accounting Implementation Plan, Global Constraints, Review Focus, Task 10: Profit and Loss report + CSV, Task 11: Cash flow report + account statement CSV, Task 12: ACCOUNTANT access, 2FA, user admin; security matrix; API snapshot, Task 13: Frontend worktree, API types, Accounts screens, Task 14: Expenses screens (+12 more)
 
-### Community 251 - "CacheConfig.java"
+### Community 285 - ".warehouse"
 Cohesion: 0.43
-Nodes (5): org.springframework.cache.annotation.CachingConfigurer, org.springframework.cache.annotation.EnableCaching, org.springframework.cache.interceptor.CacheErrorHandler, CacheConfig, Override
-
-### Community 285 - "WarehouseInsights"
-Cohesion: 0.48
 Nodes (4): DeliveryRef, Today, Transfers, WarehouseInsights
 
-### Community 289 - "RefundDisposition"
+### Community 287 - "RefundStatus"
 Cohesion: 0.29
-Nodes (5): RefundDisposition, DAMAGED, RESTOCK, RefundLineRequest, Line
+Nodes (6): RefundStatus, APPROVED, CANCELLED, PAID, REJECTED, REQUESTED
 
-### Community 296 - "AppUser"
-Cohesion: 0.14
-Nodes (9): java.security.SecureRandom, javax.crypto.SecretKey, AppUser, Result, ALREADY_LOCKED, COUNTED, LOCKED, TotpService (+1 more)
+### Community 288 - "TransferStatus"
+Cohesion: 0.33
+Nodes (5): TransferStatus, CANCELLED, DISPATCHED, DRAFT, RECEIVED
+
+### Community 296 - "AppUserRepository"
+Cohesion: 0.07
+Nodes (11): jakarta.persistence.PreUpdate, java.security.SecureRandom, javax.crypto.SecretKey, org.springframework.data.jpa.repository.Modifying, AppUser, AppUserRepository, Base32, RecoveryCodeRepository (+3 more)
 
 ### Community 297 - "V36__settings_lists.sql"
 Cohesion: 0.60
@@ -1069,22 +1069,22 @@ Nodes (4): payment_term, payment_term_name_uq, shipping_method, shipping_method_
 ## Knowledge Gaps
 - **994 isolated node(s):** `o`, `l`, `01-roles.sh script`, `CASH`, `BANK` (+989 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1369 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **113 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **107 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Role` connect `Role` to `org.springframework.web.bind.annotation.GetMapping`, `org.springframework.jdbc.core.JdbcTemplate`, `PageQuery`, `.customer`, `org.springframework.transaction.annotation.Transactional`, `org.springframework.data.jpa.repository.JpaRepository`, `jakarta.persistence.Entity`, `DealsFixture`, `SettingsIT`, `ApprovalsIT`, `ProductCategories`, `Customers`, `.lead`, `TwoFactorIT`, `WarehousesIT`, `.as`, `ReportRange`, `AuditLogIT`, `TargetService`, `.cleanUp`, `LeadSourcesIT`, `.post`, `AppUser`, `PortalOrderService`, `UserAdminIT`, `AttachmentsFixture`, `MailIntegrationTest`, `CustomersIT`, `.followUp`, `UserAdminService`, `Scope`, `LoginIT`, `ServiceCallLoggingIT`, `CustomerScopingIT`, `CatalogIT`, `MeController`, `FollowUpRule`, `NotificationType`, `.product`, `SessionManagementIT`, `.as`?**
+- **Why does `Role` connect `Role` to `org.springframework.web.bind.annotation.GetMapping`, `org.springframework.jdbc.core.JdbcTemplate`, `PageQuery`, `Scope`, `.customer`, `ErrorCode`, `org.springframework.data.jpa.repository.JpaRepository`, `jakarta.persistence.Entity`, `DealsFixture`, `SettingsIT`, `ApprovalsIT`, `.lead`, `TwoFactorIT`, `WarehousesIT`, `AuditLog`, `.as`, `ReportRange`, `AuditLogIT`, `TargetService`, `LeadSourcesIT`, `.post`, `PaymentTerms`, `AppUserRepository`, `StorageService`, `UserAdminIT`, `AttachmentsIT`, `MailIntegrationTest`, `AttachmentAccess`, `.csrf`, `LogLevelIT`, `UserAdminService`, `LoginThrottle`, `LoginIT`, `CustomerScopingIT`, `CatalogIT`, `org.springframework.transaction.annotation.Transactional`, `OrderProfitIT`, `NotificationType`, `.product`, `SessionManagementIT`, `.as`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `Customers` connect `Customers` to `org.springframework.web.bind.annotation.GetMapping`, `.record`, `org.springframework.jdbc.core.JdbcTemplate`, `PageQuery`, `Scope`, `CustomerAddresses`, `ErrorCode`, `org.springframework.data.jpa.repository.JpaRepository`, `org.springframework.context.event.EventListener`, `OrderService`, `AuditLog`, `PortalAuthIT`, `PaymentService`, `LeadService`, `.as`, `PaymentTerms`, `org.springframework.context.annotation.Bean`, `AttachmentAccess`, `.csrf`, `Settings`, `org.springframework.transaction.annotation.Transactional`, `LeadSources`, `ShippingMethods`?**
   _High betweenness centrality (0.033) - this node is a cross-community bridge._
-- **Why does `Customers` connect `Customers` to `org.springframework.web.bind.annotation.GetMapping`, `DealService`, `SessionAdmin`, `org.springframework.jdbc.core.JdbcTemplate`, `PageQuery`, `CustomerAddresses`, `.record`, `org.springframework.transaction.annotation.Transactional`, `org.springframework.data.jpa.repository.JpaRepository`, `OrderService`, `HtmlMail`, `PaymentService`, `.diff`, `.as`, `PaymentTerms`, `Catalog`, `PortalOrderService`, `jakarta.servlet.http.HttpServletRequest`, `org.springframework.context.annotation.Bean`, `AttachmentAccess`, `CustomersIT`, `Scope`, `Settings`, `LeadSources`, `ShippingMethods`, `org.springframework.stereotype.Component`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
-- **Why does `SettingKey` connect `SettingKey` to `org.springframework.web.bind.annotation.GetMapping`, `org.springframework.jdbc.core.JdbcTemplate`, `.customer`, `org.springframework.transaction.annotation.Transactional`, `SettingsIT`, `Catalog`, `.raw`, `FollowUpRule`, `OrderService`, `SettingKey.java`, `Settings`?**
+- **Why does `SettingKey` connect `SettingKey` to `org.springframework.web.bind.annotation.GetMapping`, `org.springframework.jdbc.core.JdbcTemplate`, `PageQuery`, `.customer`, `ErrorCode`, `SettingsIT`, `SettingKey.java`, `RuleSettings`, `Settings`?**
   _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **What connects `o`, `l`, `01-roles.sh script` to the rest of the system?**
   _994 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `org.springframework.web.bind.annotation.GetMapping` be split into smaller, more focused modules?**
-  _Cohesion score 0.029971537327252152 - nodes in this community are weakly interconnected._
-- **Should `DealService` be split into smaller, more focused modules?**
-  _Cohesion score 0.06330988522769344 - nodes in this community are weakly interconnected._
-- **Should `SessionAdmin` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.043859649122807015 - nodes in this community are weakly interconnected._
+- **Should `.record` be split into smaller, more focused modules?**
+  _Cohesion score 0.053235653235653234 - nodes in this community are weakly interconnected._
+- **Should `org.springframework.jdbc.core.JdbcTemplate` be split into smaller, more focused modules?**
+  _Cohesion score 0.07708119218910586 - nodes in this community are weakly interconnected._
