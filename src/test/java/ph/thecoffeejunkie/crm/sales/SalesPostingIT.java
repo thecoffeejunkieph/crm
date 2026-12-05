@@ -160,4 +160,54 @@ class SalesPostingIT {
             assertThat(m.get("description")).asString().startsWith("Refund CM-");
         });
     }
+
+    /** An account opened 2001-03-01, tagged so cleanUp removes it. */
+    private long lateAccount() {
+        return jdbc.queryForObject("insert into cash_account (name, kind, opening_balance, opening_date) "
+                + "values (?, 'BANK', 0, '2001-03-01') returning id", Long.class, f.tag + "LATE");
+    }
+
+    @Test
+    void verifyBeforeAccountOpenedSettlesWithoutPosting() throws Exception {
+        account = lateAccount();
+        long p = pending("336.00", "0.00", "2001-02-10");
+        verify(p).andExpect(status().isOk());
+        assertThat(movements("CUSTOMER_PAYMENT")).isEmpty();
+        assertThat(jdbc.queryForObject("select settled_amount from sales_order where id = ?", BigDecimal.class, order))
+                .isEqualByComparingTo("336.00");
+        assertThat(jdbc.queryForObject("select summary from audit_event where action = 'CASH_NOT_POSTED' "
+                + "and entity_type = 'ORDER' and entity_id = ?", String.class, order))
+                .startsWith("Received 2001-02-10, before ")
+                .endsWith(" opened on 2001-03-01: counted in its opening balance, not posted.");
+    }
+
+    @Test
+    void verifyOnOpeningDayStillPosts() throws Exception {
+        account = lateAccount();
+        verify(pending("336.00", "0.00", "2001-03-01")).andExpect(status().isOk());
+        assertThat(movements("CUSTOMER_PAYMENT")).hasSize(1);
+    }
+
+    @Test
+    void refundPaidBeforeAccountOpenedIsNotPosted() throws Exception {
+        account = lateAccount();
+        jdbc.update("insert into payment (order_id, status, method, cash_amount, received_on, submitted_by_type, "
+                + "submitted_by_id) values (?, 'VERIFIED', 'CASH', 336.00, current_date, 'USER', ?)", order, rep);
+        jdbc.update("update sales_order set settled_amount = total where id = ?", order);
+        mvc.perform(f.json(post("/api/orders/" + order + "/invoice"), "{\"version\":" + f.version(order) + "}")
+                .header("Idempotency-Key", UUID.randomUUID().toString()).with(asAdmin)).andExpect(status().isOk());
+        long id = SalesFixture.id(mvc.perform(f.json(post("/api/orders/" + order + "/refunds"),
+                        "{\"kind\":\"MONEY_ONLY\",\"amount\":50.00,\"reason\":\"Goodwill\"}")
+                .header("Idempotency-Key", UUID.randomUUID().toString()).with(asAdmin)).andExpect(status().isCreated()));
+        long version = jdbc.queryForObject("select version from refund where id = ?", Long.class, id);
+        String json = "{\"method\":\"CASH\",\"paidOn\":\"2001-02-10\",\"accountId\":" + account
+                + ",\"version\":" + version + "}";
+        mvc.perform(multipart("/api/refunds/" + id + "/payout")
+                .file(new MockMultipartFile("payout", "", "application/json", json.getBytes()))
+                .header("Idempotency-Key", UUID.randomUUID().toString()).with(csrf(mvc)).with(asAdmin))
+                .andExpect(status().isOk());
+        assertThat(movements("REFUND")).isEmpty();
+        assertThat(jdbc.queryForObject("select count(*) from audit_event where action = 'CASH_NOT_POSTED' "
+                + "and entity_type = 'ORDER' and entity_id = ?", Integer.class, order)).isEqualTo(1);
+    }
 }

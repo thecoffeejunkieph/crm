@@ -32,10 +32,10 @@ class AccountingBackfillIT {
                 + "where not exists (select 1 from warehouse where is_default and archived_at is null)", tag + "WH");
         long user = jdbc.queryForObject("insert into app_user (email, first_name, last_name) values (?, 'A', 'B') returning id",
                 Long.class, tag + "@ab.it");
-        long customer = jdbc.queryForObject("insert into customer (type, display_name, phone, payment_terms) "
-                + "values ('BUSINESS', ?, '1', 'NET_30') returning id", Long.class, tag);
-        long order = jdbc.queryForObject("insert into sales_order (number, customer_id, status, payment_terms, total, "
-                + "settled_amount, created_by, ship_from_warehouse_id) values (?, ?, 'CONFIRMED', 'NET_30', 0, 0, ?, "
+        long customer = jdbc.queryForObject("insert into customer (type, display_name, phone, payment_term_id) "
+                + "values ('BUSINESS', ?, '1', 3) returning id", Long.class, tag);
+        long order = jdbc.queryForObject("insert into sales_order (number, customer_id, status, payment_term_id, total, "
+                + "settled_amount, created_by, ship_from_warehouse_id) values (?, ?, 'CONFIRMED', 3, 0, 0, ?, "
                 + "(select id from warehouse where archived_at is null order by is_default desc, id limit 1)) returning id",
                 Long.class, tag + "-SO", customer, user);
         paymentId = payment(order, user, "VERIFIED", "500.00", "10.00");

@@ -1,6 +1,5 @@
 package ph.thecoffeejunkie.crm.customers;
 
-import ph.thecoffeejunkie.crm.shared.ShippingMethod;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -30,12 +29,10 @@ class Customer {
     String email;
     String socialMedia;
     BigDecimal creditLimit;
-    @Enumerated(EnumType.STRING)
-    PaymentTerms paymentTerms;
+    long paymentTermId;
     @Enumerated(EnumType.STRING)
     TaxTreatment taxTreatment = TaxTreatment.REGULAR;
-    @Enumerated(EnumType.STRING)
-    ShippingMethod preferredShipping;
+    Long shippingMethodId;
     Long assignedRepId;
     Long sourceId;
     Long convertedFromLeadId;

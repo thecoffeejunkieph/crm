@@ -87,6 +87,11 @@ class SecurityConfig {
                             .requestMatchers("/api/follow-ups", "/api/follow-ups/**").hasAnyRole("ADMIN", "SALES")
                             .requestMatchers(HttpMethod.POST, "/api/lead-sources", "/api/lead-sources/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.PUT, "/api/lead-sources/**").hasRole("ADMIN")
+                            // Settings lists: every staff role reads (ACCOUNTANT too), only ADMIN writes.
+                            .requestMatchers(HttpMethod.GET, "/api/payment-terms", "/api/shipping-methods")
+                            .hasAnyRole("ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT")
+                            .requestMatchers("/api/payment-terms", "/api/payment-terms/**", "/api/shipping-methods",
+                                    "/api/shipping-methods/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.POST, "/api/leads/*/assign").hasRole("ADMIN")
                             .requestMatchers("/api/deals", "/api/deals/**").hasAnyRole("ADMIN", "SALES")
                             .requestMatchers("/api/leads", "/api/leads/**", "/api/lead-sources", "/api/lead-sources/**").hasAnyRole("ADMIN", "SALES")
@@ -105,6 +110,7 @@ class SecurityConfig {
                             .requestMatchers("/api/labels", "/api/labels/**").hasAnyRole("ADMIN", "WAREHOUSE")
                             .requestMatchers(HttpMethod.GET, "/api/products/*/availability").hasAnyRole("ADMIN", "SALES")
                             .requestMatchers(HttpMethod.POST, "/api/payments/*/verify", "/api/payments/*/reject").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/orders/*/payment-terms").hasRole("ADMIN") // before @Valid answers 400
                             .requestMatchers("/api/customers/**", "/api/orders/**", "/api/payments/**", "/api/refunds/**", "/api/invoices/**",
                                     "/api/reports/**").hasAnyRole("ADMIN", "SALES");
                     // Accounting: pickers and expense submission for all staff, the books for ADMIN and ACCOUNTANT.

@@ -11,6 +11,8 @@ import ph.thecoffeejunkie.crm.catalog.Catalog;
 import ph.thecoffeejunkie.crm.catalog.ProductInfo;
 import ph.thecoffeejunkie.crm.customers.CustomerSalesProfile;
 import ph.thecoffeejunkie.crm.customers.Customers;
+import ph.thecoffeejunkie.crm.settings.PaymentTermResponse;
+import ph.thecoffeejunkie.crm.settings.PaymentTerms;
 import ph.thecoffeejunkie.crm.settings.SettingKey;
 import ph.thecoffeejunkie.crm.settings.Settings;
 import ph.thecoffeejunkie.crm.shared.PdfFile;
@@ -49,10 +51,12 @@ class InvoiceService {
     private final InvoiceDocument document;
     private final SalesMailer mailer;
     private final Clock clock;
+    private final PaymentTerms paymentTerms;
 
     InvoiceService(InvoiceRepository repo, SalesOrderRepository orderRepo, OrderAccess access, Customers customers,
                    Catalog catalog, Settings settings, Approvals approvals, AuditLog audit, CurrentActor actor,
-                   DocumentCounters counters, InvoiceDocument document, SalesMailer mailer, Clock clock) {
+                   DocumentCounters counters, InvoiceDocument document, SalesMailer mailer, Clock clock,
+                   PaymentTerms paymentTerms) {
         this.repo = repo;
         this.orderRepo = orderRepo;
         this.access = access;
@@ -66,6 +70,7 @@ class InvoiceService {
         this.document = document;
         this.mailer = mailer;
         this.clock = clock;
+        this.paymentTerms = paymentTerms;
     }
 
     /** Issuing from an order mails the customer. */
@@ -152,6 +157,18 @@ class InvoiceService {
         return repo.findByOrderIdAndStatus(o.id, InvoiceStatus.ISSUED);
     }
 
+    /** Caller holds the order lock. Due date is the Manila date of issue plus the term; the label follows. */
+    void retime(SalesOrder o, PaymentTermResponse term) {
+        active(o).ifPresent(i -> {
+            i.dueDate = i.issuedAt.atZone(SalesTime.MANILA).toLocalDate().plusDays(term.days());
+            Map<String, Object> snap = new LinkedHashMap<>(i.customerSnapshot);
+            snap.put("paymentTerms", term.name());
+            i.customerSnapshot = snap;
+            repo.saveAndFlush(i);
+            o.dueDate = i.dueDate;
+        });
+    }
+
     /** The approval a void needs: subject is the invoice, version the order fingerprint after the change. */
     static RequiredApproval voidApproval(Invoice i, long fingerprint, String reason) {
         return new RequiredApproval(ApprovalType.INVOICE_VOID, SUBJECT, i.id, fingerprint,
@@ -194,18 +211,19 @@ class InvoiceService {
         CustomerSalesProfile c = customers.salesProfile(o.customerId);
         Map<Long, ProductInfo> products = catalog.info(o.lines.stream().map(l -> l.productId).toList());
         LocalDate today = SalesTime.today(clock);
+        PaymentTermResponse term = paymentTerms.get(o.paymentTermId);
 
         Invoice i = new Invoice();
         i.number = "SI-%05d".formatted(serial);
         i.orderId = o.id;
         i.orderRevision = o.revision;
         i.issuedAt = Instant.now();
-        i.dueDate = today.plusDays(o.paymentTerms.getDays());
+        i.dueDate = today.plusDays(term.days());
         Map<String, Object> customer = new LinkedHashMap<>();
         customer.put("name", c.businessName() == null || c.businessName().isBlank() ? c.displayName() : c.businessName());
         customer.put("tin", c.tin());
         customer.put("address", c.address());
-        customer.put("paymentTerms", o.paymentTerms.getLabel());
+        customer.put("paymentTerms", term.name());
         i.customerSnapshot = customer;
         i.sellerSnapshot = InvoiceDocument.seller(settings);
         List<Map<String, Object>> lines = new ArrayList<>();

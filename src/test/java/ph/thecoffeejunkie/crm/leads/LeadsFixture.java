@@ -59,8 +59,8 @@ class LeadsFixture {
     }
 
     long customer(String name, Long repId) {
-        return jdbc.queryForObject("insert into customer (type, display_name, phone, email, payment_terms, "
-                + "assigned_rep_id) values ('INDIVIDUAL', ?, null, null, 'DUE_ON_RECEIPT', ?) returning id", Long.class,
+        return jdbc.queryForObject("insert into customer (type, display_name, phone, email, payment_term_id, "
+                + "assigned_rep_id) values ('INDIVIDUAL', ?, null, null, 1, ?) returning id", Long.class,
                 tag + name, repId);
     }
 

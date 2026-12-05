@@ -73,11 +73,11 @@ class ProfitAndLossIT {
 
     /** An order with one VATABLE line ({@code unitCost} may be null); returns {orderId, lineId}. */
     private long[] order(String treatment, String qty, String lineTotal, String unitCost) {
-        long customer = jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_terms, "
-                + "tax_treatment) values ('BUSINESS', ?, '111-222-333', 'Makati', 'NET_30', ?) returning id", Long.class,
+        long customer = jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_term_id, "
+                + "tax_treatment) values ('BUSINESS', ?, '111-222-333', 'Makati', 3, ?) returning id", Long.class,
                 f.tag + "C" + seq++, treatment);
-        long order = jdbc.queryForObject("insert into sales_order (number, customer_id, status, payment_terms, "
-                + "created_by, ship_from_warehouse_id) values (?, ?, 'FULFILLED', 'NET_30', ?, ?) returning id",
+        long order = jdbc.queryForObject("insert into sales_order (number, customer_id, status, payment_term_id, "
+                + "created_by, ship_from_warehouse_id) values (?, ?, 'FULFILLED', 3, ?, ?) returning id",
                 Long.class, f.tag + "-SO" + seq++, customer, adminId, warehouse);
         return new long[] {order, line(order, qty, lineTotal, unitCost)};
     }

@@ -36,8 +36,8 @@ public final class InventoryFixture {
         this.jdbc = jdbc;
         this.tx = tx;
         this.ledger = ledger;
-        customer = jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_terms) "
-                + "values ('BUSINESS', ?, '111-222-333', 'Makati', 'NET_30') returning id", Long.class, tag);
+        customer = jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_term_id) "
+                + "values ('BUSINESS', ?, '111-222-333', 'Makati', 3) returning id", Long.class, tag);
     }
 
     /** For ITs outside this package, which cannot name {@link StockLedger}. */
@@ -116,8 +116,8 @@ public final class InventoryFixture {
     /** A CONFIRMED order with real order lines; the returned stock request lists them in insertion order. */
     public OrderStock order(long repId, long warehouseId, Instant confirmedAt, Line... lines) {
         String number = tag + "-" + (++orders);
-        long id = jdbc.queryForObject("insert into sales_order (number, customer_id, rep_id, status, payment_terms, "
-                + "confirmed_at, created_by, ship_from_warehouse_id) values (?, ?, ?, 'CONFIRMED', 'NET_30', ?, ?, ?) "
+        long id = jdbc.queryForObject("insert into sales_order (number, customer_id, rep_id, status, payment_term_id, "
+                + "confirmed_at, created_by, ship_from_warehouse_id) values (?, ?, ?, 'CONFIRMED', 3, ?, ?, ?) "
                 + "returning id", Long.class, number, customer, repId, Timestamp.from(confirmedAt), repId, warehouseId);
         List<ReserveLine> out = new ArrayList<>();
         for (int i = 0; i < lines.length; i++) {

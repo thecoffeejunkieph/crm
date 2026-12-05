@@ -283,11 +283,12 @@ class DeliveryOrdersIT {
     @Test
     void shippingMethodEditableUntilDelivered() throws Exception {
         long id = delivery("1");
-        act(id, "shipping-method", "{\"shippingMethod\":\"AP_CARGO\"}", whUser).andExpect(status().isOk())
-                .andExpect(jsonPath("$.shippingMethod").value("AP_CARGO"));
-        act(id, "shipping-method", "{\"shippingMethod\":\"AP_CARGO\"}", otherWhUser).andExpect(status().isNotFound());
+        act(id, "shipping-method", "{\"shippingMethodId\":3}", whUser).andExpect(status().isOk())
+                .andExpect(jsonPath("$.shippingMethodId").value(3))
+                .andExpect(jsonPath("$.shippingMethodName").value("AP Cargo"));
+        act(id, "shipping-method", "{\"shippingMethodId\":3}", otherWhUser).andExpect(status().isNotFound());
         jdbc.update("update delivery_order set status = 'DELIVERED' where id = ?", id);
-        act(id, "shipping-method", "{\"shippingMethod\":null}", whUser).andExpect(status().isUnprocessableContent());
+        act(id, "shipping-method", "{\"shippingMethodId\":null}", whUser).andExpect(status().isUnprocessableContent());
     }
 
     @Test

@@ -1,6 +1,5 @@
 package ph.thecoffeejunkie.crm.fulfilment;
 
-import ph.thecoffeejunkie.crm.shared.ShippingMethod;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,7 +44,7 @@ class DeliveryOrderController {
 
     @PostMapping("/api/delivery-orders/{id}/shipping-method")
     DeliveryOrderResponse setShippingMethod(@PathVariable long id, @RequestBody ShippingMethodRequest req) {
-        return deliveries.setShippingMethod(id, req.shippingMethod());
+        return deliveries.setShippingMethod(id, req.shippingMethodId());
     }
 
     @PostMapping("/api/delivery-orders/{id}/dispatch")

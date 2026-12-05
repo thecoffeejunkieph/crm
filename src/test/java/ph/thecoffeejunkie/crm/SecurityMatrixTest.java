@@ -285,6 +285,16 @@ class SecurityMatrixTest {
             Map.entry("PUT /api/lead-sources/{id}", A),
             Map.entry("POST /api/lead-sources/{id}/archive", A),
             Map.entry("POST /api/lead-sources/{id}/restore", A),
+            Map.entry("GET /api/payment-terms", ALL_STAFF),
+            Map.entry("POST /api/payment-terms", A),
+            Map.entry("PUT /api/payment-terms/{id}", A),
+            Map.entry("POST /api/payment-terms/{id}/archive", A),
+            Map.entry("POST /api/payment-terms/{id}/restore", A),
+            Map.entry("GET /api/shipping-methods", ALL_STAFF),
+            Map.entry("POST /api/shipping-methods", A),
+            Map.entry("PUT /api/shipping-methods/{id}", A),
+            Map.entry("POST /api/shipping-methods/{id}/archive", A),
+            Map.entry("POST /api/shipping-methods/{id}/restore", A),
             Map.entry("GET /api/admin/log-level", A),
             Map.entry("PUT /api/admin/log-level", A),
             Map.entry("GET /api/attachments", STAFF),
@@ -303,6 +313,8 @@ class SecurityMatrixTest {
             Map.entry("GET /api/orders/{id}", AS),
             Map.entry("PUT /api/orders/{id}", AS),
             Map.entry("PUT /api/orders/{id}/rep", A),
+            Map.entry("PUT /api/orders/{id}/payment-terms", A),
+            Map.entry("GET /api/orders/{id}/profit", A),
             Map.entry("GET /api/orders/{id}/history", AS),
             Map.entry("POST /api/orders/{id}/send-quote", AS),
             Map.entry("POST /api/orders/{id}/resend-quote", AS),
@@ -361,8 +373,8 @@ class SecurityMatrixTest {
                     + "values (?, 'M', 'X') returning id) insert into user_role select id, ? from u returning user_id", Long.class, email, role.name());
             principals.put(Who.valueOf(role.name()), new StaffPrincipal(id, email, "M X", Set.of(role), Set.of()));
         }
-        customerId = jdbc.queryForObject("insert into customer (type, display_name, phone, payment_terms) "
-                + "values ('BUSINESS', ?, '1', 'NET_30') returning id", Long.class, tag);
+        customerId = jdbc.queryForObject("insert into customer (type, display_name, phone, payment_term_id) "
+                + "values ('BUSINESS', ?, '1', 3) returning id", Long.class, tag);
         String email = tag + "@matrix.ph";
         long contactId = jdbc.queryForObject("insert into customer_contact (customer_id, name, email, portal_enabled) "
                 + "values (?, 'Cee', ?, true) returning id", Long.class, customerId, email);

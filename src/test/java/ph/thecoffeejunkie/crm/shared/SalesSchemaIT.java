@@ -33,8 +33,8 @@ class SalesSchemaIT {
         jdbc.update("insert into warehouse (code, name, is_default) select ?, 'W', true "
                 + "where not exists (select 1 from warehouse where is_default and archived_at is null)",
                 UUID.randomUUID().toString());
-        orderId = jdbc.queryForObject("insert into sales_order (number, customer_id, rep_id, status, payment_terms, "
-                + "created_by, ship_from_warehouse_id) values (?, ?, ?, 'CONFIRMED', 'NET_30', ?, "
+        orderId = jdbc.queryForObject("insert into sales_order (number, customer_id, rep_id, status, payment_term_id, "
+                + "created_by, ship_from_warehouse_id) values (?, ?, ?, 'CONFIRMED', 3, ?, "
                 + "(select id from warehouse where is_default and archived_at is null)) returning id", Long.class,
                 "SO-" + UUID.randomUUID(), customerId, userId, userId);
     }

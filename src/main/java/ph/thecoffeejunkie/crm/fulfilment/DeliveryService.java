@@ -1,6 +1,5 @@
 package ph.thecoffeejunkie.crm.fulfilment;
 
-import ph.thecoffeejunkie.crm.shared.ShippingMethod;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
@@ -17,6 +16,7 @@ import ph.thecoffeejunkie.crm.files.StorageService;
 import ph.thecoffeejunkie.crm.inventory.Inventory;
 import ph.thecoffeejunkie.crm.settings.SettingKey;
 import ph.thecoffeejunkie.crm.settings.Settings;
+import ph.thecoffeejunkie.crm.settings.ShippingMethods;
 import ph.thecoffeejunkie.crm.shared.Like;
 import ph.thecoffeejunkie.crm.shared.CurrentActor;
 import ph.thecoffeejunkie.crm.shared.DomainException;
@@ -72,10 +72,13 @@ class DeliveryService {
     private final CurrentActor actor;
     private final ApplicationEventPublisher events;
     private final Settings settings;
+    private final ShippingMethods shippingMethods;
 
     DeliveryService(DeliveryOrderRepository orders, Inventory inventory, StorageService storage, Catalog catalog,
-                    AuditLog audit, CurrentActor actor, ApplicationEventPublisher events, Settings settings) {
+                    AuditLog audit, CurrentActor actor, ApplicationEventPublisher events, Settings settings,
+                    ShippingMethods shippingMethods) {
         this.settings = settings;
+        this.shippingMethods = shippingMethods;
         this.orders = orders;
         this.inventory = inventory;
         this.storage = storage;
@@ -151,15 +154,18 @@ class DeliveryService {
     }
 
     /** The customer may ask for another courier any time before it is delivered. */
-    DeliveryOrderResponse setShippingMethod(long id, ShippingMethod method) {
+    DeliveryOrderResponse setShippingMethod(long id, Long methodId) {
         DeliveryOrder d = lock(id);
         if (d.status == DeliveryStatus.DELIVERED || d.status == DeliveryStatus.CANCELLED) {
             throw new DomainException(ErrorCode.INVALID_STATE, "This delivery order can no longer be changed.");
         }
-        if (d.shippingMethod != method) {
+        if (!java.util.Objects.equals(d.shippingMethodId, methodId)) {
+            if (methodId != null) {
+                shippingMethods.requireActive(methodId);
+            }
             audit.record(AuditAction.UPDATED, ENTITY, d.id, "Changed shipping method on " + d.number,
-                    AuditChanges.diff().field("shippingMethod", d.shippingMethod, method));
-            d.shippingMethod = method;
+                    AuditChanges.diff().field("shippingMethodId", d.shippingMethodId, methodId));
+            d.shippingMethodId = methodId;
             d.updatedAt = Instant.now();
         }
         return toResponse(d);
@@ -267,7 +273,9 @@ class DeliveryService {
     private List<DeliveryOrderResponse> toResponses(Collection<DeliveryOrder> ds) {
         Map<Long, ProductInfo> products = catalog.info(ds.stream().flatMap(d -> d.lines.stream())
                 .map(l -> l.productId).toList());
-        return ds.stream().map(d -> new DeliveryOrderResponse(d.id, d.number, d.status, d.method, d.shippingMethod, d.salesOrderId,
+        Map<Long, String> methods = shippingMethods.names(ds.stream().map(d -> d.shippingMethodId).toList());
+        return ds.stream().map(d -> new DeliveryOrderResponse(d.id, d.number, d.status, d.method, d.shippingMethodId,
+                d.shippingMethodId == null ? null : methods.get(d.shippingMethodId), d.salesOrderId,
                 d.orderNumber, d.warehouseId, d.customerName, d.shipTo, d.createdAt, d.dispatchedAt, d.deliveredAt,
                 d.receiverName, proofUrls(d), canAct(d), d.lines.stream().map(l ->
                         new DeliveryOrderResponse.DeliveryLineResponse(l.id, l.orderLineId, l.productId,

@@ -48,8 +48,8 @@ class LeadDuplicatesIT {
     }
 
     private long customer(String name, Long repId, String phone, String email) {
-        return jdbc.queryForObject("insert into customer (type, display_name, phone, email, payment_terms, "
-                + "assigned_rep_id) values ('INDIVIDUAL', ?, ?, ?, 'DUE_ON_RECEIPT', ?) returning id", Long.class,
+        return jdbc.queryForObject("insert into customer (type, display_name, phone, email, payment_term_id, "
+                + "assigned_rep_id) values ('INDIVIDUAL', ?, ?, ?, 1, ?) returning id", Long.class,
                 f.tag + name, phone, email, repId);
     }
 

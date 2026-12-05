@@ -73,7 +73,7 @@ class CustomerScopingIT {
         String base = "/api/customers/" + theirs;
         mvc.perform(get(base).with(me)).andExpect(status().isNotFound());
         mvc.perform(put(base).with(me).with(csrf(mvc)).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"type\":\"BUSINESS\",\"displayName\":\"x\",\"paymentTerms\":\"NET_30\",\"version\":0}"))
+                .content("{\"type\":\"BUSINESS\",\"displayName\":\"x\",\"paymentTermId\":3,\"version\":0}"))
                 .andExpect(status().isNotFound());
         mvc.perform(get(base + "/history").with(me)).andExpect(status().isNotFound());
         mvc.perform(post(base + "/contacts").with(me).with(csrf(mvc)).contentType(MediaType.APPLICATION_JSON)
