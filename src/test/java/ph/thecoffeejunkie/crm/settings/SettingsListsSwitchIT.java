@@ -77,8 +77,8 @@ class SettingsListsSwitchIT {
         jdbc.update("delete from product where sku like ?", tag + "%");
         jdbc.update("delete from warehouse where code = ?", tag + "WH");
         jdbc.update("delete from app_user where email like ?", tag + "%");
-        jdbc.update("delete from payment_term where id > 4");
-        jdbc.update("delete from shipping_method where id > 6");
+        jdbc.update("delete from payment_term where name like ?", tag + "%");
+        jdbc.update("delete from shipping_method where name like ?", tag + "%");
         jdbc.update("update payment_term set name = 'Net 30', archived_at = null where id = 3");
         company("", "", "");
     }
@@ -196,6 +196,17 @@ class SettingsListsSwitchIT {
         importFile("type,displayName,paymentTerms\nBUSINESS," + tag + "imp3,Net 99\n").andExpect(status().isOk())
                 .andExpect(jsonPath("$.created").value(0))
                 .andExpect(jsonPath("$.errors[0].message", containsString("Net 99")));
+        archivedTerm("gone");
+        jdbc.update("insert into shipping_method (name, archived_at) values (?, now())", tag + "gone");
+        for (String dryRun : new String[] {"true", "false"}) {
+            importFile("type,displayName,paymentTerms\nBUSINESS," + tag + "imp4," + tag + "GONE\n", dryRun)
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.created").value(0))
+                    .andExpect(jsonPath("$.errors[0].row").value(2))
+                    .andExpect(jsonPath("$.errors[0].message").value("Archived payment terms: " + tag + "GONE"));
+            importFile("type,displayName,preferredShipping\nBUSINESS," + tag + "imp5," + tag + "gone\n", dryRun)
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.created").value(0))
+                    .andExpect(jsonPath("$.errors[0].message").value("Archived shipping method: " + tag + "gone"));
+        }
     }
 
     /** V37 maps the old codes to the seeded rows. A scratch database, as in LeadSourceBackfillIT. */
@@ -237,7 +248,11 @@ class SettingsListsSwitchIT {
     }
 
     private ResultActions importFile(String csv) throws Exception {
+        return importFile(csv, "false");
+    }
+
+    private ResultActions importFile(String csv, String dryRun) throws Exception {
         return mvc.perform(multipart("/api/customers/import").file(new MockMultipartFile("file", "c.csv", "text/csv",
-                csv.getBytes(StandardCharsets.UTF_8))).param("dryRun", "false").with(csrf(mvc)).with(admin));
+                csv.getBytes(StandardCharsets.UTF_8))).param("dryRun", dryRun).with(csrf(mvc)).with(admin));
     }
 }

@@ -77,17 +77,36 @@ class CustomerSheets {
                 r -> customers.create(s, r));
     }
 
-    /** Terms and shipping match the Settings lists by name, any case; a blank term is left to the default. */
+    /** Terms and shipping match active Settings list entries by name, any case; a blank term is left to the default. */
     CustomerRequest request(Map<String, String> r) {
-        String term = r.get("paymentterms");
-        String shipping = r.get("preferredshipping");
         return new CustomerRequest(enumOf(CustomerType.class, "type", r.get("type")), r.get("displayname"),
                 r.get("businessname"), r.get("tin"), r.get("address"), r.get("phone"), r.get("email"),
-                decimal("creditLimit", r.get("creditlimit")),
-                term == null ? null : paymentTerms.idByName(term)
-                        .orElseThrow(() -> new IllegalArgumentException("Unknown payment terms: " + term)),
-                null, r.get("notes"), null, enumOf(TaxTreatment.class, "taxTreatment", r.get("taxtreatment")),
-                r.get("socialmedia"), shipping == null ? null : shippingMethods.idByName(shipping)
-                        .orElseThrow(() -> new IllegalArgumentException("Unknown shipping method: " + shipping)));
+                decimal("creditLimit", r.get("creditlimit")), termId(r.get("paymentterms")), null, r.get("notes"),
+                null, enumOf(TaxTreatment.class, "taxTreatment", r.get("taxtreatment")), r.get("socialmedia"),
+                shippingId(r.get("preferredshipping")));
+    }
+
+    private Long termId(String name) {
+        if (name == null) {
+            return null;
+        }
+        long id = paymentTerms.idByName(name)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown payment terms: " + name));
+        if (paymentTerms.get(id).archived()) {
+            throw new IllegalArgumentException("Archived payment terms: " + name);
+        }
+        return id;
+    }
+
+    private Long shippingId(String name) {
+        if (name == null) {
+            return null;
+        }
+        long id = shippingMethods.idByName(name)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown shipping method: " + name));
+        if (shippingMethods.get(id).archived()) {
+            throw new IllegalArgumentException("Archived shipping method: " + name);
+        }
+        return id;
     }
 }
