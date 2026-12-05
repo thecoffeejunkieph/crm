@@ -87,6 +87,11 @@ class SecurityConfig {
                             .requestMatchers("/api/follow-ups", "/api/follow-ups/**").hasAnyRole("ADMIN", "SALES")
                             .requestMatchers(HttpMethod.POST, "/api/lead-sources", "/api/lead-sources/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.PUT, "/api/lead-sources/**").hasRole("ADMIN")
+                            // Settings lists: every staff role reads (ACCOUNTANT too), only ADMIN writes.
+                            .requestMatchers(HttpMethod.GET, "/api/payment-terms", "/api/shipping-methods")
+                            .hasAnyRole("ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT")
+                            .requestMatchers("/api/payment-terms", "/api/payment-terms/**", "/api/shipping-methods",
+                                    "/api/shipping-methods/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.POST, "/api/leads/*/assign").hasRole("ADMIN")
                             .requestMatchers("/api/deals", "/api/deals/**").hasAnyRole("ADMIN", "SALES")
                             .requestMatchers("/api/leads", "/api/leads/**", "/api/lead-sources", "/api/lead-sources/**").hasAnyRole("ADMIN", "SALES")
