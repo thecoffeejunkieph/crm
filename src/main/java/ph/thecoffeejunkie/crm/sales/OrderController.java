@@ -26,9 +26,11 @@ class OrderController {
 
     private final OrderService orders;
     private final CurrentActor actor;
+    private final OrderProfits profits;
 
-    OrderController(OrderService orders, CurrentActor actor) {
+    OrderController(OrderService orders, CurrentActor actor, OrderProfits profits) {
         this.orders = orders;
+        this.profits = profits;
         this.actor = actor;
     }
 
@@ -55,6 +57,12 @@ class OrderController {
     @PreAuthorize("@salesPermissions.canRead()")
     OrderResponse get(@PathVariable long id) {
         return orders.get(actor.scope(), id);
+    }
+
+    @GetMapping("/{id}/profit")
+    @PreAuthorize("hasRole('ADMIN')")
+    OrderProfit profit(@PathVariable long id) {
+        return profits.of(actor.scope(), id);
     }
 
     @PutMapping("/{id}")

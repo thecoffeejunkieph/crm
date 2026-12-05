@@ -2919,6 +2919,30 @@
         },
         "type" : "object"
       },
+      "OrderProfit" : {
+        "properties" : {
+          "cost" : {
+            "type" : "number"
+          },
+          "estimate" : {
+            "type" : "boolean"
+          },
+          "linesWithoutCost" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "marginPct" : {
+            "type" : "number"
+          },
+          "profit" : {
+            "type" : "number"
+          },
+          "sales" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "OrderRef" : {
         "properties" : {
           "amount" : {
@@ -11715,6 +11739,33 @@
           }
         },
         "tags" : [ "payment-controller" ]
+      }
+    },
+    "/api/orders/{id}/profit" : {
+      "get" : {
+        "operationId" : "profit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderProfit"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "order-controller" ]
       }
     },
     "/api/orders/{id}/quote.pdf" : {
