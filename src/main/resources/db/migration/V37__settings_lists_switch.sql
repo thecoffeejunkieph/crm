@@ -16,6 +16,21 @@ UPDATE delivery_order SET shipping_method_id = CASE shipping_method
     WHEN 'DROP_AND_GO' THEN 5 WHEN 'SELF_PICKUP' THEN 6 END
   WHERE shipping_method IS NOT NULL;
 
+-- Shipping columns had no CHECK: refuse to drop a value the mapping above doesn't know.
+DO $$
+DECLARE bad text;
+BEGIN
+  SELECT preferred_shipping INTO bad FROM customer
+    WHERE preferred_shipping IS NOT NULL AND shipping_method_id IS NULL LIMIT 1;
+  IF bad IS NULL THEN
+    SELECT shipping_method INTO bad FROM delivery_order
+      WHERE shipping_method IS NOT NULL AND shipping_method_id IS NULL LIMIT 1;
+  END IF;
+  IF bad IS NOT NULL THEN
+    RAISE EXCEPTION 'Unmapped shipping code: %', bad;
+  END IF;
+END $$;
+
 ALTER TABLE customer DROP COLUMN payment_terms, DROP COLUMN preferred_shipping;
 ALTER TABLE sales_order DROP COLUMN payment_terms;
 ALTER TABLE delivery_order DROP COLUMN shipping_method;

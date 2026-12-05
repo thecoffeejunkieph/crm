@@ -107,6 +107,17 @@ class PaymentOverdueRuleIT {
     }
 
     @Test
+    void extendedTermsCloseIt() {
+        long o = owing("500", "0");
+        engine.run(due.plusDays(1));
+        jdbc.update("update sales_order set due_date = ? where id = ?", due.plusDays(30), o);
+
+        engine.run(due.plusDays(2));
+
+        assertThat(rows().getFirst().get("closed_reason")).isEqualTo("Terms changed");
+    }
+
+    @Test
     void paymentOverdueIgnoresUnconfirmedOrders() {
         for (String status : List.of("DRAFT", "QUOTED", "CANCELLED")) {
             long id = f.salesOrder(acme, rep, status, null);

@@ -136,6 +136,25 @@ class CustomersIT {
     }
 
     @Test
+    void historyNamesTermAndShipping() throws Exception {
+        long admin = user("adm", "ADMIN");
+        long id = createdId(admin, Role.ADMIN, "names");
+        String edited = json("names", "111", null, 0L).replace("\"paymentTermId\":3", "\"paymentTermId\":2")
+                .replace("}", ",\"shippingMethodId\":1}");
+        mvc.perform(put("/api/customers/" + id).with(authentication(as(admin, Role.ADMIN))).with(csrf(mvc))
+                .contentType(MediaType.APPLICATION_JSON).content(edited)).andExpect(status().isOk());
+        String body = mvc.perform(get("/api/customers/" + id + "/history").with(authentication(as(admin, Role.ADMIN))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String net15 = jdbc.queryForObject("select name from payment_term where id = 2", String.class);
+        String net30 = jdbc.queryForObject("select name from payment_term where id = 3", String.class);
+        String first = jdbc.queryForObject("select name from shipping_method where id = 1", String.class);
+        List<List<String>> terms = JsonPath.read(body, "$.content[?(@.action=='UPDATED')].changes.paymentTerms");
+        List<List<String>> ship = JsonPath.read(body, "$.content[?(@.action=='UPDATED')].changes.preferredShipping");
+        assertThat(terms).containsExactly(List.of(net30, net15));
+        assertThat(ship).containsExactly(java.util.Arrays.asList(null, first));
+    }
+
+    @Test
     void historySortsBySummaryAndRejectsUnknownKey() throws Exception {
         long admin = user("adm", "ADMIN");
         long id = createdId(admin, Role.ADMIN, "hsort");

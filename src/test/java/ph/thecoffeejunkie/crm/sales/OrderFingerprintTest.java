@@ -42,6 +42,14 @@ class OrderFingerprintTest {
     }
 
     @Test
+    void seededTermHashesAsTheLegacyCodeSoPendingApprovalsSurviveTheSwitch() throws Exception {
+        byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
+                .digest("42|NET_30|0|7|2|112|0|".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        long legacy = java.nio.ByteBuffer.wrap(hash, 0, 8).getLong() & 0x000F_FFFF_FFFF_FFFFL;
+        assertThat(OrderFingerprint.of(order("2", "112.00"))).isEqualTo(legacy);
+    }
+
+    @Test
     void alwaysJsSafe() {
         Random r = new Random(1);
         for (int i = 0; i < 1000; i++) {

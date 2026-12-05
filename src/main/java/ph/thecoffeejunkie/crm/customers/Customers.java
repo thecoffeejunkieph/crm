@@ -127,13 +127,11 @@ public class Customers {
                 .field("phone", c.phone, req.phone())
                 .field("email", c.email, normaliseOrNull(req.email()))
                 .field("creditLimit", c.creditLimit, req.creditLimit())
-                .field("paymentTermId", c.paymentTermId,
-                        req.paymentTermId() == null ? c.paymentTermId : req.paymentTermId())
                 .field("taxTreatment", c.taxTreatment, req.taxTreatment())
                 .field("sourceId", c.sourceId, req.sourceId())
                 .field("notes", c.notes, req.notes())
-                .field("socialMedia", c.socialMedia, req.socialMedia())
-                .field("shippingMethodId", c.shippingMethodId, req.shippingMethodId());
+                .field("socialMedia", c.socialMedia, req.socialMedia());
+        listChanges(changes, c, req);
         apply(c, req);
         applyLists(c, req);
         c.updatedAt = Instant.now();
@@ -505,6 +503,18 @@ public class Customers {
         c.socialMedia = r.socialMedia();
         if (c.id != null) {
             c.creditLimit = r.creditLimit();
+        }
+    }
+
+    /** By name, not id, so the history reads "Net 15 -> Net 30". Unknown ids fail here as applyLists would. */
+    private void listChanges(AuditChanges changes, Customer c, CustomerRequest r) {
+        if (r.paymentTermId() != null && r.paymentTermId() != c.paymentTermId) {
+            changes.field("paymentTerms", paymentTerms.get(c.paymentTermId).name(),
+                    paymentTerms.get(r.paymentTermId()).name());
+        }
+        if (!java.util.Objects.equals(c.shippingMethodId, r.shippingMethodId())) {
+            changes.field("preferredShipping", shippingMethods.name(c.shippingMethodId),
+                    shippingMethods.name(r.shippingMethodId()));
         }
     }
 

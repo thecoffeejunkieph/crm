@@ -105,6 +105,28 @@ class PurchasingPostingIT {
         assertThat(movements("SUPPLIER_PAYMENT")).isEmpty();
     }
 
+    private ResultActions reopen(String openingDate) throws Exception {
+        return mvc.perform(put("/api/accounting/accounts/" + account).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"" + f.tag + "Late\",\"kind\":\"BANK\",\"openingBalance\":0,\"openingDate\":\""
+                        + openingDate + "\"}").with(csrf(mvc)).with(admin));
+    }
+
+    @Test
+    void openingDateCannotMoveEarlierOverMoneyCountedInTheOpeningBalance() throws Exception {
+        account = f.account("Late", "0", LocalDate.of(2001, 3, 1));
+        String res = pay("{\"amount\":250.50,\"paidOn\":\"2001-02-10\",\"accountId\":" + account + "}")
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        reopen("2001-02-01").andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.startsWith(
+                        "1 receipt(s)/payment(s) before 2001-03-01 were counted in the opening balance")));
+        reopen("2001-02-11").andExpect(status().isOk());
+        reopen("2001-02-01").andExpect(status().isUnprocessableContent());
+        long id = ((Number) JsonPath.read(res, "$.id")).longValue();
+        mvc.perform(delete("/api/suppliers/" + supplier + "/payments/" + id).with(csrf(mvc)).with(admin))
+                .andExpect(status().isNoContent());
+        reopen("2001-02-01").andExpect(status().isOk()); // deleted: nothing left outside the book
+    }
+
     @Test
     void supplierPaymentWithoutAccountIsRefused() throws Exception {
         pay("{\"amount\":10,\"paidOn\":\"2001-03-15\"}").andExpect(status().isBadRequest())

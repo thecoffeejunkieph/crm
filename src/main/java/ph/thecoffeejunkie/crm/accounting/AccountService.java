@@ -95,6 +95,17 @@ class AccountService {
                 throw invalid("openingBalance", "Cannot change once the account has movements.");
             }
         }
+        if (req.openingDate().isBefore(a.openingDate)) {
+            Map<String, Object> skipped = jdbc.queryForMap("select count(*) n, max(occurred_on) last from cash_not_posted "
+                    + "where account_id = :a and occurred_on >= :from and occurred_on < :to",
+                    Map.of("a", id, "from", req.openingDate(), "to", a.openingDate));
+            long n = ((Number) skipped.get("n")).longValue();
+            if (n > 0) {
+                throw new DomainException(ErrorCode.INVALID_STATE, n + " receipt(s)/payment(s) before " + a.openingDate
+                        + " were counted in the opening balance and not posted. Pick an opening date after "
+                        + skipped.get("last") + ", or keep " + a.openingDate + ".");
+            }
+        }
         apply(a, req, name);
         a.updatedAt = Instant.now();
         accounts.saveAndFlush(a);

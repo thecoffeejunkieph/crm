@@ -322,6 +322,9 @@ class OrderService {
         }
         String reason = req.reason().trim();
         OrderStateMachine.require(o.status, OrderAction.REVISE);
+        if (!s.isAdmin() && req.paymentTermId() != null && req.paymentTermId() != o.paymentTermId) {
+            throw new DomainException(ErrorCode.FORBIDDEN, "Only an admin can change the payment terms after confirm.");
+        }
         if (req.lines() == null || req.lines().isEmpty()) {
             throw invalid("lines", "A confirmed order needs at least one line.");
         }
@@ -770,10 +773,10 @@ class OrderService {
         return new DomainException(ErrorCode.NOT_FOUND, "Order not found");
     }
 
-    /** Null = the customer's term. A term other than the order's must be active; an archived one may stay. */
+    /** Null = the order's term (a new order: the customer's). A term other than the order's must be active; an archived one may stay. */
     private long paymentTerm(SalesOrder o, OrderRequest req, CustomerSalesProfile c) {
         if (req.paymentTermId() == null) {
-            return c.paymentTermId();
+            return o.id == null ? c.paymentTermId() : o.paymentTermId;
         }
         if (req.paymentTermId() != o.paymentTermId) {
             paymentTerms.requireActive(req.paymentTermId());

@@ -43,12 +43,14 @@ class PaymentOverdueRule implements AutoRule {
 
     @Override public Map<Long, String> toClose(LocalDate today, RuleSettings s) {
         Map<Long, String> out = new HashMap<>();
-        jdbc.query("select f.id, o.status = 'CANCELLED' from follow_up f join sales_order o on o.id = f.order_id "
+        jdbc.query("select f.id, case when o.status = 'CANCELLED' then 'Order cancelled' "
+                + "when o.total - o.settled_amount <= 0 then 'Paid in full' else 'Terms changed' end "
+                + "from follow_up f join sales_order o on o.id = f.order_id "
                 + "where f.rule = 'PAYMENT_OVERDUE' and f.done_at is null "
-                + "and (o.status = 'CANCELLED' or o.total - o.settled_amount <= 0)",
+                + "and (o.status = 'CANCELLED' or o.total - o.settled_amount <= 0 or o.due_date >= ?)",
                 rs -> {
-                    out.put(rs.getLong(1), rs.getBoolean(2) ? "Order cancelled" : "Paid in full");
-                });
+                    out.put(rs.getLong(1), rs.getString(2));
+                }, java.sql.Date.valueOf(today));
         return out;
     }
 }

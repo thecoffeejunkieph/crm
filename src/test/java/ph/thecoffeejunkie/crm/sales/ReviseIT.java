@@ -84,6 +84,21 @@ class ReviseIT {
                 + "and action = 'REVISED'", Integer.class, order)).isEqualTo(1);
     }
 
+    private long term() {
+        return jdbc.queryForObject("select payment_term_id from sales_order where id = ?", Long.class, order);
+    }
+
+    @Test
+    void onlyAdminsChangeTermsByRevise() throws Exception {
+        jdbc.update("update sales_order set payment_term_id = 2 where id = ?", order);
+        f.update(asRep, order, REASON + ",\"paymentTermId\":3", line(product, "2")).andExpect(status().isForbidden());
+        f.update(asRep, order, REASON + ",\"paymentTermId\":2", line(product, "2")).andExpect(status().isOk());
+        f.update(asRep, order, REASON, line(product, "3")).andExpect(status().isOk());
+        assertThat(term()).isEqualTo(2L); // null keeps the order's term, not the customer's
+        f.update(asAdmin, order, REASON + ",\"paymentTermId\":3", line(product, "2")).andExpect(status().isOk());
+        assertThat(term()).isEqualTo(3L);
+    }
+
     @Test
     void reviseNeedsReason() throws Exception {
         f.update(asRep, order, "", line(product, "2")).andExpect(status().isBadRequest())
