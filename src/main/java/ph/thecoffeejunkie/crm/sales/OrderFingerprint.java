@@ -17,7 +17,7 @@ final class OrderFingerprint {
 
     static long of(SalesOrder o) {
         StringBuilder s = new StringBuilder()
-                .append(o.customerId).append('|').append(o.paymentTerms).append('|').append(plain(o.shippingFee)).append('|');
+                .append(o.customerId).append('|').append(o.paymentTermId).append('|').append(plain(o.shippingFee)).append('|');
         for (OrderLine l : o.lines) {
             s.append(l.productId).append('|').append(plain(l.qty)).append('|').append(plain(l.unitPrice)).append('|')
                     .append(plain(l.discountPct)).append('|');

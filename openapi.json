@@ -1150,16 +1150,16 @@
           "notes" : {
             "type" : "string"
           },
-          "paymentTerms" : {
-            "enum" : [ "DUE_ON_RECEIPT", "NET_15", "NET_30", "NET_60" ],
-            "type" : "string"
+          "paymentTermId" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "phone" : {
             "type" : "string"
           },
-          "preferredShipping" : {
-            "enum" : [ "LALAMOVE", "CAPEX", "AP_CARGO", "MORETA_SHIPPING_LINES", "DROP_AND_GO", "SELF_PICKUP" ],
-            "type" : "string"
+          "shippingMethodId" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "socialMedia" : {
             "maxLength" : 1000,
@@ -1186,7 +1186,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "displayName", "paymentTerms", "type" ],
+        "required" : [ "displayName", "type" ],
         "type" : "object"
       },
       "CustomerResponse" : {
@@ -1234,15 +1234,25 @@
           "notes" : {
             "type" : "string"
           },
-          "paymentTerms" : {
-            "enum" : [ "DUE_ON_RECEIPT", "NET_15", "NET_30", "NET_60" ],
+          "paymentTermDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "paymentTermId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "paymentTermName" : {
             "type" : "string"
           },
           "phone" : {
             "type" : "string"
           },
-          "preferredShipping" : {
-            "enum" : [ "LALAMOVE", "CAPEX", "AP_CARGO", "MORETA_SHIPPING_LINES", "DROP_AND_GO", "SELF_PICKUP" ],
+          "shippingMethodId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "shippingMethodName" : {
             "type" : "string"
           },
           "socialMedia" : {
@@ -1579,8 +1589,11 @@
           "shipTo" : {
             "type" : "string"
           },
-          "shippingMethod" : {
-            "enum" : [ "LALAMOVE", "CAPEX", "AP_CARGO", "MORETA_SHIPPING_LINES", "DROP_AND_GO", "SELF_PICKUP" ],
+          "shippingMethodId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "shippingMethodName" : {
             "type" : "string"
           },
           "status" : {
@@ -2956,9 +2969,9 @@
           "notes" : {
             "type" : "string"
           },
-          "paymentTerms" : {
-            "enum" : [ "DUE_ON_RECEIPT", "NET_15", "NET_30", "NET_60" ],
-            "type" : "string"
+          "paymentTermId" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "reason" : {
             "type" : "string"
@@ -3076,8 +3089,15 @@
             "enum" : [ "UNPAID", "PARTIAL", "PAID", "OVERDUE" ],
             "type" : "string"
           },
-          "paymentTerms" : {
-            "enum" : [ "DUE_ON_RECEIPT", "NET_15", "NET_30", "NET_60" ],
+          "paymentTermDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "paymentTermId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "paymentTermName" : {
             "type" : "string"
           },
           "quoteExpired" : {
@@ -4374,8 +4394,15 @@
             "enum" : [ "UNPAID", "PARTIAL", "PAID", "OVERDUE" ],
             "type" : "string"
           },
-          "paymentTerms" : {
-            "enum" : [ "DUE_ON_RECEIPT", "NET_15", "NET_30", "NET_60" ],
+          "paymentTermDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "paymentTermId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "paymentTermName" : {
             "type" : "string"
           },
           "quoteExpired" : {
@@ -5448,9 +5475,9 @@
       },
       "ShippingMethodRequest" : {
         "properties" : {
-          "shippingMethod" : {
-            "enum" : [ "LALAMOVE", "CAPEX", "AP_CARGO", "MORETA_SHIPPING_LINES", "DROP_AND_GO", "SELF_PICKUP" ],
-            "type" : "string"
+          "shippingMethodId" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
         "type" : "object"

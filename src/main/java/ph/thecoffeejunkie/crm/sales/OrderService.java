@@ -31,6 +31,8 @@ import ph.thecoffeejunkie.crm.notifications.Notifications;
 import ph.thecoffeejunkie.crm.inventory.Inventory;
 import ph.thecoffeejunkie.crm.inventory.LineStock;
 import ph.thecoffeejunkie.crm.inventory.TransferResponse;
+import ph.thecoffeejunkie.crm.settings.PaymentTermResponse;
+import ph.thecoffeejunkie.crm.settings.PaymentTerms;
 import ph.thecoffeejunkie.crm.settings.SettingKey;
 import ph.thecoffeejunkie.crm.settings.Settings;
 import ph.thecoffeejunkie.crm.shared.PdfFile;
@@ -114,6 +116,7 @@ class OrderService {
     private final Notifications notifications;
     private final RefundRepository refunds;
     private final SalesPermissions permissions;
+    private final PaymentTerms paymentTerms;
 
     OrderService(SalesOrderRepository repo, Customers customers, Catalog catalog, Users users, Settings settings,
                  AuditLog audit, Clock clock, QuoteDocument quotes, SalesMailer mailer, ApprovalChecks checks,
@@ -121,7 +124,8 @@ class OrderService {
                  PaymentService payments, OrderRevisionRepository revisions, Inventory inventory,
                  Fulfilment fulfilment, Warehouses warehouses, ApplicationEventPublisher events,
                  Notifications notifications, RefundRepository refunds, SalesPermissions permissions,
-                 CustomerAddresses addresses) {
+                 CustomerAddresses addresses, PaymentTerms paymentTerms) {
+        this.paymentTerms = paymentTerms;
         this.addresses = addresses;
         this.refunds = refunds;
         this.permissions = permissions;
@@ -246,7 +250,7 @@ class OrderService {
         o.shipFromWarehouseId = warehouses.defaultId();
         o.withholdingPct = c.type() == CustomerType.BUSINESS
                 ? OrderTotals.money(settings.decimal(SettingKey.SALES_WITHHOLDING_SUGGEST_PERCENT)) : o.withholdingPct;
-        applyHeader(o, req, c);
+        applyHeader(o, req, paymentTerm(o, req, c));
         applyShipping(o, req, AuditChanges.diff());
         applyLines(o, req.lines(), c, Set.of());
         repo.saveAndFlush(o);
@@ -267,8 +271,9 @@ class OrderService {
         AuditChanges changes = AuditChanges.diff();
         String before = linesSummary(o);
         Set<Long> alreadyOn = new HashSet<>(o.lines.stream().map(l -> l.productId).toList());
-        headerChanges(changes, o, req, c);
-        applyHeader(o, req, c);
+        long term = paymentTerm(o, req, c);
+        headerChanges(changes, o, req, term);
+        applyHeader(o, req, term);
         applyShipping(o, req, changes);
         applyLines(o, req.lines(), c, alreadyOn);
         changes.field("lines", before, linesSummary(o));
@@ -314,8 +319,9 @@ class OrderService {
         String before = linesSummary(o);
         AuditChanges changes = AuditChanges.diff();
         AuditChanges shipChanges = AuditChanges.diff();
-        headerChanges(changes, o, req, c);
-        applyHeader(o, req, c);
+        long term = paymentTerm(o, req, c);
+        headerChanges(changes, o, req, term);
+        applyHeader(o, req, term);
         applyShipping(o, req, shipChanges);
         applyLines(o, req.lines(), c, new HashSet<>(o.lines.stream().map(l -> l.productId).toList()));
         snapshotCosts(o);
@@ -384,7 +390,7 @@ class OrderService {
             lines.add(m);
         }
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("paymentTerms", o.paymentTerms.name());
+        out.put("paymentTerms", paymentTerms.get(o.paymentTermId).name());
         out.put("shippingFee", o.shippingFee);
         out.put("discountType", o.discountType.name());
         out.put("discountValue", o.discountValue);
@@ -496,7 +502,7 @@ class OrderService {
         o.releasedAt = Instant.now();
         save(o, o.releasedAt);
         fulfilment.create(new DeliveryRequest(o.id, o.number, OrderStockMapper.rep(o), o.shipFromWarehouseId,
-                o.deliveryMethod, c.preferredShipping(), c.displayName(), o.shipTo != null ? o.shipTo
+                o.deliveryMethod, c.shippingMethodId(), c.displayName(), o.shipTo != null ? o.shipTo
                         : addresses.defaultAddress(o.customerId).orElse(c.address()), o.lines.stream().map(l ->
                         new DeliveryRequest.DeliveryLine(l.id, l.productId, l.description, l.unit, l.qty)).toList()));
         audit.record(AuditAction.RELEASED, ENTITY, id, "Released order " + o.number, null);
@@ -671,8 +677,10 @@ class OrderService {
                 .map(Invoice::toSummary).orElse(null);
         BigDecimal cash = refunds.cashCollected(o.id);
         BigDecimal withholding = Balances.suggestedWithholding(o.totals(), o.withholdingPct, payments.withheld(o), o.balance());
+        PaymentTermResponse term = paymentTerms.get(o.paymentTermId);
         return new OrderResponse(o.id, o.number, o.customerId, c.displayName(), c.type(), c.taxTreatment(), o.repId, repName, o.status,
-                paymentStatus(o, today), o.revision, o.paymentTerms, o.quoteValidUntil, quoteExpired(o, today),
+                paymentStatus(o, today), o.revision, term.id(), term.name(), term.days(), o.quoteValidUntil,
+                quoteExpired(o, today),
                 o.shippingFee, o.notes, o.terms, lines, TotalsResponse.of(o.totals()), o.settledAmount, o.balance(),
                 withholding, invoice, o.quotedAt, o.customerAcceptedAt, o.confirmedAt, o.releasedAt, o.fulfilledAt,
                 o.cancelledAt, o.cancelReason,
@@ -742,8 +750,19 @@ class OrderService {
         return new DomainException(ErrorCode.NOT_FOUND, "Order not found");
     }
 
-    private static void headerChanges(AuditChanges changes, SalesOrder o, OrderRequest req, CustomerSalesProfile c) {
-        changes.field("paymentTerms", o.paymentTerms, req.paymentTerms() == null ? c.paymentTerms() : req.paymentTerms())
+    /** Null = the customer's term. A term other than the order's must be active; an archived one may stay. */
+    private long paymentTerm(SalesOrder o, OrderRequest req, CustomerSalesProfile c) {
+        if (req.paymentTermId() == null) {
+            return c.paymentTermId();
+        }
+        if (req.paymentTermId() != o.paymentTermId) {
+            paymentTerms.requireActive(req.paymentTermId());
+        }
+        return req.paymentTermId();
+    }
+
+    private static void headerChanges(AuditChanges changes, SalesOrder o, OrderRequest req, long paymentTermId) {
+        changes.field("paymentTermId", o.paymentTermId, paymentTermId)
                 .field("shippingFee", o.shippingFee, shipping(req))
                 .field("discountType", o.discountType, req.discountType() == null ? o.discountType : req.discountType())
                 .field("discountValue", o.discountValue, req.discountValue() == null ? o.discountValue : req.discountValue())
@@ -752,8 +771,8 @@ class OrderService {
                 .field("terms", o.terms, req.terms());
     }
 
-    private static void applyHeader(SalesOrder o, OrderRequest req, CustomerSalesProfile c) {
-        o.paymentTerms = req.paymentTerms() == null ? c.paymentTerms() : req.paymentTerms();
+    private static void applyHeader(SalesOrder o, OrderRequest req, long paymentTermId) {
+        o.paymentTermId = paymentTermId;
         o.shippingFee = shipping(req);
         o.notes = req.notes();
         o.terms = req.terms();

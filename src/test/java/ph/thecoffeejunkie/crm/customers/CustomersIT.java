@@ -59,7 +59,7 @@ class CustomersIT {
     }
 
     private String json(String name, String phone, String creditLimit, Long version) {
-        return "{\"type\":\"BUSINESS\",\"displayName\":\"%s\",\"phone\":\"%s\",\"paymentTerms\":\"NET_30\"%s%s}".formatted(
+        return "{\"type\":\"BUSINESS\",\"displayName\":\"%s\",\"phone\":\"%s\",\"paymentTermId\":3%s%s}".formatted(
                 tag + name, phone, creditLimit == null ? "" : ",\"creditLimit\":" + creditLimit,
                 version == null ? "" : ",\"version\":" + version);
     }

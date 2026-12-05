@@ -65,7 +65,7 @@ class CustomerSourceIT {
 
     private ResultActions create(Object sourceId) throws Exception {
         return mvc.perform(json(post("/api/customers"), """
-                {"type":"INDIVIDUAL","displayName":"%sAna","paymentTerms":"DUE_ON_RECEIPT","sourceId":%s}"""
+                {"type":"INDIVIDUAL","displayName":"%sAna","paymentTermId":1,"sourceId":%s}"""
                 .formatted(tag, sourceId)));
     }
 
@@ -90,10 +90,10 @@ class CustomerSourceIT {
 
     @Test
     void keepingAnArchivedSourceStillSaves() throws Exception {
-        long id = jdbc.queryForObject("insert into customer (type, display_name, payment_terms, source_id) values "
-                + "('INDIVIDUAL', ?, 'DUE_ON_RECEIPT', ?) returning id", Long.class, tag + "Kept", oldSource);
+        long id = jdbc.queryForObject("insert into customer (type, display_name, payment_term_id, source_id) values "
+                + "('INDIVIDUAL', ?, 1, ?) returning id", Long.class, tag + "Kept", oldSource);
         mvc.perform(json(put("/api/customers/" + id), """
-                {"type":"INDIVIDUAL","displayName":"%sKept","paymentTerms":"DUE_ON_RECEIPT","sourceId":%d,
+                {"type":"INDIVIDUAL","displayName":"%sKept","paymentTermId":1,"sourceId":%d,
                  "notes":"called","version":0}""".formatted(tag, oldSource)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.notes").value("called"))

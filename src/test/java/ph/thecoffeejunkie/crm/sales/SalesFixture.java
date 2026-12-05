@@ -44,10 +44,10 @@ final class SalesFixture {
                 + "values (?, ?, 'U') returning id) insert into user_role select id, ? from u returning user_id", Long.class, tag + name + "@sf.it", name, role.name());
     }
 
-    /** BUSINESS, NET_30, no credit limit, REGULAR. */
+    /** BUSINESS, Net 30 (payment term 3), no credit limit, REGULAR. */
     long customer(String name, Long repId) {
-        return jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_terms, assigned_rep_id) "
-                + "values ('BUSINESS', ?, '111-222-333', 'Makati', 'NET_30', ?) returning id", Long.class, tag + name, repId);
+        return jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_term_id, assigned_rep_id) "
+                + "values ('BUSINESS', ?, '111-222-333', 'Makati', 3, ?) returning id", Long.class, tag + name, repId);
     }
 
     long contact(long customerId, String name, boolean portalEnabled) {

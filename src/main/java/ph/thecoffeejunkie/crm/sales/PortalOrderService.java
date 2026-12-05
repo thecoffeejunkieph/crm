@@ -19,6 +19,8 @@ import ph.thecoffeejunkie.crm.fulfilment.Fulfilment;
 import ph.thecoffeejunkie.crm.identity.Users;
 import ph.thecoffeejunkie.crm.notifications.NotificationType;
 import ph.thecoffeejunkie.crm.notifications.Notifications;
+import ph.thecoffeejunkie.crm.settings.PaymentTermResponse;
+import ph.thecoffeejunkie.crm.settings.PaymentTerms;
 import ph.thecoffeejunkie.crm.shared.PdfFile;
 import ph.thecoffeejunkie.crm.shared.ContactPrincipal;
 import ph.thecoffeejunkie.crm.shared.CurrentActor;
@@ -66,6 +68,7 @@ class PortalOrderService {
     private final Catalog catalog;
     private final Customers customers;
     private final Statements statements;
+    private final PaymentTerms paymentTerms;
 
     PortalOrderService(SalesOrderRepository repo, OrderService orders, PaymentService payments,
                        PaymentRepository paymentRepo, InvoiceRepository invoices, InvoiceDocument invoiceDocument,
@@ -73,7 +76,8 @@ class PortalOrderService {
                        CurrentActor actor, Clock clock, Fulfilment fulfilment, Users users,
                        RefundRepository refunds, CreditMemoDocument creditMemo,
                        ApplicationEventPublisher events, Catalog catalog, Customers customers,
-                       Statements statements) {
+                       Statements statements, PaymentTerms paymentTerms) {
+        this.paymentTerms = paymentTerms;
         this.statements = statements;
         this.catalog = catalog;
         this.customers = customers;
@@ -247,6 +251,7 @@ class PortalOrderService {
         return statements.pdf(contact().customerId());
     }
 
+    @Transactional(readOnly = true)
     PdfFile quotePdf(long id) {
         SalesOrder o = visible(contact(), id);
         return new PdfFile(o.number + ".pdf", quoteDocument.render(o));
@@ -298,9 +303,10 @@ class PortalOrderService {
         InvoiceSummary invoice = invoices.findByOrderIdAndStatus(o.id, InvoiceStatus.ISSUED)
                 .map(Invoice::toSummary).orElse(null);
         DeliverySummary d = fulfilment.forOrder(o.id).orElse(null);
+        PaymentTermResponse term = paymentTerms.get(o.paymentTermId);
         return new PortalOrderResponse(o.id, o.number, o.status, OrderService.paymentStatus(o, today),
                 o.quoteValidUntil, expired, o.status == OrderStatus.QUOTED && !expired && o.customerAcceptedAt == null,
-                o.paymentTerms, o.shippingFee, o.terms,
+                term.id(), term.name(), term.days(), o.shippingFee, o.terms,
                 o.lines.stream().map(l -> new PortalLine(l.description, l.unit, l.qty, l.unitPrice, l.discountPct,
                         l.lineTotal)).toList(),
                 TotalsResponse.of(o.totals()), o.settledAmount, o.balance(), invoice, o.customerAcceptedAt, o.version,

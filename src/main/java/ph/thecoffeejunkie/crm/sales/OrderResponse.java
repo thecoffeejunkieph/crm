@@ -2,7 +2,6 @@ package ph.thecoffeejunkie.crm.sales;
 
 import ph.thecoffeejunkie.crm.customers.CustomerType;
 import ph.thecoffeejunkie.crm.customers.TaxTreatment;
-import ph.thecoffeejunkie.crm.customers.PaymentTerms;
 import ph.thecoffeejunkie.crm.fulfilment.DeliveryMethod;
 import ph.thecoffeejunkie.crm.fulfilment.DeliverySummary;
 
@@ -19,7 +18,7 @@ import java.util.Set;
 record OrderResponse(long id, String number, long customerId, String customerName, CustomerType customerType,
                      TaxTreatment taxTreatment,
                      Long repId, String repName, OrderStatus status, PaymentStatus paymentStatus, int revision,
-                     PaymentTerms paymentTerms, LocalDate quoteValidUntil, boolean quoteExpired,
+                     long paymentTermId, String paymentTermName, int paymentTermDays, LocalDate quoteValidUntil, boolean quoteExpired,
                      BigDecimal shippingFee, String notes, String terms, List<LineResponse> lines,
                      TotalsResponse totals, BigDecimal settled, BigDecimal balance, BigDecimal suggestedWithholding,
                      InvoiceSummary activeInvoice, Instant quotedAt, Instant customerAcceptedAt, Instant confirmedAt,

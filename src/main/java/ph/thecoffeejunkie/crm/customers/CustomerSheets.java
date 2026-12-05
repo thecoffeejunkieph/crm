@@ -8,6 +8,9 @@ import org.springframework.transaction.annotation.Transactional;
 import ph.thecoffeejunkie.crm.audit.AuditAction;
 import ph.thecoffeejunkie.crm.audit.AuditLog;
 import ph.thecoffeejunkie.crm.identity.Users;
+import ph.thecoffeejunkie.crm.settings.PaymentTermResponse;
+import ph.thecoffeejunkie.crm.settings.PaymentTerms;
+import ph.thecoffeejunkie.crm.settings.ShippingMethods;
 import ph.thecoffeejunkie.crm.shared.Scope;
 import ph.thecoffeejunkie.crm.shared.Sheets;
 
@@ -24,15 +27,21 @@ import static ph.thecoffeejunkie.crm.shared.Sheets.enumOf;
 class CustomerSheets {
 
     static final List<String> COLUMNS = List.of("type", "displayName", "businessName", "tin", "address", "phone",
-            "email", "creditLimit", "paymentTerms", "taxTreatment", "notes", "socialMedia");
+            "email", "creditLimit", "paymentTerms", "taxTreatment", "notes", "socialMedia",
+            "preferredShipping");
 
     private final Customers customers;
     private final CustomerRepository repo;
     private final Users users;
     private final AuditLog audit;
     private final Validator validator;
+    private final PaymentTerms paymentTerms;
+    private final ShippingMethods shippingMethods;
 
-    CustomerSheets(Customers customers, CustomerRepository repo, Users users, AuditLog audit, Validator validator) {
+    CustomerSheets(Customers customers, CustomerRepository repo, Users users, AuditLog audit, Validator validator,
+                   PaymentTerms paymentTerms, ShippingMethods shippingMethods) {
+        this.paymentTerms = paymentTerms;
+        this.shippingMethods = shippingMethods;
         this.customers = customers;
         this.repo = repo;
         this.users = users;
@@ -47,9 +56,13 @@ class CustomerSheets {
         List<Customer> all = repo.findAll(CustomerScopes.visibleTo(s), Sort.by("displayName"));
         var repIds = new HashSet<>(all.stream().map(c -> c.assignedRepId).filter(Objects::nonNull).toList());
         Map<Long, String> reps = repIds.isEmpty() ? Map.of() : users.displayNames(repIds);
+        Map<Long, PaymentTermResponse> terms = paymentTerms.byIds(all.stream().map(c -> c.paymentTermId).toList());
+        Map<Long, String> methods = shippingMethods.names(all.stream().map(c -> c.shippingMethodId).toList());
         List<List<?>> rows = all.stream().<List<?>>map(c -> java.util.Arrays.asList(c.id, c.type, c.displayName,
-                c.businessName, c.tin, c.address, c.phone, c.email, c.creditLimit, c.paymentTerms, c.taxTreatment,
-                c.notes, c.socialMedia, c.assignedRepId == null ? null : reps.get(c.assignedRepId))).toList();
+                c.businessName, c.tin, c.address, c.phone, c.email, c.creditLimit, terms.get(c.paymentTermId).name(),
+                c.taxTreatment, c.notes, c.socialMedia,
+                c.shippingMethodId == null ? null : methods.get(c.shippingMethodId),
+                c.assignedRepId == null ? null : reps.get(c.assignedRepId))).toList();
         var header = new java.util.ArrayList<>(List.of("id"));
         header.addAll(COLUMNS);
         header.add("assignedRep");
@@ -60,16 +73,21 @@ class CustomerSheets {
     /** Creates new customers only; nothing is written on a dry run or when any row fails. */
     @Transactional
     Sheets.ImportResult importCsv(Scope s, byte[] file, boolean dryRun) {
-        return Sheets.importCsv(file, dryRun, validator, CustomerSheets::request, r -> null,
+        return Sheets.importCsv(file, dryRun, validator, this::request, r -> null,
                 r -> customers.create(s, r));
     }
 
-    static CustomerRequest request(Map<String, String> r) {
+    /** Terms and shipping match the Settings lists by name, any case; a blank term is left to the default. */
+    CustomerRequest request(Map<String, String> r) {
+        String term = r.get("paymentterms");
+        String shipping = r.get("preferredshipping");
         return new CustomerRequest(enumOf(CustomerType.class, "type", r.get("type")), r.get("displayname"),
                 r.get("businessname"), r.get("tin"), r.get("address"), r.get("phone"), r.get("email"),
                 decimal("creditLimit", r.get("creditlimit")),
-                enumOf(PaymentTerms.class, "paymentTerms", r.getOrDefault("paymentterms", "DUE_ON_RECEIPT")),
+                term == null ? null : paymentTerms.idByName(term)
+                        .orElseThrow(() -> new IllegalArgumentException("Unknown payment terms: " + term)),
                 null, r.get("notes"), null, enumOf(TaxTreatment.class, "taxTreatment", r.get("taxtreatment")),
-                r.get("socialmedia"), null);
+                r.get("socialmedia"), shipping == null ? null : shippingMethods.idByName(shipping)
+                        .orElseThrow(() -> new IllegalArgumentException("Unknown shipping method: " + shipping)));
     }
 }

@@ -4,6 +4,7 @@ import ph.thecoffeejunkie.crm.shared.PdfRenderer;
 import org.springframework.stereotype.Component;
 import ph.thecoffeejunkie.crm.customers.CustomerSalesProfile;
 import ph.thecoffeejunkie.crm.customers.Customers;
+import ph.thecoffeejunkie.crm.settings.PaymentTerms;
 import ph.thecoffeejunkie.crm.settings.SettingKey;
 import ph.thecoffeejunkie.crm.settings.Settings;
 
@@ -21,8 +22,10 @@ class QuoteDocument {
     private final Settings settings;
     private final Customers customers;
     private final Clock clock;
+    private final PaymentTerms paymentTerms;
 
-    QuoteDocument(PdfRenderer pdf, Settings settings, Customers customers, Clock clock) {
+    QuoteDocument(PdfRenderer pdf, Settings settings, Customers customers, Clock clock, PaymentTerms paymentTerms) {
+        this.paymentTerms = paymentTerms;
         this.pdf = pdf;
         this.settings = settings;
         this.customers = customers;
@@ -40,7 +43,7 @@ class QuoteDocument {
                 "company", company(settings),
                 "customer", vars("name", c.businessName() == null || c.businessName().isBlank()
                         ? c.displayName() : c.businessName(), "tin", c.tin(), "address", c.address()),
-                "paymentTerms", o.paymentTerms.getLabel(),
+                "paymentTerms", paymentTerms.get(o.paymentTermId).name(),
                 "terms", o.terms,
                 "lines", o.lines.stream().map(l -> vars("description", l.description,
                         "qty", l.qty.stripTrailingZeros().toPlainString(), "unit", l.unit, "unitPrice", l.unitPrice,

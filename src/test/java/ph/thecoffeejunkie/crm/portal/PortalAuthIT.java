@@ -59,7 +59,7 @@ class PortalAuthIT {
         admin = jdbc.queryForObject("with u as (insert into app_user (email, first_name, last_name) "
                 + "values (?, 'A', 'U') returning id) insert into user_role select id, 'ADMIN' from u returning user_id", Long.class, tag + "adm@portal.it");
         String res = asAdmin(post("/api/customers"), "{\"type\":\"BUSINESS\",\"displayName\":\"" + tag
-                + "\",\"phone\":\"1\",\"paymentTerms\":\"NET_30\"}").andReturn().getResponse().getContentAsString();
+                + "\",\"phone\":\"1\",\"paymentTermId\":3}").andReturn().getResponse().getContentAsString();
         customerId = ((Number) JsonPath.read(res, "$.id")).longValue();
         email = tag.toLowerCase() + "@portal.ph";
         res = asAdmin(post("/api/customers/" + customerId + "/contacts"), contactJson(email, true, null))

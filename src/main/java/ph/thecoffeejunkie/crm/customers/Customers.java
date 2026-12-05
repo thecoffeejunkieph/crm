@@ -16,6 +16,9 @@ import ph.thecoffeejunkie.crm.audit.AuditEventResponse;
 import ph.thecoffeejunkie.crm.audit.AuditLog;
 import ph.thecoffeejunkie.crm.identity.SessionAdmin;
 import ph.thecoffeejunkie.crm.identity.Users;
+import ph.thecoffeejunkie.crm.settings.PaymentTermResponse;
+import ph.thecoffeejunkie.crm.settings.PaymentTerms;
+import ph.thecoffeejunkie.crm.settings.ShippingMethods;
 import ph.thecoffeejunkie.crm.shared.ContactPrincipal;
 import ph.thecoffeejunkie.crm.shared.DomainException;
 import ph.thecoffeejunkie.crm.shared.ErrorCode;
@@ -57,11 +60,15 @@ public class Customers {
     private final ApplicationEventPublisher events;
     private final LeadSources leadSources;
     private final JdbcTemplate jdbc;
+    private final PaymentTerms paymentTerms;
+    private final ShippingMethods shippingMethods;
 
     Customers(CustomerRepository repo, CustomerContactRepository contacts, AuditLog audit, Users users,
               SessionAdmin sessions, ApplicationEventPublisher events, LeadSources leadSources,
-              JdbcTemplate jdbc) {
+              JdbcTemplate jdbc, PaymentTerms paymentTerms, ShippingMethods shippingMethods) {
         this.jdbc = jdbc;
+        this.paymentTerms = paymentTerms;
+        this.shippingMethods = shippingMethods;
         this.leadSources = leadSources;
         this.events = events;
         this.repo = repo;
@@ -95,6 +102,7 @@ public class Customers {
         c.creditLimit = sales ? null : req.creditLimit();
         leadSources.requireActive(req.sourceId());
         apply(c, req);
+        applyLists(c, req);
         repo.saveAndFlush(c);
         audit.record(AuditAction.CREATED, ENTITY, c.id, "Created customer " + c.displayName, null);
         return toResponse(c);
@@ -119,13 +127,15 @@ public class Customers {
                 .field("phone", c.phone, req.phone())
                 .field("email", c.email, normaliseOrNull(req.email()))
                 .field("creditLimit", c.creditLimit, req.creditLimit())
-                .field("paymentTerms", c.paymentTerms, req.paymentTerms())
+                .field("paymentTermId", c.paymentTermId,
+                        req.paymentTermId() == null ? c.paymentTermId : req.paymentTermId())
                 .field("taxTreatment", c.taxTreatment, req.taxTreatment())
                 .field("sourceId", c.sourceId, req.sourceId())
                 .field("notes", c.notes, req.notes())
                 .field("socialMedia", c.socialMedia, req.socialMedia())
-                .field("preferredShipping", c.preferredShipping, req.preferredShipping());
+                .field("shippingMethodId", c.shippingMethodId, req.shippingMethodId());
         apply(c, req);
+        applyLists(c, req);
         c.updatedAt = Instant.now();
         repo.saveAndFlush(c);
         audit.record(AuditAction.UPDATED, ENTITY, id, "Updated customer " + c.displayName, changes);
@@ -312,13 +322,13 @@ public class Customers {
     @Transactional(readOnly = true)
     public Optional<CustomerSalesProfile> salesProfileVisible(Scope s, long id) {
         return repo.findOne(CustomerScopes.idEquals(id).and(CustomerScopes.visibleTo(s, true)))
-                .map(Customers::toSalesProfile);
+                .map(this::toSalesProfile);
     }
 
     /** Unscoped: for system and portal paths that have already established access. */
     @Transactional(readOnly = true)
     public CustomerSalesProfile salesProfile(long id) {
-        return repo.findById(id).map(Customers::toSalesProfile)
+        return repo.findById(id).map(this::toSalesProfile)
                 .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "Customer not found"));
     }
 
@@ -355,6 +365,7 @@ public class Customers {
             leadSources.requireActive(req.sourceId());
         }
         apply(c, req);
+        applyLists(c, req);
         repo.saveAndFlush(c);
         audit.record(AuditAction.CREATED, ENTITY, c.id, "Created customer " + c.displayName + " from a lead", null);
         return c.id;
@@ -423,9 +434,11 @@ public class Customers {
                 .filter(k -> k.portalEnabled).map(k -> k.email).toList();
     }
 
-    private static CustomerSalesProfile toSalesProfile(Customer c) {
+    private CustomerSalesProfile toSalesProfile(Customer c) {
+        PaymentTermResponse term = paymentTerms.get(c.paymentTermId);
         return new CustomerSalesProfile(c.id, c.type, c.displayName, c.businessName, c.tin, c.address, c.creditLimit,
-                c.paymentTerms, c.taxTreatment, c.assignedRepId, c.archivedAt != null, c.email, c.preferredShipping);
+                term.id(), term.name(), term.days(), c.taxTreatment, c.assignedRepId, c.archivedAt != null, c.email,
+                c.shippingMethodId, shippingMethods.name(c.shippingMethodId));
     }
 
     private Customer findVisible(long id, Scope s, boolean includeArchived) {
@@ -486,15 +499,29 @@ public class Customers {
         c.address = r.address();
         c.phone = r.phone();
         c.email = normaliseOrNull(r.email());
-        c.paymentTerms = r.paymentTerms();
         c.taxTreatment = r.taxTreatment();
         c.sourceId = r.sourceId();
         c.notes = r.notes();
         c.socialMedia = r.socialMedia();
-        c.preferredShipping = r.preferredShipping();
         if (c.id != null) {
             c.creditLimit = r.creditLimit();
         }
+    }
+
+    /** Null term: the default on create, unchanged on update. A newly chosen term or method must be active. */
+    private void applyLists(Customer c, CustomerRequest r) {
+        if (r.paymentTermId() != null) {
+            if (r.paymentTermId() != c.paymentTermId) {
+                paymentTerms.requireActive(r.paymentTermId());
+            }
+            c.paymentTermId = r.paymentTermId();
+        } else if (c.id == null) {
+            c.paymentTermId = paymentTerms.defaultId();
+        }
+        if (r.shippingMethodId() != null && !r.shippingMethodId().equals(c.shippingMethodId)) {
+            shippingMethods.requireActive(r.shippingMethodId());
+        }
+        c.shippingMethodId = r.shippingMethodId();
     }
 
     private static void fill(CustomerContact k, ContactRequest r, String email) {
@@ -528,8 +555,11 @@ public class Customers {
         List<ContactResponse> cs = rows.stream()
                 .map(Customers::toResponse).toList();
         String rep = c.assignedRepId == null ? null : repNames(List.of(c.assignedRepId)).get(c.assignedRepId);
+        PaymentTermResponse term = paymentTerms.get(c.paymentTermId);
         return new CustomerResponse(c.id, c.type, c.displayName, c.businessName, c.tin, c.address, c.phone, c.email,
-                c.creditLimit, c.paymentTerms, c.taxTreatment, c.assignedRepId, rep, c.sourceId, leadSources.name(c.sourceId), c.notes, c.socialMedia, c.convertedFromLeadId, cs, c.preferredShipping, c.archivedAt, c.version);
+                c.creditLimit, term.id(), term.name(), term.days(), c.taxTreatment, c.assignedRepId, rep, c.sourceId,
+                leadSources.name(c.sourceId), c.notes, c.socialMedia, c.convertedFromLeadId, cs, c.shippingMethodId,
+                shippingMethods.name(c.shippingMethodId), c.archivedAt, c.version);
     }
 
     private static ContactResponse toResponse(CustomerContact k) {

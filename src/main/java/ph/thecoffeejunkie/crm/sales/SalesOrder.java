@@ -11,7 +11,6 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import ph.thecoffeejunkie.crm.customers.PaymentTerms;
 import ph.thecoffeejunkie.crm.fulfilment.DeliveryMethod;
 
 import java.math.BigDecimal;
@@ -36,8 +35,7 @@ class SalesOrder {
     @Enumerated(EnumType.STRING)
     OrderStatus status = OrderStatus.DRAFT;
     int revision;
-    @Enumerated(EnumType.STRING)
-    PaymentTerms paymentTerms;
+    long paymentTermId;
     LocalDate quoteValidUntil;
     BigDecimal shippingFee = new BigDecimal("0.00");
     @Enumerated(EnumType.STRING)

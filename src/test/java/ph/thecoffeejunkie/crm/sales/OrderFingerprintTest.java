@@ -1,7 +1,6 @@
 package ph.thecoffeejunkie.crm.sales;
 
 import org.junit.jupiter.api.Test;
-import ph.thecoffeejunkie.crm.customers.PaymentTerms;
 
 import java.math.BigDecimal;
 import java.util.Random;
@@ -13,7 +12,7 @@ class OrderFingerprintTest {
     private static SalesOrder order(String qty, String price) {
         SalesOrder o = new SalesOrder();
         o.customerId = 42L;
-        o.paymentTerms = PaymentTerms.NET_30;
+        o.paymentTermId = 3;
         o.shippingFee = new BigDecimal("0.00");
         OrderLine l = new OrderLine();
         l.productId = 7L;
@@ -38,7 +37,7 @@ class OrderFingerprintTest {
         discounted.lines.getFirst().discountPct = new BigDecimal("5");
         assertThat(OrderFingerprint.of(discounted)).isNotEqualTo(base);
         SalesOrder terms = order("2", "112.00");
-        terms.paymentTerms = PaymentTerms.NET_60;
+        terms.paymentTermId = 4;
         assertThat(OrderFingerprint.of(terms)).isNotEqualTo(base);
     }
 

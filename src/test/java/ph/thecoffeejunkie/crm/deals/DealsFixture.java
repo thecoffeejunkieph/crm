@@ -55,8 +55,8 @@ public class DealsFixture {
     }
 
     public long customer(String name, Long repId) {
-        return jdbc.queryForObject("insert into customer (type, display_name, payment_terms, assigned_rep_id) "
-                + "values ('INDIVIDUAL', ?, 'NET_30', ?) returning id", Long.class, tag + name, repId);
+        return jdbc.queryForObject("insert into customer (type, display_name, payment_term_id, assigned_rep_id) "
+                + "values ('INDIVIDUAL', ?, 3, ?) returning id", Long.class, tag + name, repId);
     }
 
     public void archive(long customerId) {
@@ -72,8 +72,8 @@ public class DealsFixture {
     }
 
     public long order(long customerId, String status) {
-        return jdbc.queryForObject("insert into sales_order (number, customer_id, status, payment_terms, total, "
-                + "settled_amount, created_by, ship_from_warehouse_id, confirmed_at) values (?, ?, ?, 'NET_30', 1500, 0, "
+        return jdbc.queryForObject("insert into sales_order (number, customer_id, status, payment_term_id, total, "
+                + "settled_amount, created_by, ship_from_warehouse_id, confirmed_at) values (?, ?, ?, 3, 1500, 0, "
                 + "(select id from app_user order by id limit 1), "
                 + "(select id from warehouse where archived_at is null order by is_default desc, id limit 1), "
                 + "case when ? in ('CONFIRMED','RELEASED','FULFILLED') then now() end) returning id",
