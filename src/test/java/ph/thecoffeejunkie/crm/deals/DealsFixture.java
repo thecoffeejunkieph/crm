@@ -99,6 +99,7 @@ public class DealsFixture {
         jdbc.update("delete from deal_order where deal_id in (select id from deal where customer_id in (" + customers + "))");
         jdbc.update("delete from deal where customer_id in (" + customers + ")");
         jdbc.update("delete from sales_order where customer_id in (" + customers + ")");
+        jdbc.update("delete from customer_contact where customer_id in (" + customers + ")");
         jdbc.update("delete from customer where display_name like ?", tag + "%");
         jdbc.update("delete from warehouse where code like ?", tag + "%");
         jdbc.update("delete from app_user where email like ?", tag + "%");

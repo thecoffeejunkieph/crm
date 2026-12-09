@@ -332,6 +332,20 @@ class CustomersIT {
     }
 
     @Test
+    void searchMatchesActiveContactEmailOnly() throws Exception {
+        long admin = user("adm", "ADMIN");
+        long id = createdId(admin, Role.ADMIN, "csr");
+        String t = tag.toLowerCase();
+        addContact(admin, Role.ADMIN, id, t + "maria@csr.ph").andExpect(status().isOk());
+        addContact(admin, Role.ADMIN, id, t + "gone@csr.ph").andExpect(status().isOk());
+        jdbc.update("update customer_contact set archived_at = now() where email = ?", t + "gone@csr.ph");
+        mvc.perform(get("/api/customers").param("q", t + "maria").with(authentication(as(admin, Role.ADMIN))))
+                .andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.content[0].id").value(id));
+        mvc.perform(get("/api/customers").param("q", t + "gone").with(authentication(as(admin, Role.ADMIN))))
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
     void socialMediaSavedSearchableAndCapped() throws Exception {
         long rep = user("rep", "SALES");
         String handle = tag + "-ana.c";

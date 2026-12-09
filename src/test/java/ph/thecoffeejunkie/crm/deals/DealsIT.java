@@ -116,6 +116,15 @@ class DealsIT {
     }
 
     @Test
+    void searchMatchesCustomerContact() throws Exception {
+        long deal = f.deal(acme, rep, "Grinder", "DISCOVERY", null, null);
+        jdbc.update("insert into customer_contact (customer_id, name, email) values (?, ?, ?)",
+                acme, "Pia", (f.tag + "pia@acme.ph").toLowerCase());
+        mvc.perform(get("/api/deals?q=" + (f.tag + "pia@").toLowerCase()).with(asRep))
+                .andExpect(jsonPath("$.content[*].id", containsInAnyOrder((int) deal)));
+    }
+
+    @Test
     void customerNameSearchIsNotCutOffByOtherRepsCustomers() throws Exception {
         jdbc.update("insert into customer (type, display_name, payment_terms, assigned_rep_id) "
                 + "select 'INDIVIDUAL', ?, 'NET_30', ? from generate_series(1, 501)", f.tag + "Cafe other", other);

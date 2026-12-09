@@ -162,9 +162,14 @@ class OrderService {
                     }
                     String pattern = Like.contains(f.q());
                     // customer is a plain id here (no association): uncorrelated subquery, evaluated once
-                    Expression<Boolean> nameMatch = ((HibernateCriteriaBuilder) cb).sql(
-                            "? in (select id from customer where lower(display_name) like ? escape '\\')", Boolean.class,
-                            r.get("customerId"), ((HibernateCriteriaBuilder) cb).value(pattern));
+                    var hcb = (HibernateCriteriaBuilder) cb;
+                    var p = hcb.value(pattern);
+                    Expression<Boolean> nameMatch = hcb.sql(
+                            "? in (select id from customer where lower(display_name) like ? escape '\\'"
+                                    + " union select customer_id from customer_contact where archived_at is null"
+                                    + " and (lower(name) like ? escape '\\' or lower(email) like ? escape '\\'"
+                                    + " or lower(coalesce(phone, '')) like ? escape '\\'))", Boolean.class,
+                            r.get("customerId"), p, p, p, p);
                     return cb.or(cb.like(cb.lower(r.get("number")), pattern, '\\'), cb.isTrue(nameMatch));
                 },
                 (r, q, cb) -> !f.awaitingConfirmation() ? null : cb.and(
