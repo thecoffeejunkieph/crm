@@ -286,6 +286,15 @@ class OrdersIT {
     }
 
     @Test
+    void searchMatchesCustomerContact() throws Exception {
+        long c = f.customer("Contactless Co", null);
+        f.contact(c, f.tag + "Rosa Reyes", false);
+        long mine = f.createdOrder(asAdmin, c, line(productA, "1"));
+        f.createdOrder(asAdmin, customer, line(productA, "1"));
+        assertThat(searchIds((f.tag + "rosa reyes").toLowerCase())).containsExactly(mine);
+    }
+
+    @Test
     void searchStillMatchesNumber() throws Exception {
         long id = f.createdOrder(asAdmin, customer, line(productA, "1"));
         String number = jdbc.queryForObject("select number from sales_order where id = ?", String.class, id);
