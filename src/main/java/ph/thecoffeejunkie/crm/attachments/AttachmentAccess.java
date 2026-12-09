@@ -38,7 +38,7 @@ class AttachmentAccess {
     @Transactional(readOnly = true)
     boolean canSee(Scope s, SubjectType type, long id) {
         return switch (type) {
-            case CUSTOMER -> s.role() != Role.WAREHOUSE && customer(s, id).isPresent();
+            case CUSTOMER -> s.role() != Role.WAREHOUSE && s.role() != Role.ACCOUNTANT && customer(s, id).isPresent();
             case ORDER -> order(id).map(o -> orderVisible(s, id, o)).orElse(false);
             case INVOICE -> invoice(id).flatMap(i -> order(i.orderId()).map(o -> orderVisible(s, i.orderId(), o)))
                     .orElse(false);
@@ -62,7 +62,7 @@ class AttachmentAccess {
      */
     @Transactional(readOnly = true)
     boolean writable(Scope s, SubjectType type, long id) {
-        return s.role() != Role.WAREHOUSE && switch (type) {
+        return s.role() != Role.WAREHOUSE && s.role() != Role.ACCOUNTANT && switch (type) {
             case CUSTOMER -> customer(s, id).map(c -> !c.archived()).orElse(false);
             case ORDER -> order(id).map(o -> !"CANCELLED".equals(o.status())).orElse(false);
             case INVOICE -> invoice(id).map(i -> !"VOID".equals(i.status())).orElse(false);
@@ -89,6 +89,9 @@ class AttachmentAccess {
     }
 
     private boolean orderVisible(Scope s, long orderId, OrderRow o) {
+        if (s.role() == Role.ACCOUNTANT) {
+            return false;
+        }
         if (s.role() == Role.WAREHOUSE) {
             return !s.warehouseIds().isEmpty() && Boolean.TRUE.equals(jdbc.queryForObject(
                     "select exists (select 1 from delivery_order where sales_order_id = :o and warehouse_id in (:w))",

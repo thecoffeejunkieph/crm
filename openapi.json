@@ -15,6 +15,145 @@
         "required" : [ "password", "token" ],
         "type" : "object"
       },
+      "AccountFlow" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "archived" : {
+            "type" : "boolean"
+          },
+          "closing" : {
+            "type" : "number"
+          },
+          "in" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "opening" : {
+            "type" : "number"
+          },
+          "out" : {
+            "type" : "number"
+          },
+          "transfersIn" : {
+            "type" : "number"
+          },
+          "transfersOut" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "AccountOption" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "CASH", "BANK", "E_WALLET" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AccountRequest" : {
+        "properties" : {
+          "kind" : {
+            "enum" : [ "CASH", "BANK", "E_WALLET" ],
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "openingBalance" : {
+            "type" : "number"
+          },
+          "openingDate" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "name", "openingBalance", "openingDate" ],
+        "type" : "object"
+      },
+      "AccountResponse" : {
+        "properties" : {
+          "archived" : {
+            "type" : "boolean"
+          },
+          "balance" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "CASH", "BANK", "E_WALLET" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "openingBalance" : {
+            "type" : "number"
+          },
+          "openingDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "AccountStatement" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "accountName" : {
+            "type" : "string"
+          },
+          "closed" : {
+            "type" : "boolean"
+          },
+          "closing" : {
+            "type" : "number"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StatementLine"
+            },
+            "type" : "array"
+          },
+          "opening" : {
+            "type" : "number"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AdMonth" : {
         "properties" : {
           "month" : {
@@ -80,6 +219,10 @@
       },
       "AdSpendRequest" : {
         "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "amount" : {
             "type" : "number"
           }
@@ -244,9 +387,9 @@
           "collectedPrev" : {
             "type" : "number"
           },
-          "collectedTrend" : {
+          "collectedSpark" : {
             "items" : {
-              "$ref" : "#/components/schemas/DayAmount"
+              "type" : "number"
             },
             "type" : "array"
           },
@@ -297,6 +440,12 @@
           "topProducts" : {
             "items" : {
               "$ref" : "#/components/schemas/ProductRow"
+            },
+            "type" : "array"
+          },
+          "trend" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TrendPoint"
             },
             "type" : "array"
           }
@@ -386,6 +535,16 @@
         },
         "type" : "object"
       },
+      "ApproveExpenseRequest" : {
+        "properties" : {
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "version" ],
+        "type" : "object"
+      },
       "ArAgingRow" : {
         "properties" : {
           "aging" : {
@@ -399,6 +558,24 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "AssignRequest" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "movementIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "accountId", "movementIds" ],
         "type" : "object"
       },
       "AssignmentRequest" : {
@@ -518,6 +695,143 @@
         },
         "type" : "object"
       },
+      "CashEntryResponse" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fromAccountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "CAPITAL_IN", "DRAWING", "LOAN_IN", "LOAN_REPAYMENT", "OTHER_INCOME" ],
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "toAccountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "voidedOn" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CashFlow" : {
+        "properties" : {
+          "accounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AccountFlow"
+            },
+            "type" : "array"
+          },
+          "closed" : {
+            "type" : "boolean"
+          },
+          "closing" : {
+            "type" : "number"
+          },
+          "financing" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CashFlowRow"
+            },
+            "type" : "array"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "investing" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CashFlowRow"
+            },
+            "type" : "array"
+          },
+          "netChange" : {
+            "type" : "number"
+          },
+          "opening" : {
+            "type" : "number"
+          },
+          "operating" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CashFlowRow"
+            },
+            "type" : "array"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CashFlowRow" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "line" : {
+            "enum" : [ "CUSTOMER_RECEIPTS", "SUPPLIER_PAYMENTS", "REFUNDS", "EXPENSES", "TAXES", "ADVERTISING", "OTHER_INCOME", "ASSET_PURCHASES", "OWNER_CAPITAL", "OWNER_DRAWINGS", "LOANS_IN", "LOAN_REPAYMENTS", "TRANSFER" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CashTransferRequest" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "fromAccountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "notes" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "reference" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "toAccountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "transferredOn" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "fromAccountId", "toAccountId", "transferredOn" ],
+        "type" : "object"
+      },
       "CategoryProgress" : {
         "properties" : {
           "categoryId" : {
@@ -542,6 +856,44 @@
           },
           "target" : {
             "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "CategoryRequest" : {
+        "properties" : {
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "section" : {
+            "enum" : [ "COST_OF_SALES", "OPERATING", "OTHER", "ASSET_PURCHASE", "TAX_REMITTANCE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "section" ],
+        "type" : "object"
+      },
+      "CategoryResponse" : {
+        "properties" : {
+          "archived" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "section" : {
+            "enum" : [ "COST_OF_SALES", "OPERATING", "OTHER", "ASSET_PURCHASE", "TAX_REMITTANCE" ],
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -593,6 +945,25 @@
           }
         },
         "required" : [ "currentPassword", "newPassword" ],
+        "type" : "object"
+      },
+      "ChangeTermsRequest" : {
+        "properties" : {
+          "paymentTermId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "paymentTermId", "reason", "version" ],
         "type" : "object"
       },
       "ContactRequest" : {
@@ -804,16 +1175,16 @@
           "notes" : {
             "type" : "string"
           },
-          "paymentTerms" : {
-            "enum" : [ "DUE_ON_RECEIPT", "NET_15", "NET_30", "NET_60" ],
-            "type" : "string"
+          "paymentTermId" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "phone" : {
             "type" : "string"
           },
-          "preferredShipping" : {
-            "enum" : [ "LALAMOVE", "CAPEX", "AP_CARGO", "MORETA_SHIPPING_LINES", "DROP_AND_GO", "SELF_PICKUP" ],
-            "type" : "string"
+          "shippingMethodId" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "socialMedia" : {
             "maxLength" : 1000,
@@ -840,7 +1211,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "displayName", "paymentTerms", "type" ],
+        "required" : [ "displayName", "type" ],
         "type" : "object"
       },
       "CustomerResponse" : {
@@ -888,15 +1259,25 @@
           "notes" : {
             "type" : "string"
           },
-          "paymentTerms" : {
-            "enum" : [ "DUE_ON_RECEIPT", "NET_15", "NET_30", "NET_60" ],
+          "paymentTermDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "paymentTermId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "paymentTermName" : {
             "type" : "string"
           },
           "phone" : {
             "type" : "string"
           },
-          "preferredShipping" : {
-            "enum" : [ "LALAMOVE", "CAPEX", "AP_CARGO", "MORETA_SHIPPING_LINES", "DROP_AND_GO", "SELF_PICKUP" ],
+          "shippingMethodId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "shippingMethodName" : {
             "type" : "string"
           },
           "socialMedia" : {
@@ -1233,8 +1614,11 @@
           "shipTo" : {
             "type" : "string"
           },
-          "shippingMethod" : {
-            "enum" : [ "LALAMOVE", "CAPEX", "AP_CARGO", "MORETA_SHIPPING_LINES", "DROP_AND_GO", "SELF_PICKUP" ],
+          "shippingMethodId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "shippingMethodName" : {
             "type" : "string"
           },
           "status" : {
@@ -1326,6 +1710,178 @@
           }
         },
         "required" : [ "lines", "supplierId" ],
+        "type" : "object"
+      },
+      "ExpenseRequest" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "categoryId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "description" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "ewtPct" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "grossAmount" : {
+            "type" : "number"
+          },
+          "method" : {
+            "enum" : [ "CASH", "BANK_TRANSFER", "CHECK", "GCASH", "CARD", "OTHER" ],
+            "type" : "string"
+          },
+          "orNumber" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "payeeName" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "payeeTin" : {
+            "maxLength" : 32,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "spentOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "supplierId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "vatTreatment" : {
+            "enum" : [ "VATABLE", "NON_VAT", "EXEMPT", "ZERO_RATED" ],
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "accountId", "categoryId", "grossAmount", "method", "spentOn", "vatTreatment" ],
+        "type" : "object"
+      },
+      "ExpenseResponse" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "accountName" : {
+            "type" : "string"
+          },
+          "cashPaid" : {
+            "type" : "number"
+          },
+          "categoryId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "categoryName" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "ewtAmount" : {
+            "type" : "number"
+          },
+          "ewtPct" : {
+            "type" : "number"
+          },
+          "form2307Url" : {
+            "type" : "string"
+          },
+          "grossAmount" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "inputVat" : {
+            "type" : "number"
+          },
+          "method" : {
+            "enum" : [ "CASH", "BANK_TRANSFER", "CHECK", "GCASH", "CARD", "OTHER" ],
+            "type" : "string"
+          },
+          "netAmount" : {
+            "type" : "number"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "orNumber" : {
+            "type" : "string"
+          },
+          "payeeName" : {
+            "type" : "string"
+          },
+          "payeeTin" : {
+            "type" : "string"
+          },
+          "receiptUrl" : {
+            "type" : "string"
+          },
+          "recordedBy" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "recordedByName" : {
+            "type" : "string"
+          },
+          "rejectReason" : {
+            "type" : "string"
+          },
+          "section" : {
+            "enum" : [ "COST_OF_SALES", "OPERATING", "OTHER", "ASSET_PURCHASE", "TAX_REMITTANCE" ],
+            "type" : "string"
+          },
+          "spentOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "VOID" ],
+            "type" : "string"
+          },
+          "supplierId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "supplierName" : {
+            "type" : "string"
+          },
+          "vatTreatment" : {
+            "enum" : [ "VATABLE", "NON_VAT", "EXEMPT", "ZERO_RATED" ],
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "voidReason" : {
+            "type" : "string"
+          },
+          "voidedOn" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "FollowUpCounts" : {
@@ -1529,7 +2085,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "SALES", "WAREHOUSE" ],
+              "enum" : [ "ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT" ],
               "type" : "string"
             },
             "minItems" : 1,
@@ -2200,7 +2756,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "SALES", "WAREHOUSE" ],
+              "enum" : [ "ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -2334,7 +2890,7 @@
             "type" : "string"
           },
           "type" : {
-            "enum" : [ "APPROVAL_REQUESTED", "APPROVAL_DECIDED", "QUOTE_ACCEPTED", "QUOTE_DECLINED", "QUOTE_REQUESTED", "PAYMENT_SUBMITTED", "ORDER_CONFIRMED", "ORDER_RESERVED", "SHORT_PICK", "RESERVATION_TAKEN", "DELIVERY_CREATED", "TRANSFER_INBOUND", "FOLLOW_UPS_DUE", "FOLLOW_UP_OVERDUE", "PAYMENT_VERIFIED", "PAYMENT_REJECTED", "LOW_STOCK", "OUT_OF_STOCK", "ORDER_SHORT", "ORDER_RELEASED", "ORDER_DELIVERED", "RELEASED_ORDER_CHANGED", "TARGET_MILESTONE", "REFUND_PAID", "REORDER_DUE" ],
+            "enum" : [ "APPROVAL_REQUESTED", "APPROVAL_DECIDED", "QUOTE_ACCEPTED", "QUOTE_DECLINED", "QUOTE_REQUESTED", "PAYMENT_SUBMITTED", "ORDER_CONFIRMED", "ORDER_RESERVED", "SHORT_PICK", "RESERVATION_TAKEN", "DELIVERY_CREATED", "TRANSFER_INBOUND", "FOLLOW_UPS_DUE", "FOLLOW_UP_OVERDUE", "PAYMENT_VERIFIED", "PAYMENT_REJECTED", "LOW_STOCK", "OUT_OF_STOCK", "ORDER_SHORT", "ORDER_RELEASED", "ORDER_DELIVERED", "RELEASED_ORDER_CHANGED", "TARGET_MILESTONE", "REFUND_PAID", "REORDER_DUE", "EXPENSE_SUBMITTED", "EXPENSE_REJECTED" ],
             "type" : "string"
           }
         },
@@ -2383,6 +2939,30 @@
             "type" : "string"
           },
           "total" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "OrderProfit" : {
+        "properties" : {
+          "cost" : {
+            "type" : "number"
+          },
+          "estimate" : {
+            "type" : "boolean"
+          },
+          "linesWithoutCost" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "marginPct" : {
+            "type" : "number"
+          },
+          "profit" : {
+            "type" : "number"
+          },
+          "sales" : {
             "type" : "number"
           }
         },
@@ -2438,9 +3018,9 @@
           "notes" : {
             "type" : "string"
           },
-          "paymentTerms" : {
-            "enum" : [ "DUE_ON_RECEIPT", "NET_15", "NET_30", "NET_60" ],
-            "type" : "string"
+          "paymentTermId" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "reason" : {
             "type" : "string"
@@ -2475,7 +3055,7 @@
           },
           "allowedActions" : {
             "items" : {
-              "enum" : [ "EDIT", "SEND_QUOTE", "RESEND_QUOTE", "CONFIRM", "ACCEPT", "DECLINE", "REVISE", "RELEASE", "CANCEL", "ISSUE_INVOICE", "REISSUE_INVOICE", "COVER_SHORTAGE", "RECORD_PAYMENT", "REFUND" ],
+              "enum" : [ "EDIT", "SEND_QUOTE", "RESEND_QUOTE", "CONFIRM", "ACCEPT", "DECLINE", "REVISE", "RELEASE", "CANCEL", "ISSUE_INVOICE", "REISSUE_INVOICE", "COVER_SHORTAGE", "RECORD_PAYMENT", "REFUND", "CHANGE_TERMS" ],
               "type" : "string"
             },
             "type" : "array",
@@ -2558,8 +3138,15 @@
             "enum" : [ "UNPAID", "PARTIAL", "PAID", "OVERDUE" ],
             "type" : "string"
           },
-          "paymentTerms" : {
-            "enum" : [ "DUE_ON_RECEIPT", "NET_15", "NET_30", "NET_60" ],
+          "paymentTermDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "paymentTermId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "paymentTermName" : {
             "type" : "string"
           },
           "quoteExpired" : {
@@ -2693,6 +3280,32 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "OwnerEntryRequest" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "entryDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "CAPITAL_IN", "DRAWING", "LOAN_IN", "LOAN_REPAYMENT", "OTHER_INCOME" ],
+            "type" : "string"
+          },
+          "notes" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "accountId", "amount", "entryDate", "kind" ],
         "type" : "object"
       },
       "PageQuery" : {
@@ -2881,6 +3494,33 @@
           "content" : {
             "items" : {
               "$ref" : "#/components/schemas/DeliveryOrderResponse"
+            },
+            "type" : "array"
+          },
+          "pageNumber" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageSize" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageResponseExpenseResponse" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExpenseResponse"
             },
             "type" : "array"
           },
@@ -3310,6 +3950,10 @@
       },
       "PaymentRequest" : {
         "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "cashAmount" : {
             "type" : "number"
           },
@@ -3390,6 +4034,74 @@
         },
         "type" : "object"
       },
+      "PaymentTermRequest" : {
+        "properties" : {
+          "days" : {
+            "format" : "int32",
+            "maximum" : 365,
+            "type" : "integer"
+          },
+          "name" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "days", "name" ],
+        "type" : "object"
+      },
+      "PaymentTermResponse" : {
+        "properties" : {
+          "archived" : {
+            "type" : "boolean"
+          },
+          "days" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PeriodResponse" : {
+        "properties" : {
+          "closed" : {
+            "type" : "boolean"
+          },
+          "closedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "closedBy" : {
+            "type" : "string"
+          },
+          "month" : {
+            "type" : "string"
+          },
+          "reopenReason" : {
+            "type" : "string"
+          },
+          "reopenedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "PickLineRequest" : {
         "properties" : {
           "lineId" : {
@@ -3414,6 +4126,32 @@
           }
         },
         "required" : [ "lines" ],
+        "type" : "object"
+      },
+      "PnlLine" : {
+        "properties" : {
+          "change" : {
+            "type" : "number"
+          },
+          "group" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "lastMonth" : {
+            "type" : "number"
+          },
+          "thisMonth" : {
+            "type" : "number"
+          },
+          "ytd" : {
+            "type" : "number"
+          }
+        },
         "type" : "object"
       },
       "PoLineRequest" : {
@@ -3705,8 +4443,15 @@
             "enum" : [ "UNPAID", "PARTIAL", "PAID", "OVERDUE" ],
             "type" : "string"
           },
-          "paymentTerms" : {
-            "enum" : [ "DUE_ON_RECEIPT", "NET_15", "NET_30", "NET_60" ],
+          "paymentTermDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "paymentTermId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "paymentTermName" : {
             "type" : "string"
           },
           "quoteExpired" : {
@@ -4122,6 +4867,26 @@
         },
         "type" : "object"
       },
+      "ProfitAndLoss" : {
+        "properties" : {
+          "closed" : {
+            "type" : "boolean"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PnlLine"
+            },
+            "type" : "array"
+          },
+          "month" : {
+            "type" : "string"
+          },
+          "warnings" : {
+            "$ref" : "#/components/schemas/Warnings"
+          }
+        },
+        "type" : "object"
+      },
       "ReceiptLineRequest" : {
         "properties" : {
           "productId" : {
@@ -4293,6 +5058,10 @@
       },
       "RefundPayoutRequest" : {
         "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "method" : {
             "enum" : [ "CASH", "BANK_TRANSFER", "CHECK", "GCASH", "CARD", "OTHER" ],
             "type" : "string"
@@ -4309,7 +5078,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "method", "paidOn", "version" ],
+        "required" : [ "accountId", "method", "paidOn", "version" ],
         "type" : "object"
       },
       "RefundRequest" : {
@@ -4410,6 +5179,21 @@
         "required" : [ "reason", "version" ],
         "type" : "object"
       },
+      "RejectExpenseRequest" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "reason", "version" ],
+        "type" : "object"
+      },
       "RejectRequest" : {
         "properties" : {
           "reason" : {
@@ -4422,6 +5206,14 @@
           }
         },
         "required" : [ "reason", "version" ],
+        "type" : "object"
+      },
+      "ReopenRequest" : {
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "RepRow" : {
@@ -4732,11 +5524,45 @@
       },
       "ShippingMethodRequest" : {
         "properties" : {
-          "shippingMethod" : {
-            "enum" : [ "LALAMOVE", "CAPEX", "AP_CARGO", "MORETA_SHIPPING_LINES", "DROP_AND_GO", "SELF_PICKUP" ],
-            "type" : "string"
+          "shippingMethodId" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "ShippingMethodResponse" : {
+        "properties" : {
+          "archived" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ShippingMethodSaveRequest" : {
+        "properties" : {
+          "name" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name" ],
         "type" : "object"
       },
       "SseEmitter" : {
@@ -4760,6 +5586,39 @@
           },
           "value" : {
             "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "StatementLine" : {
+        "properties" : {
+          "balance" : {
+            "type" : "number"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "in" : {
+            "type" : "number"
+          },
+          "movementId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "out" : {
+            "type" : "number"
+          },
+          "sourceId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sourceType" : {
+            "enum" : [ "CUSTOMER_PAYMENT", "REFUND", "SUPPLIER_PAYMENT", "EXPENSE", "AD_SPEND", "TRANSFER", "OWNER_ENTRY" ],
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -4917,6 +5776,10 @@
       },
       "SupplierPaymentRequest" : {
         "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "amount" : {
             "type" : "number"
           },
@@ -4944,7 +5807,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "amount", "paidOn" ],
+        "required" : [ "accountId", "amount", "paidOn" ],
         "type" : "object"
       },
       "SupplierPaymentResponse" : {
@@ -5444,6 +6307,21 @@
         "required" : [ "version" ],
         "type" : "object"
       },
+      "TrendPoint" : {
+        "properties" : {
+          "bucket" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "profit" : {
+            "type" : "number"
+          },
+          "sales" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "UpdateMeRequest" : {
         "properties" : {
           "firstName" : {
@@ -5480,7 +6358,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "SALES", "WAREHOUSE" ],
+              "enum" : [ "ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT" ],
               "type" : "string"
             },
             "maxItems" : 3,
@@ -5533,7 +6411,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "SALES", "WAREHOUSE" ],
+              "enum" : [ "ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -5554,6 +6432,31 @@
             "type" : "array"
           }
         },
+        "type" : "object"
+      },
+      "VerifyPaymentRequest" : {
+        "properties" : {
+          "accountId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "accountId", "version" ],
+        "type" : "object"
+      },
+      "VoidRequest" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
         "type" : "object"
       },
       "WarehouseInsights" : {
@@ -5636,6 +6539,22 @@
           }
         },
         "type" : "object"
+      },
+      "Warnings" : {
+        "properties" : {
+          "missingCostLines" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "monthOpen" : {
+            "type" : "boolean"
+          },
+          "pendingExpenses" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
       }
     }
   },
@@ -5645,6 +6564,1058 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/accounting/account-options" : {
+      "get" : {
+        "operationId" : "accountOptions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AccountOption"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/accounting/accounts" : {
+      "get" : {
+        "operationId" : "listAccounts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AccountResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      },
+      "post" : {
+        "operationId" : "createAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/accounting/accounts/{id}" : {
+      "put" : {
+        "operationId" : "updateAccount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/accounting/accounts/{id}/archive" : {
+      "post" : {
+        "operationId" : "archiveAccount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/accounting/accounts/{id}/statement" : {
+      "get" : {
+        "operationId" : "accountStatement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountStatement"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/accounting/accounts/{id}/statement.csv" : {
+      "get" : {
+        "operationId" : "accountStatementCsv",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/accounting/categories" : {
+      "get" : {
+        "operationId" : "listCategories",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "category-controller" ]
+      },
+      "post" : {
+        "operationId" : "createCategory",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "category-controller" ]
+      }
+    },
+    "/api/accounting/categories/{id}" : {
+      "put" : {
+        "operationId" : "updateCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "category-controller" ]
+      }
+    },
+    "/api/accounting/categories/{id}/archive" : {
+      "post" : {
+        "operationId" : "archiveCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "category-controller" ]
+      }
+    },
+    "/api/accounting/expenses" : {
+      "get" : {
+        "operationId" : "listExpenses",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "categoryId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "VOID" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "accountId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/PageQuery"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseExpenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      },
+      "post" : {
+        "operationId" : "createExpense",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpenseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      }
+    },
+    "/api/accounting/expenses/{id}" : {
+      "delete" : {
+        "operationId" : "deleteExpense",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      },
+      "get" : {
+        "operationId" : "getExpense",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateExpense",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpenseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      }
+    },
+    "/api/accounting/expenses/{id}/approve" : {
+      "post" : {
+        "operationId" : "approveExpense",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveExpenseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      }
+    },
+    "/api/accounting/expenses/{id}/form-2307" : {
+      "put" : {
+        "operationId" : "attachExpenseForm2307",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      }
+    },
+    "/api/accounting/expenses/{id}/receipt" : {
+      "put" : {
+        "operationId" : "attachExpenseReceipt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      }
+    },
+    "/api/accounting/expenses/{id}/reject" : {
+      "post" : {
+        "operationId" : "rejectExpense",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RejectExpenseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      }
+    },
+    "/api/accounting/expenses/{id}/void" : {
+      "post" : {
+        "operationId" : "voidExpense",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoidRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      }
+    },
+    "/api/accounting/movements/assign" : {
+      "post" : {
+        "operationId" : "assignMovements",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "format" : "int32",
+                    "type" : "integer"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/accounting/owner-entries" : {
+      "post" : {
+        "operationId" : "createOwnerEntry",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OwnerEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CashEntryResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "cash-entry-controller" ]
+      }
+    },
+    "/api/accounting/owner-entries/{id}/void" : {
+      "post" : {
+        "operationId" : "voidOwnerEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoidRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CashEntryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "cash-entry-controller" ]
+      }
+    },
+    "/api/accounting/periods" : {
+      "get" : {
+        "operationId" : "list_23",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "year",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PeriodResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "period-controller" ]
+      }
+    },
+    "/api/accounting/periods/{month}/close" : {
+      "post" : {
+        "operationId" : "close",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PeriodResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "period-controller" ]
+      }
+    },
+    "/api/accounting/periods/{month}/reopen" : {
+      "post" : {
+        "operationId" : "reopen_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReopenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PeriodResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "period-controller" ]
+      }
+    },
+    "/api/accounting/reports/cash-flow" : {
+      "get" : {
+        "operationId" : "cashFlow",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CashFlow"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "accounting-report-controller" ]
+      }
+    },
+    "/api/accounting/reports/cash-flow.csv" : {
+      "get" : {
+        "operationId" : "cashFlowCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "accounting-report-controller" ]
+      }
+    },
+    "/api/accounting/reports/pnl" : {
+      "get" : {
+        "operationId" : "profitAndLoss",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfitAndLoss"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "accounting-report-controller" ]
+      }
+    },
+    "/api/accounting/reports/pnl.csv" : {
+      "get" : {
+        "operationId" : "profitAndLossCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "accounting-report-controller" ]
+      }
+    },
+    "/api/accounting/transfers" : {
+      "post" : {
+        "operationId" : "createTransfer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CashTransferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CashEntryResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "cash-entry-controller" ]
+      }
+    },
+    "/api/accounting/transfers/{id}/void" : {
+      "post" : {
+        "operationId" : "voidTransfer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoidRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CashEntryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "cash-entry-controller" ]
+      }
+    },
     "/api/admin/activity" : {
       "get" : {
         "operationId" : "activity",
@@ -5675,7 +7646,7 @@
           "name" : "action",
           "required" : true,
           "schema" : {
-            "enum" : [ "CREATED", "UPDATED", "ARCHIVED", "LOGIN_SUCCEEDED", "LOGIN_FAILED", "ACCOUNT_LOCKED", "TOTP_ENROLLED", "TOTP_RESET", "TOTP_DISABLED", "RECOVERY_CODE_USED", "SESSION_REVOKED", "PASSWORD_CHANGED", "PASSWORD_RESET", "INVITE_SENT", "INVITE_ACCEPTED", "ROLE_CHANGED", "ASSIGNMENT_CHANGED", "APPROVAL_REQUESTED", "APPROVAL_DECIDED", "APPROVAL_CANCELLED", "SELF_APPROVED", "SETTING_CHANGED", "PORTAL_LOGIN", "QUOTE_SENT", "INVOICE_SENT", "CONFIRMED", "INVOICE_ISSUED", "INVOICE_VOIDED", "PAYMENT_RECORDED", "PAYMENT_DELETED", "PAYMENT_SUBMITTED", "PAYMENT_VERIFIED", "PAYMENT_REJECTED", "FORM_2307_ATTACHED", "PAYMENT_PROOF_ATTACHED", "RELEASED", "FULFILLED", "CANCELLED", "REVISED", "QUOTE_ACCEPTED", "QUOTE_DECLINED", "EXPORTED", "SALES_TARGET_SET", "AD_SPEND_SET", "STOCK_RECEIVED", "STOCK_ADJUSTED", "TRANSFER_CREATED", "TRANSFER_DISPATCHED", "TRANSFER_RECEIVED", "TRANSFER_CANCELLED", "DELIVERY_CREATED", "PICKED", "DISPATCHED", "DELIVERED", "DELIVERY_CANCELLED", "SHIP_FROM_CHANGED", "SHORTAGE_COVERED", "POS_SALE", "FOLLOW_UP_CREATED", "FOLLOW_UP_UPDATED", "FOLLOW_UP_DONE", "FOLLOW_UP_REOPENED", "FOLLOW_UP_REASSIGNED", "ATTACHMENT_ADDED", "ATTACHMENT_REMOVED", "REFUND_REQUESTED", "REFUND_PAID", "REFUND_CANCELLED", "LEAD_CREATED", "LEAD_UPDATED", "LEAD_STATUS_CHANGED", "LEAD_ASSIGNED", "LEAD_CONVERTED", "LEAD_SOURCE_ADDED", "LEAD_SOURCE_RENAMED", "LEAD_SOURCE_ARCHIVED", "LEAD_SOURCE_RESTORED", "DEAL_CREATED", "DEAL_UPDATED", "DEAL_STAGE_CHANGED", "DEAL_WON", "DEAL_ORDER_LINKED", "DEAL_ORDER_UNLINKED", "DEAL_REASSIGNED", "DEAL_DELETED", "PO_SENT" ],
+            "enum" : [ "CREATED", "UPDATED", "ARCHIVED", "LOGIN_SUCCEEDED", "LOGIN_FAILED", "ACCOUNT_LOCKED", "TOTP_ENROLLED", "TOTP_RESET", "TOTP_DISABLED", "RECOVERY_CODE_USED", "SESSION_REVOKED", "PASSWORD_CHANGED", "PASSWORD_RESET", "INVITE_SENT", "INVITE_ACCEPTED", "ROLE_CHANGED", "ASSIGNMENT_CHANGED", "APPROVAL_REQUESTED", "APPROVAL_DECIDED", "APPROVAL_CANCELLED", "SELF_APPROVED", "SETTING_CHANGED", "PORTAL_LOGIN", "QUOTE_SENT", "INVOICE_SENT", "CONFIRMED", "INVOICE_ISSUED", "INVOICE_VOIDED", "PAYMENT_RECORDED", "PAYMENT_DELETED", "PAYMENT_SUBMITTED", "PAYMENT_VERIFIED", "PAYMENT_REJECTED", "FORM_2307_ATTACHED", "PAYMENT_PROOF_ATTACHED", "RELEASED", "FULFILLED", "CANCELLED", "REVISED", "QUOTE_ACCEPTED", "QUOTE_DECLINED", "EXPORTED", "SALES_TARGET_SET", "AD_SPEND_SET", "STOCK_RECEIVED", "STOCK_ADJUSTED", "TRANSFER_CREATED", "TRANSFER_DISPATCHED", "TRANSFER_RECEIVED", "TRANSFER_CANCELLED", "DELIVERY_CREATED", "PICKED", "DISPATCHED", "DELIVERED", "DELIVERY_CANCELLED", "SHIP_FROM_CHANGED", "SHORTAGE_COVERED", "POS_SALE", "FOLLOW_UP_CREATED", "FOLLOW_UP_UPDATED", "FOLLOW_UP_DONE", "FOLLOW_UP_REOPENED", "FOLLOW_UP_REASSIGNED", "ATTACHMENT_ADDED", "ATTACHMENT_REMOVED", "REFUND_REQUESTED", "REFUND_PAID", "REFUND_CANCELLED", "LEAD_CREATED", "LEAD_UPDATED", "LEAD_STATUS_CHANGED", "LEAD_ASSIGNED", "LEAD_CONVERTED", "LEAD_SOURCE_ADDED", "LEAD_SOURCE_RENAMED", "LEAD_SOURCE_ARCHIVED", "LEAD_SOURCE_RESTORED", "PAYMENT_TERM_SAVED", "SHIPPING_METHOD_SAVED", "DEAL_CREATED", "DEAL_UPDATED", "DEAL_STAGE_CHANGED", "DEAL_WON", "DEAL_ORDER_LINKED", "DEAL_ORDER_UNLINKED", "DEAL_REASSIGNED", "DEAL_DELETED", "PO_SENT", "PERIOD_CLOSED", "PERIOD_REOPENED", "VOIDED", "EXPENSE_RECORDED", "EXPENSE_UPDATED", "EXPENSE_DELETED", "EXPENSE_APPROVED", "EXPENSE_REJECTED", "EXPENSE_VOIDED", "CASH_NOT_POSTED", "PAYMENT_TERMS_CHANGED" ],
             "type" : "string"
           }
         }, {
@@ -5812,7 +7783,7 @@
     },
     "/api/admin/users" : {
       "get" : {
-        "operationId" : "list_14",
+        "operationId" : "list_16",
         "parameters" : [ {
           "in" : "query",
           "name" : "q",
@@ -5825,7 +7796,7 @@
           "name" : "role",
           "required" : false,
           "schema" : {
-            "enum" : [ "ADMIN", "SALES", "WAREHOUSE" ],
+            "enum" : [ "ADMIN", "SALES", "WAREHOUSE", "ACCOUNTANT" ],
             "type" : "string"
           }
         }, {
@@ -5924,7 +7895,7 @@
     },
     "/api/admin/users/{id}/archive" : {
       "post" : {
-        "operationId" : "archive_6",
+        "operationId" : "archive_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6059,7 +8030,7 @@
     },
     "/api/approvals" : {
       "get" : {
-        "operationId" : "list_13",
+        "operationId" : "list_15",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -6202,7 +8173,7 @@
     },
     "/api/attachments" : {
       "get" : {
-        "operationId" : "list_12",
+        "operationId" : "list_14",
         "parameters" : [ {
           "in" : "query",
           "name" : "subjectType",
@@ -6310,7 +8281,7 @@
     },
     "/api/attachments/{id}/archive" : {
       "post" : {
-        "operationId" : "archive_5",
+        "operationId" : "archive_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6519,7 +8490,7 @@
     },
     "/api/customers" : {
       "get" : {
-        "operationId" : "list_11",
+        "operationId" : "list_13",
         "parameters" : [ {
           "in" : "query",
           "name" : "q",
@@ -6776,7 +8747,7 @@
     },
     "/api/customers/{id}/archive" : {
       "post" : {
-        "operationId" : "archive_4",
+        "operationId" : "archive_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -7073,7 +9044,7 @@
     },
     "/api/deals" : {
       "get" : {
-        "operationId" : "list_10",
+        "operationId" : "list_12",
         "parameters" : [ {
           "in" : "query",
           "name" : "stage",
@@ -7411,7 +9382,7 @@
     },
     "/api/delivery-orders" : {
       "get" : {
-        "operationId" : "list_20",
+        "operationId" : "list_22",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -7668,7 +9639,7 @@
     },
     "/api/follow-ups" : {
       "get" : {
-        "operationId" : "list_9",
+        "operationId" : "list_11",
         "parameters" : [ {
           "in" : "query",
           "name" : "bucket",
@@ -7931,7 +9902,7 @@
     },
     "/api/insights/ad-spend" : {
       "get" : {
-        "operationId" : "list_19",
+        "operationId" : "list_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "month",
@@ -8095,7 +10066,7 @@
     },
     "/api/insights/targets" : {
       "get" : {
-        "operationId" : "list_18",
+        "operationId" : "list_20",
         "parameters" : [ {
           "in" : "query",
           "name" : "month",
@@ -8492,7 +10463,7 @@
     },
     "/api/lead-sources" : {
       "get" : {
-        "operationId" : "list_8",
+        "operationId" : "list_10",
         "parameters" : [ {
           "in" : "query",
           "name" : "includeArchived",
@@ -8520,7 +10491,7 @@
         "tags" : [ "lead-source-controller" ]
       },
       "post" : {
-        "operationId" : "add_1",
+        "operationId" : "add_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -8585,7 +10556,7 @@
     },
     "/api/lead-sources/{id}/archive" : {
       "post" : {
-        "operationId" : "archive_3",
+        "operationId" : "archive_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -8612,7 +10583,7 @@
     },
     "/api/lead-sources/{id}/restore" : {
       "post" : {
-        "operationId" : "restore_1",
+        "operationId" : "restore_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -8639,7 +10610,7 @@
     },
     "/api/leads" : {
       "get" : {
-        "operationId" : "list_7",
+        "operationId" : "list_9",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -9206,7 +11177,7 @@
     },
     "/api/notifications" : {
       "get" : {
-        "operationId" : "list_17",
+        "operationId" : "list_19",
         "parameters" : [ {
           "in" : "query",
           "name" : "unread",
@@ -9311,7 +11282,7 @@
     },
     "/api/orders" : {
       "get" : {
-        "operationId" : "list_4",
+        "operationId" : "list_6",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -9701,7 +11672,7 @@
     },
     "/api/orders/{id}/invoices" : {
       "get" : {
-        "operationId" : "list_16",
+        "operationId" : "list_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -9729,9 +11700,46 @@
         "tags" : [ "invoice-controller" ]
       }
     },
+    "/api/orders/{id}/payment-terms" : {
+      "put" : {
+        "operationId" : "changeTerms",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeTermsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "order-controller" ]
+      }
+    },
     "/api/orders/{id}/payments" : {
       "get" : {
-        "operationId" : "list_6",
+        "operationId" : "list_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -9810,6 +11818,33 @@
         "tags" : [ "payment-controller" ]
       }
     },
+    "/api/orders/{id}/profit" : {
+      "get" : {
+        "operationId" : "profit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderProfit"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "order-controller" ]
+      }
+    },
     "/api/orders/{id}/quote.pdf" : {
       "get" : {
         "operationId" : "quotePdf_1",
@@ -9840,7 +11875,7 @@
     },
     "/api/orders/{id}/refunds" : {
       "get" : {
-        "operationId" : "list_5",
+        "operationId" : "list_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -10101,6 +12136,153 @@
         "tags" : [ "order-controller" ]
       }
     },
+    "/api/payment-terms" : {
+      "get" : {
+        "operationId" : "list_5",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "includeArchived",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PaymentTermResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "payment-term-controller" ]
+      },
+      "post" : {
+        "operationId" : "add_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentTermRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentTermResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "payment-term-controller" ]
+      }
+    },
+    "/api/payment-terms/{id}" : {
+      "put" : {
+        "operationId" : "save_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentTermRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentTermResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "payment-term-controller" ]
+      }
+    },
+    "/api/payment-terms/{id}/archive" : {
+      "post" : {
+        "operationId" : "archive_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentTermResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "payment-term-controller" ]
+      }
+    },
+    "/api/payment-terms/{id}/restore" : {
+      "post" : {
+        "operationId" : "restore_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentTermResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "payment-term-controller" ]
+      }
+    },
     "/api/payments/{id}/form-2307" : {
       "put" : {
         "operationId" : "attach2307_1",
@@ -10240,7 +12422,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/TransitionRequest"
+                "$ref" : "#/components/schemas/VerifyPaymentRequest"
               }
             }
           },
@@ -10577,7 +12759,7 @@
     },
     "/api/portal/orders" : {
       "get" : {
-        "operationId" : "list_15",
+        "operationId" : "list_17",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -11033,7 +13215,7 @@
     },
     "/api/product-categories" : {
       "get" : {
-        "operationId" : "list_3",
+        "operationId" : "list_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "includeArchived",
@@ -11061,7 +13243,7 @@
         "tags" : [ "product-category-controller" ]
       },
       "post" : {
-        "operationId" : "add",
+        "operationId" : "add_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -11126,7 +13308,7 @@
     },
     "/api/product-categories/{id}/archive" : {
       "post" : {
-        "operationId" : "archive_2",
+        "operationId" : "archive_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11153,7 +13335,7 @@
     },
     "/api/product-categories/{id}/restore" : {
       "post" : {
-        "operationId" : "restore",
+        "operationId" : "restore_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11180,7 +13362,7 @@
     },
     "/api/products" : {
       "get" : {
-        "operationId" : "list_2",
+        "operationId" : "list_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "q",
@@ -11388,7 +13570,7 @@
     },
     "/api/products/{id}/archive" : {
       "post" : {
-        "operationId" : "archive_1",
+        "operationId" : "archive_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -12177,6 +14359,153 @@
           }
         },
         "tags" : [ "scan-controller" ]
+      }
+    },
+    "/api/shipping-methods" : {
+      "get" : {
+        "operationId" : "list_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "includeArchived",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ShippingMethodResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "shipping-method-controller" ]
+      },
+      "post" : {
+        "operationId" : "add",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShippingMethodSaveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShippingMethodResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "shipping-method-controller" ]
+      }
+    },
+    "/api/shipping-methods/{id}" : {
+      "put" : {
+        "operationId" : "save",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShippingMethodSaveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShippingMethodResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "shipping-method-controller" ]
+      }
+    },
+    "/api/shipping-methods/{id}/archive" : {
+      "post" : {
+        "operationId" : "archive_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShippingMethodResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "shipping-method-controller" ]
+      }
+    },
+    "/api/shipping-methods/{id}/restore" : {
+      "post" : {
+        "operationId" : "restore",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShippingMethodResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "shipping-method-controller" ]
       }
     },
     "/api/stock" : {

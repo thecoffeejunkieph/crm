@@ -23,9 +23,9 @@ class OrderStateMachineTest {
             OrderStatus.DRAFT, EnumSet.of(EDIT, SEND_QUOTE, CONFIRM, CANCEL),
             OrderStatus.QUOTED, EnumSet.of(EDIT, SEND_QUOTE, RESEND_QUOTE, CONFIRM, ACCEPT, DECLINE, CANCEL),
             OrderStatus.CONFIRMED, EnumSet.of(REVISE, RELEASE, CANCEL, ISSUE_INVOICE, REISSUE_INVOICE, RECORD_PAYMENT,
-                    COVER_SHORTAGE),
-            OrderStatus.RELEASED, EnumSet.of(REVISE, CANCEL, ISSUE_INVOICE, REISSUE_INVOICE, RECORD_PAYMENT),
-            OrderStatus.FULFILLED, EnumSet.of(ISSUE_INVOICE, REISSUE_INVOICE, RECORD_PAYMENT),
+                    COVER_SHORTAGE, CHANGE_TERMS),
+            OrderStatus.RELEASED, EnumSet.of(REVISE, CANCEL, ISSUE_INVOICE, REISSUE_INVOICE, RECORD_PAYMENT, CHANGE_TERMS),
+            OrderStatus.FULFILLED, EnumSet.of(ISSUE_INVOICE, REISSUE_INVOICE, RECORD_PAYMENT, CHANGE_TERMS),
             OrderStatus.CANCELLED, EnumSet.noneOf(OrderAction.class));
 
     static Stream<Arguments> everyPair() {

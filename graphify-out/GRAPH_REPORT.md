@@ -3,7 +3,7 @@
 ## Corpus Check
 - 747 files · ~340,946 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 18 file(s) not represented in the graph (top: .properties 6, (none) 4, .example 2)
+- Unclassified: 19 file(s) not represented in the graph (top: .properties 6, (none) 4, .css 3)
 
 ## Summary
 - 6358 nodes · 24520 edges · 261 communities (188 shown, 73 thin omitted)
@@ -225,7 +225,8 @@
 - deal
 - .convert
 - Production cutover (P5-2)
-- Reports (F-172)
+- MovementType
+- Notifications — design (2026-11-12)
 - Customer self-service profile — design (2026-11-22)
 - .hasOverdue
 - org.springframework.core.env.Environment
@@ -920,7 +921,7 @@ Nodes (5): Task 1: Branch, dependencies, legacy removal, test harness, org.junit
 
 ### Community 189 - "package.json"
 Cohesion: 0.22
-Nodes (8): tailwindcss, @tailwindcss/cli, devDependencies, tailwindcss, @tailwindcss/cli, private, scripts, build
+Nodes (4): l, o, pg_temp.sys(), pg_temp.uid()
 
 ### Community 190 - "Candidate"
 Cohesion: 0.31

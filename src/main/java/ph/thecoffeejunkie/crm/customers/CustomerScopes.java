@@ -21,7 +21,7 @@ final class CustomerScopes {
         return switch (s.role()) {
             case ADMIN -> notArchived;
             case SALES -> notArchived.and((r, q, cb) -> cb.equal(r.get("assignedRepId"), s.userId()));
-            case WAREHOUSE -> (r, q, cb) -> cb.disjunction();
+            case WAREHOUSE, ACCOUNTANT -> (r, q, cb) -> cb.disjunction();
         };
     }
 

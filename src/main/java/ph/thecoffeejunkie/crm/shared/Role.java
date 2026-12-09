@@ -4,7 +4,7 @@ import java.util.Collection;
 
 /** Declared from most to least privileged: {@link #dominant} relies on this order. */
 public enum Role {
-    ADMIN, SALES, WAREHOUSE;
+    ADMIN, SALES, WAREHOUSE, ACCOUNTANT;
 
     /**
      * The role that decides data scoping for a user holding {@code roles}: an admin who is also a rep keeps

@@ -51,7 +51,7 @@ class LeadConvertIT {
 
     private String newCustomer(String name, String extra) {
         return "{\"customer\":{\"type\":\"INDIVIDUAL\",\"displayName\":\"" + f.tag + name
-                + "\",\"paymentTerms\":\"DUE_ON_RECEIPT\"" + extra + "},\"version\":0}";
+                + "\",\"paymentTermId\":1" + extra + "},\"version\":0}";
     }
 
     private ResultActions convert(RequestPostProcessor who, long id, String body, String key) throws Exception {
@@ -155,7 +155,7 @@ class LeadConvertIT {
         convert(asRep, lead, newCustomer("Kape", ",\"sourceId\":" + f.archivedSource()))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("LEAD_SOURCE_ARCHIVED"));
-        convert(asRep, lead, "{\"customer\":{\"type\":\"INDIVIDUAL\",\"displayName\":\" \",\"paymentTerms\":\"DUE_ON_RECEIPT\"},\"version\":0}")
+        convert(asRep, lead, "{\"customer\":{\"type\":\"INDIVIDUAL\",\"displayName\":\" \",\"paymentTermId\":1},\"version\":0}")
                 .andExpect(status().isBadRequest());
         assertThat(statusOf(lead)).isEqualTo("QUALIFIED");
         assertThat(customersNamed("Kape")).isZero();

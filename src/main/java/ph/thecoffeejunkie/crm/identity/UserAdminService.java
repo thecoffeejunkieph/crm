@@ -220,6 +220,10 @@ class UserAdminService {
             throw new DomainException(ErrorCode.VALIDATION_FAILED, "A user cannot be both sales and warehouse staff.",
                     Map.of("field", "roles"));
         }
+        if (roles.contains(Role.ACCOUNTANT) && (roles.contains(Role.SALES) || roles.contains(Role.WAREHOUSE))) {
+            throw new DomainException(ErrorCode.VALIDATION_FAILED,
+                    "An accountant cannot also be sales or warehouse staff.", Map.of("field", "roles"));
+        }
         if (roles.contains(Role.WAREHOUSE) && assigned.isEmpty()) {
             throw invalid("Warehouse staff need at least one warehouse.");
         }

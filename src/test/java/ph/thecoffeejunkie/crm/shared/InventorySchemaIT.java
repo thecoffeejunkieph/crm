@@ -46,8 +46,8 @@ class InventorySchemaIT {
     private long order(Long shipFrom) {
         long customerId = jdbc.queryForObject(
                 "insert into customer (type, display_name) values ('BUSINESS', 'Acme') returning id", Long.class);
-        return jdbc.queryForObject("insert into sales_order (number, customer_id, rep_id, status, payment_terms, "
-                + "created_by, ship_from_warehouse_id) values (?, ?, ?, 'CONFIRMED', 'NET_30', ?, ?) returning id",
+        return jdbc.queryForObject("insert into sales_order (number, customer_id, rep_id, status, payment_term_id, "
+                + "created_by, ship_from_warehouse_id) values (?, ?, ?, 'CONFIRMED', 3, ?, ?) returning id",
                 Long.class, "SO-" + UUID.randomUUID(), customerId, userId, userId, shipFrom);
     }
 

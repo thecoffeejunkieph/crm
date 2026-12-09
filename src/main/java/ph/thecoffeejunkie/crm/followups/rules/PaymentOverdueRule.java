@@ -33,9 +33,11 @@ class PaymentOverdueRule implements AutoRule {
     @Override public List<Candidate> find(LocalDate today, RuleSettings s) {
         return jdbc.query("select o.customer_id, o.id, o.rep_id, o.number, o.total - o.settled_amount, o.due_date "
                 + "from sales_order o join customer c on c.id = o.customer_id and c.archived_at is null "
-                + "where o.status in ('CONFIRMED', 'RELEASED', 'FULFILLED') and o.total - o.settled_amount > 0 and o.due_date < ? and o.due_date >= ?",
+                + "where o.status in ('CONFIRMED', 'RELEASED', 'FULFILLED') and o.total - o.settled_amount > 0 and o.due_date < ? and o.due_date >= ? "
+                + "and not exists (select 1 from follow_up f where f.order_id = o.id and f.rule = 'PAYMENT_OVERDUE' and f.done_at is null)",
                 (rs, i) -> new Candidate(rs.getLong(1), rs.getLong(2), (Long) rs.getObject(3),
-                        "PAYMENT_OVERDUE:order:" + rs.getLong(2),
+                        // due date in the key: a follow-up closed as "Terms changed" must not block the next one
+                        "PAYMENT_OVERDUE:order:" + rs.getLong(2) + ":" + rs.getObject(6, LocalDate.class),
                         "Collect " + Quotes.money(rs.getBigDecimal(5)) + " on " + rs.getString(4) + " ("
                                 + ChronoUnit.DAYS.between(rs.getObject(6, LocalDate.class), today) + " days overdue)", null),
                 java.sql.Date.valueOf(today), java.sql.Date.valueOf(today.minusDays(60)));
@@ -43,12 +45,14 @@ class PaymentOverdueRule implements AutoRule {
 
     @Override public Map<Long, String> toClose(LocalDate today, RuleSettings s) {
         Map<Long, String> out = new HashMap<>();
-        jdbc.query("select f.id, o.status = 'CANCELLED' from follow_up f join sales_order o on o.id = f.order_id "
+        jdbc.query("select f.id, case when o.status = 'CANCELLED' then 'Order cancelled' "
+                + "when o.total - o.settled_amount <= 0 then 'Paid in full' else 'Terms changed' end "
+                + "from follow_up f join sales_order o on o.id = f.order_id "
                 + "where f.rule = 'PAYMENT_OVERDUE' and f.done_at is null "
-                + "and (o.status = 'CANCELLED' or o.total - o.settled_amount <= 0)",
+                + "and (o.status = 'CANCELLED' or o.total - o.settled_amount <= 0 or o.due_date >= ?)",
                 rs -> {
-                    out.put(rs.getLong(1), rs.getBoolean(2) ? "Order cancelled" : "Paid in full");
-                });
+                    out.put(rs.getLong(1), rs.getString(2));
+                }, java.sql.Date.valueOf(today));
         return out;
     }
 }

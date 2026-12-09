@@ -152,8 +152,8 @@ class LeadService {
         if (req.customer() != null) {
             CustomerRequest r = req.customer();
             CustomerRequest withSource = r.sourceId() != null ? r : new CustomerRequest(r.type(), r.displayName(),
-                    r.businessName(), r.tin(), r.address(), r.phone(), r.email(), r.creditLimit(), r.paymentTerms(),
-                    l.sourceId, r.notes(), r.version(), r.taxTreatment(), r.socialMedia(), r.preferredShipping());
+                    r.businessName(), r.tin(), r.address(), r.phone(), r.email(), r.creditLimit(), r.paymentTermId(),
+                    l.sourceId, r.notes(), r.version(), r.taxTreatment(), r.socialMedia(), r.shippingMethodId());
             l.customerId = customers.createForLead(s, withSource, l.assignedRepId, l.id, l.sourceId);
             mode = "NEW";
         } else {

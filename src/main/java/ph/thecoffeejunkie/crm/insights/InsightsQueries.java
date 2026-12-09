@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -182,21 +183,51 @@ class InsightsQueries {
      */
     private static final String LINE_NET = "(" + NET + " * " + NET_GOODS + " / nullif(o.total - o.shipping_fee, 0))";
 
-    /** Collected per day (week, month) or per month (year) of the period, empty buckets included, oldest first. */
-    List<DayAmount> collectedTrend(Period p) {
-        boolean monthly = p.unit().equals("year");
-        String bucket = monthly ? "date_trunc('month', p.at at time zone 'Asia/Manila')::date" : MANILA_DATE.formatted("p.at");
-        Map<LocalDate, BigDecimal> by = new HashMap<>();
-        jdbc.query("select " + bucket + " d, sum(" + PAID + ") amount from money_movement p "
-                + "where p.at >= :start and p.at < :end group by 1", p.params(),
-                rs -> {
-                    by.put(rs.getObject("d", LocalDate.class), rs.getBigDecimal("amount"));
-                });
-        List<DayAmount> out = new ArrayList<>();
-        for (LocalDate d = p.from(); d.isBefore(p.to()); d = monthly ? d.plusMonths(1) : d.plusDays(1)) {
-            out.add(new DayAmount(d, money(by.get(d))));
+    /** Manila bucket: hour (day view), day (week, month) or month (year). */
+    private static String unit(Period p) {
+        return switch (p.unit()) {
+            case "day" -> "hour";
+            case "year" -> "month";
+            default -> "day";
+        };
+    }
+
+    /** Every bucket start of the period, oldest first, so empty ones show as zero. */
+    private static List<LocalDateTime> buckets(Period p) {
+        List<LocalDateTime> out = new ArrayList<>();
+        LocalDateTime end = p.to().atStartOfDay();
+        for (LocalDateTime t = p.from().atStartOfDay(); t.isBefore(end);
+                t = switch (unit(p)) { case "hour" -> t.plusHours(1); case "month" -> t.plusMonths(1); default -> t.plusDays(1); }) {
+            out.add(t);
         }
         return out;
+    }
+
+    /** Sales and gross profit per bucket of lines booked (confirmed) in the period, empty buckets included. */
+    List<AdminInsights.TrendPoint> trend(Period p) {
+        Map<LocalDateTime, BigDecimal[]> by = new HashMap<>();
+        jdbc.query("select date_trunc('" + unit(p) + "', o.confirmed_at at time zone 'Asia/Manila') b, sum(" + LINE_NET + ") sales, "
+                + "sum(" + LINE_NET + " - l.unit_cost * l.qty) filter (where l.unit_cost is not null) profit "
+                + "from order_line l " + SOLD_IN_MONTH + " group by 1", p.params(),
+                rs -> {
+                    by.put(rs.getObject("b", LocalDateTime.class),
+                            new BigDecimal[] {rs.getBigDecimal("sales"), rs.getBigDecimal("profit")});
+                });
+        return buckets(p).stream().map(t -> {
+            BigDecimal[] v = by.getOrDefault(t, new BigDecimal[2]);
+            return new AdminInsights.TrendPoint(t, money(v[0]), money(v[1]));
+        }).toList();
+    }
+
+    /** Collected per bucket of the period (see {@link #trend}), empty buckets included, oldest first. */
+    List<BigDecimal> collectedSpark(Period p) {
+        Map<LocalDateTime, BigDecimal> by = new HashMap<>();
+        jdbc.query("select date_trunc('" + unit(p) + "', p.at at time zone 'Asia/Manila') b, sum(" + PAID + ") amount "
+                + "from money_movement p where p.at >= :start and p.at < :end group by 1", p.params(),
+                rs -> {
+                    by.put(rs.getObject("b", LocalDateTime.class), rs.getBigDecimal("amount"));
+                });
+        return buckets(p).stream().map(t -> money(by.get(t))).toList();
     }
 
     record RepAmounts(BigDecimal collected, BigDecimal netSales) {

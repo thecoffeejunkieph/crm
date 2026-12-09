@@ -35,13 +35,15 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 @IntegrationTest
 class SecurityMatrixTest {
 
-    enum Who { ANON, ADMIN, SALES, WAREHOUSE, CUSTOMER }
+    enum Who { ANON, ADMIN, SALES, WAREHOUSE, ACCOUNTANT, CUSTOMER }
 
     private static final Set<Who> A = EnumSet.of(Who.ADMIN);
     private static final Set<Who> S = EnumSet.of(Who.SALES);
     private static final Set<Who> AS = EnumSet.of(Who.ADMIN, Who.SALES);
     private static final Set<Who> AW = EnumSet.of(Who.ADMIN, Who.WAREHOUSE);
     private static final Set<Who> STAFF = EnumSet.of(Who.ADMIN, Who.SALES, Who.WAREHOUSE);
+    private static final Set<Who> BOOKS = EnumSet.of(Who.ADMIN, Who.ACCOUNTANT);
+    private static final Set<Who> ALL_STAFF = EnumSet.of(Who.ADMIN, Who.SALES, Who.WAREHOUSE, Who.ACCOUNTANT);
     private static final Set<Who> PUBLIC = EnumSet.allOf(Who.class);
     private static final Set<Who> CUSTOMER = EnumSet.of(Who.CUSTOMER);
     /** Needs a PRE_2FA partial session, which none of the personas holds: everyone is turned away with 401. */
@@ -89,18 +91,18 @@ class SecurityMatrixTest {
             Map.entry("POST /api/portal/quote-requests", CUSTOMER),
             Map.entry("GET /api/portal/orders/{orderId}/refunds/{id}/credit-memo.pdf", CUSTOMER),
 
-            Map.entry("GET /api/me", STAFF),
-            Map.entry("PUT /api/me", STAFF),
-            Map.entry("POST /api/me/password", STAFF),
-            Map.entry("PUT /api/me/avatar", STAFF),
-            Map.entry("DELETE /api/me/avatar", STAFF),
+            Map.entry("GET /api/me", ALL_STAFF),
+            Map.entry("PUT /api/me", ALL_STAFF),
+            Map.entry("POST /api/me/password", ALL_STAFF),
+            Map.entry("PUT /api/me/avatar", ALL_STAFF),
+            Map.entry("DELETE /api/me/avatar", ALL_STAFF),
             Map.entry("GET /api/v1/files/{*key}", STAFF),
-            Map.entry("GET /api/me/sessions", STAFF),
-            Map.entry("DELETE /api/me/sessions", STAFF),
-            Map.entry("DELETE /api/me/sessions/{hash}", STAFF),
-            Map.entry("POST /api/me/totp/setup", STAFF),
-            Map.entry("POST /api/me/totp/enable", STAFF),
-            // Admins may not turn 2FA off (service rule, answered 403).
+            Map.entry("GET /api/me/sessions", ALL_STAFF),
+            Map.entry("DELETE /api/me/sessions", ALL_STAFF),
+            Map.entry("DELETE /api/me/sessions/{hash}", ALL_STAFF),
+            Map.entry("POST /api/me/totp/setup", ALL_STAFF),
+            Map.entry("POST /api/me/totp/enable", ALL_STAFF),
+            // Admins and accountants may not turn 2FA off (service rule, answered 403).
             Map.entry("DELETE /api/me/totp", EnumSet.of(Who.SALES, Who.WAREHOUSE)),
 
             Map.entry("GET /api/admin/users", A),
@@ -122,6 +124,42 @@ class SecurityMatrixTest {
             Map.entry("PUT /api/warehouses/{id}", A),
             Map.entry("POST /api/warehouses/{id}/archive", A),
 
+            Map.entry("GET /api/accounting/accounts", BOOKS),
+            Map.entry("POST /api/accounting/accounts", BOOKS),
+            Map.entry("PUT /api/accounting/accounts/{id}", BOOKS),
+            Map.entry("POST /api/accounting/accounts/{id}/archive", BOOKS),
+            Map.entry("GET /api/accounting/account-options", ALL_STAFF),
+            Map.entry("GET /api/accounting/periods", BOOKS),
+            Map.entry("POST /api/accounting/periods/{month}/close", BOOKS),
+            // ACCOUNTANT passes the HTTP gate but the service answers 403, so only ADMIN is "allowed" here.
+            Map.entry("POST /api/accounting/periods/{month}/reopen", A),
+            Map.entry("GET /api/accounting/categories", ALL_STAFF),
+            Map.entry("POST /api/accounting/categories", BOOKS),
+            Map.entry("PUT /api/accounting/categories/{id}", BOOKS),
+            Map.entry("POST /api/accounting/categories/{id}/archive", BOOKS),
+            Map.entry("GET /api/accounting/accounts/{id}/statement", BOOKS),
+            Map.entry("GET /api/accounting/accounts/{id}/statement.csv", BOOKS),
+            Map.entry("POST /api/accounting/movements/assign", BOOKS),
+            Map.entry("POST /api/accounting/transfers", BOOKS),
+            Map.entry("POST /api/accounting/transfers/{id}/void", BOOKS),
+            Map.entry("POST /api/accounting/owner-entries", BOOKS),
+            Map.entry("POST /api/accounting/owner-entries/{id}/void", BOOKS),
+            Map.entry("GET /api/accounting/expenses", ALL_STAFF),
+            Map.entry("POST /api/accounting/expenses", ALL_STAFF),
+            Map.entry("GET /api/accounting/expenses/{id}", ALL_STAFF),
+            Map.entry("PUT /api/accounting/expenses/{id}", ALL_STAFF),
+            Map.entry("DELETE /api/accounting/expenses/{id}", ALL_STAFF),
+            Map.entry("PUT /api/accounting/expenses/{id}/receipt", ALL_STAFF),
+            Map.entry("PUT /api/accounting/expenses/{id}/form-2307", ALL_STAFF),
+            // approve/reject: ACCOUNTANT passes the HTTP gate but the service answers 403, so only ADMIN is "allowed".
+            Map.entry("POST /api/accounting/expenses/{id}/approve", A),
+            Map.entry("POST /api/accounting/expenses/{id}/reject", A),
+            // void: the service answers 403 to non-books roles.
+            Map.entry("POST /api/accounting/expenses/{id}/void", BOOKS),
+            Map.entry("GET /api/accounting/reports/pnl", BOOKS),
+            Map.entry("GET /api/accounting/reports/pnl.csv", BOOKS),
+            Map.entry("GET /api/accounting/reports/cash-flow", BOOKS),
+            Map.entry("GET /api/accounting/reports/cash-flow.csv", BOOKS),
             Map.entry("GET /api/suppliers", A),
             Map.entry("GET /api/suppliers/{id}", A),
             Map.entry("POST /api/suppliers", A),
@@ -182,6 +220,8 @@ class SecurityMatrixTest {
             Map.entry("POST /api/delivery-orders/{id}/pick", STAFF),
             Map.entry("POST /api/delivery-orders/{id}/dispatch", STAFF),
             Map.entry("POST /api/delivery-orders/{id}/deliver", STAFF),
+            Map.entry("POST /api/delivery-orders/{id}/shipping-method", STAFF),
+            Map.entry("GET /api/supplier-options", EnumSet.of(Who.ADMIN, Who.WAREHOUSE, Who.ACCOUNTANT)),
             Map.entry("GET /api/scan/{code}", STAFF),
             Map.entry("GET /api/labels", AW),
 
@@ -245,6 +285,16 @@ class SecurityMatrixTest {
             Map.entry("PUT /api/lead-sources/{id}", A),
             Map.entry("POST /api/lead-sources/{id}/archive", A),
             Map.entry("POST /api/lead-sources/{id}/restore", A),
+            Map.entry("GET /api/payment-terms", ALL_STAFF),
+            Map.entry("POST /api/payment-terms", A),
+            Map.entry("PUT /api/payment-terms/{id}", A),
+            Map.entry("POST /api/payment-terms/{id}/archive", A),
+            Map.entry("POST /api/payment-terms/{id}/restore", A),
+            Map.entry("GET /api/shipping-methods", ALL_STAFF),
+            Map.entry("POST /api/shipping-methods", A),
+            Map.entry("PUT /api/shipping-methods/{id}", A),
+            Map.entry("POST /api/shipping-methods/{id}/archive", A),
+            Map.entry("POST /api/shipping-methods/{id}/restore", A),
             Map.entry("GET /api/admin/log-level", A),
             Map.entry("PUT /api/admin/log-level", A),
             Map.entry("GET /api/attachments", STAFF),
@@ -263,6 +313,8 @@ class SecurityMatrixTest {
             Map.entry("GET /api/orders/{id}", AS),
             Map.entry("PUT /api/orders/{id}", AS),
             Map.entry("PUT /api/orders/{id}/rep", A),
+            Map.entry("PUT /api/orders/{id}/payment-terms", A),
+            Map.entry("GET /api/orders/{id}/profit", A),
             Map.entry("GET /api/orders/{id}/history", AS),
             Map.entry("POST /api/orders/{id}/send-quote", AS),
             Map.entry("POST /api/orders/{id}/resend-quote", AS),
@@ -295,11 +347,11 @@ class SecurityMatrixTest {
             Map.entry("POST /api/approvals/{id}/decision", A),
             Map.entry("POST /api/approvals/{id}/cancel", STAFF),
 
-            Map.entry("GET /api/notifications", STAFF),
-            Map.entry("GET /api/notifications/unread-count", STAFF),
-            Map.entry("POST /api/notifications/{id}/read", STAFF),
-            Map.entry("POST /api/notifications/read-all", STAFF),
-            Map.entry("GET /api/notifications/stream", STAFF));
+            Map.entry("GET /api/notifications", ALL_STAFF),
+            Map.entry("GET /api/notifications/unread-count", ALL_STAFF),
+            Map.entry("POST /api/notifications/{id}/read", ALL_STAFF),
+            Map.entry("POST /api/notifications/read-all", ALL_STAFF),
+            Map.entry("GET /api/notifications/stream", ALL_STAFF));
 
     // Personas are real rows: /api/me and the portal session guard look the principal up.
     private final String tag = "sm" + UUID.randomUUID().toString().substring(0, 8);
@@ -321,8 +373,8 @@ class SecurityMatrixTest {
                     + "values (?, 'M', 'X') returning id) insert into user_role select id, ? from u returning user_id", Long.class, email, role.name());
             principals.put(Who.valueOf(role.name()), new StaffPrincipal(id, email, "M X", Set.of(role), Set.of()));
         }
-        customerId = jdbc.queryForObject("insert into customer (type, display_name, phone, payment_terms) "
-                + "values ('BUSINESS', ?, '1', 'NET_30') returning id", Long.class, tag);
+        customerId = jdbc.queryForObject("insert into customer (type, display_name, phone, payment_term_id) "
+                + "values ('BUSINESS', ?, '1', 3) returning id", Long.class, tag);
         String email = tag + "@matrix.ph";
         long contactId = jdbc.queryForObject("insert into customer_contact (customer_id, name, email, portal_enabled) "
                 + "values (?, 'Cee', ?, true) returning id", Long.class, customerId, email);

@@ -17,7 +17,7 @@ final class OrderFingerprint {
 
     static long of(SalesOrder o) {
         StringBuilder s = new StringBuilder()
-                .append(o.customerId).append('|').append(o.paymentTerms).append('|').append(plain(o.shippingFee)).append('|');
+                .append(o.customerId).append('|').append(term(o.paymentTermId)).append('|').append(plain(o.shippingFee)).append('|');
         for (OrderLine l : o.lines) {
             s.append(l.productId).append('|').append(plain(l.qty)).append('|').append(plain(l.unitPrice)).append('|')
                     .append(plain(l.discountPct)).append('|');
@@ -31,6 +31,17 @@ final class OrderFingerprint {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** Seeded terms 1-4 hash as the enum code they replaced (V37), so approvals granted before the switch stay valid. */
+    private static String term(long id) {
+        return switch ((int) id) {
+            case 1 -> "DUE_ON_RECEIPT";
+            case 2 -> "NET_15";
+            case 3 -> "NET_30";
+            case 4 -> "NET_60";
+            default -> Long.toString(id);
+        };
     }
 
     private static String plain(BigDecimal v) {

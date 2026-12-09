@@ -70,7 +70,8 @@ class OrdersIT {
                 .andExpect(jsonPath("$.lines[0].description").value("Product A"))
                 .andExpect(jsonPath("$.lines[0].unit").value("PC"))
                 .andExpect(jsonPath("$.lines[0].taxClass").value("VATABLE"))
-                .andExpect(jsonPath("$.paymentTerms").value("NET_30"));
+                .andExpect(jsonPath("$.paymentTermId").value(3))
+                .andExpect(jsonPath("$.paymentTermName").value("Net 30"));
     }
 
     @Test

@@ -26,9 +26,11 @@ class OrderController {
 
     private final OrderService orders;
     private final CurrentActor actor;
+    private final OrderProfits profits;
 
-    OrderController(OrderService orders, CurrentActor actor) {
+    OrderController(OrderService orders, CurrentActor actor, OrderProfits profits) {
         this.orders = orders;
+        this.profits = profits;
         this.actor = actor;
     }
 
@@ -57,6 +59,12 @@ class OrderController {
         return orders.get(actor.scope(), id);
     }
 
+    @GetMapping("/{id}/profit")
+    @PreAuthorize("hasRole('ADMIN')")
+    OrderProfit profit(@PathVariable long id) {
+        return profits.of(actor.scope(), id);
+    }
+
     @PutMapping("/{id}")
     @PreAuthorize("@salesPermissions.canWrite()")
     OrderResponse update(@PathVariable long id, @Valid @RequestBody OrderRequest req) {
@@ -67,6 +75,12 @@ class OrderController {
     @PreAuthorize("hasRole('ADMIN')")
     OrderResponse assignRep(@PathVariable long id, @RequestBody AssignmentRequest req) {
         return orders.assignRep(actor.scope(), id, req.repId());
+    }
+
+    @PutMapping("/{id}/payment-terms")
+    @PreAuthorize("hasRole('ADMIN')")
+    OrderResponse changeTerms(@PathVariable long id, @Valid @RequestBody ChangeTermsRequest req) {
+        return orders.changeTerms(actor.scope(), id, req);
     }
 
     @PostMapping("/{id}/send-quote")

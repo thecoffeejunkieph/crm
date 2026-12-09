@@ -59,14 +59,14 @@ class InsightsFixture {
     }
 
     long customer(String name, Long repId) {
-        return jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_terms, assigned_rep_id) "
-                + "values ('BUSINESS', ?, '111-222-333', 'Makati', 'NET_30', ?) returning id", Long.class, tag + name, repId);
+        return jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_term_id, assigned_rep_id) "
+                + "values ('BUSINESS', ?, '111-222-333', 'Makati', 3, ?) returning id", Long.class, tag + name, repId);
     }
 
     /** A customer with a source, optionally converted from {@code leadId}, created at {@code createdAt}. */
     long customer(String name, Long sourceId, Long leadId, Instant createdAt) {
-        return jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_terms, source_id, "
-                + "converted_from_lead_id, created_at) values ('BUSINESS', ?, '111-222-333', 'Makati', 'NET_30', ?, ?, ?) "
+        return jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_term_id, source_id, "
+                + "converted_from_lead_id, created_at) values ('BUSINESS', ?, '111-222-333', 'Makati', 3, ?, ?, ?) "
                 + "returning id", Long.class, tag + name, sourceId, leadId, Timestamp.from(createdAt));
     }
 
@@ -113,9 +113,9 @@ class InsightsFixture {
 
     /** A B2B order with no VAT or shipping, so its net sales equal its total; {@code due} may be null. */
     long order(long customerId, Long repId, String status, String total, String settled, LocalDate due) {
-        return jdbc.queryForObject("insert into sales_order (number, customer_id, rep_id, status, payment_terms, total, "
+        return jdbc.queryForObject("insert into sales_order (number, customer_id, rep_id, status, payment_term_id, total, "
                 + "vat_exempt_sales, settled_amount, due_date, created_by, ship_from_warehouse_id, confirmed_at) "
-                + "values (?, ?, ?, ?, 'NET_30', ?::numeric, ?::numeric, ?::numeric, ?, ?, ?, now()) returning id", Long.class,
+                + "values (?, ?, ?, ?, 3, ?::numeric, ?::numeric, ?::numeric, ?, ?, ?, now()) returning id", Long.class,
                 tag + "-" + seq++, customerId, repId, status, total, total, settled, due, creator(), anyWarehouse());
     }
 
@@ -189,7 +189,20 @@ class InsightsFixture {
         return InsightsMonth.start(m).plus(Duration.ofHours(hours));
     }
 
+    private Long accountId;
+
+    /** One cash account for ad spend postings; removed with its movements in {@link #cleanUp()}. */
+    long account() {
+        if (accountId == null) {
+            accountId = jdbc.queryForObject("insert into cash_account (name, kind, opening_balance, opening_date) "
+                    + "values (?, 'BANK', 0, '2000-01-01') returning id", Long.class, tag + "ACC");
+        }
+        return accountId;
+    }
+
     void cleanUp() {
+        jdbc.update("delete from cash_movement where account_id in (select id from cash_account where name like ?)", tag + "%");
+        jdbc.update("delete from cash_account where name like ?", tag + "%");
         String users = "select id from app_user where email like '" + tag + "%'";
         String orders = "select o.id from sales_order o join customer c on c.id = o.customer_id where c.display_name like '"
                 + tag + "%'";

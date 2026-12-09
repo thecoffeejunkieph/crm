@@ -51,6 +51,9 @@ class Invoice {
     Instant voidedAt;
     Long replacedById;
     Long issuedBy;
+    /** Cost of the order's costed lines (unit cost x qty) at issue; the P&L reads this, never the live lines. */
+    BigDecimal cogsAmount;
+    int missingCostLines;
 
     InvoiceSummary toSummary() {
         return new InvoiceSummary(id, number, issuedAt, dueDate, total);

@@ -42,8 +42,8 @@ class AttachmentsFixture {
     }
 
     long customer(String name, Long repId) {
-        return jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_terms, assigned_rep_id) "
-                + "values ('BUSINESS', ?, '111-222-333', 'Makati', 'NET_30', ?) returning id", Long.class, tag + name, repId);
+        return jdbc.queryForObject("insert into customer (type, display_name, tin, address, payment_term_id, assigned_rep_id) "
+                + "values ('BUSINESS', ?, '111-222-333', 'Makati', 3, ?) returning id", Long.class, tag + name, repId);
     }
 
     void archiveCustomer(long id) {
@@ -56,8 +56,8 @@ class AttachmentsFixture {
     }
 
     long order(long customerId, String status) {
-        return jdbc.queryForObject("insert into sales_order (number, customer_id, status, payment_terms, total, "
-                + "settled_amount, created_by, ship_from_warehouse_id) values (?, ?, ?, 'NET_30', 0, 0, "
+        return jdbc.queryForObject("insert into sales_order (number, customer_id, status, payment_term_id, total, "
+                + "settled_amount, created_by, ship_from_warehouse_id) values (?, ?, ?, 3, 0, 0, "
                 + "(select id from app_user order by id limit 1), "
                 + "(select id from warehouse where archived_at is null order by is_default desc, id limit 1)) returning id",
                 Long.class, tag + "-SO" + seq++, customerId, status);

@@ -1,5 +1,6 @@
 package ph.thecoffeejunkie.crm.insights;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,8 +30,11 @@ class AdSpendService {
     private final NamedParameterJdbcTemplate jdbc;
     private final AuditLog audit;
     private final CurrentActor actor;
+    private final ApplicationEventPublisher events;
 
-    AdSpendService(NamedParameterJdbcTemplate jdbc, AuditLog audit, CurrentActor actor) {
+    AdSpendService(NamedParameterJdbcTemplate jdbc, AuditLog audit, CurrentActor actor,
+                   ApplicationEventPublisher events) {
+        this.events = events;
         this.jdbc = jdbc;
         this.audit = audit;
         this.actor = actor;
@@ -47,22 +51,30 @@ class AdSpendService {
     @Transactional
     AdSpendRow set(long sourceId, YearMonth m, AdSpendRequest req) {
         String name = sourceName(sourceId);
-        jdbc.update("insert into ad_spend (source_id, month, amount, updated_by) values (:s, :month, :amount, :by) "
+        if (req.amount().signum() > 0 && req.accountId() == null) {
+            throw new DomainException(ErrorCode.VALIDATION_FAILED, "Choose the account the spend was paid from.",
+                    Map.of("errors", List.of(Map.of("field", "accountId",
+                            "message", "Choose the account the spend was paid from."))));
+        }
+        long id = jdbc.queryForObject("insert into ad_spend (source_id, month, amount, updated_by) values (:s, :month, :amount, :by) "
                 + "on conflict (source_id, month) do update set amount = excluded.amount, updated_by = excluded.updated_by, "
-                + "updated_at = now(), version = ad_spend.version + 1",
-                Map.of("s", sourceId, "month", m.atDay(1), "amount", req.amount(), "by", actor.scope().userId()));
+                + "updated_at = now(), version = ad_spend.version + 1 returning id",
+                Map.of("s", sourceId, "month", m.atDay(1), "amount", req.amount(), "by", actor.scope().userId()),
+                Long.class);
         AdSpendRow row = jdbc.queryForObject(ROW + "where s.id = :s", Map.of("s", sourceId, "month", m.atDay(1)),
                 (rs, i) -> new AdSpendRow(rs.getLong(1), rs.getString(2), rs.getBoolean(3), rs.getBigDecimal(4)));
         audit.record(AuditAction.AD_SPEND_SET, "AD_SPEND", sourceId, "Set " + name + " ad spend for " + m.format(MONTH)
                 + " to " + row.amount().toPlainString(), null);
+        events.publishEvent(new AdSpendSaved(id, m, name, req.amount(), req.accountId()));
         return row;
     }
 
     @Transactional
     void clear(long sourceId, YearMonth m) {
-        int removed = jdbc.update("delete from ad_spend where source_id = :s and month = :month",
-                Map.of("s", sourceId, "month", m.atDay(1)));
-        if (removed > 0) {
+        List<Long> removed = jdbc.queryForList("delete from ad_spend where source_id = :s and month = :month returning id",
+                Map.of("s", sourceId, "month", m.atDay(1)), Long.class);
+        if (!removed.isEmpty()) {
+            events.publishEvent(new AdSpendCleared(removed.get(0), m));
             audit.record(AuditAction.AD_SPEND_SET, "AD_SPEND", sourceId, "Cleared " + sourceName(sourceId)
                     + " ad spend for " + m.format(MONTH), null);
         }

@@ -66,7 +66,7 @@ class AdSpendIT {
 
     @Test
     void putThenGetShowsAmount() throws Exception {
-        putSpend(asAdmin, src, "2026-11", "{\"amount\": 15000}").andExpect(status().isOk())
+        putSpend(asAdmin, src, "2026-11", "{\"amount\": 15000, \"accountId\": " + f.account() + "}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.amount").value(15000.00))
                 .andExpect(jsonPath("$.sourceName").value(f.tag + "Facebook"));
         list(asAdmin, "2026-11").andExpect(status().isOk())
@@ -75,8 +75,8 @@ class AdSpendIT {
 
     @Test
     void putOverwrites() throws Exception {
-        putSpend(asAdmin, src, "2026-11", "{\"amount\": 15000}").andExpect(status().isOk());
-        putSpend(asAdmin, src, "2026-11", "{\"amount\": 9000}").andExpect(status().isOk());
+        putSpend(asAdmin, src, "2026-11", "{\"amount\": 15000, \"accountId\": " + f.account() + "}").andExpect(status().isOk());
+        putSpend(asAdmin, src, "2026-11", "{\"amount\": 9000, \"accountId\": " + f.account() + "}").andExpect(status().isOk());
         list(asAdmin, "2026-11").andExpect(jsonPath(row(src) + ".amount", contains(9000.00)));
         assertEquals(1, jdbc.queryForObject("select count(*) from ad_spend where source_id = ? and month = '2026-11-01'",
                 Integer.class, src));
@@ -84,7 +84,7 @@ class AdSpendIT {
 
     @Test
     void deleteClears() throws Exception {
-        putSpend(asAdmin, src, "2026-11", "{\"amount\": 15000}").andExpect(status().isOk());
+        putSpend(asAdmin, src, "2026-11", "{\"amount\": 15000, \"accountId\": " + f.account() + "}").andExpect(status().isOk());
         clear(asAdmin, src, "2026-11").andExpect(status().isNoContent());
         list(asAdmin, "2026-11").andExpect(jsonPath(row(src) + ".amount", contains(nullValue())));
         clear(asAdmin, src, "2026-11").andExpect(status().isNoContent());
@@ -93,7 +93,7 @@ class AdSpendIT {
     @Test
     void archivedSourceShownOnlyWithSpend() throws Exception {
         long archived = f.source("Old");
-        putSpend(asAdmin, archived, "2026-11", "{\"amount\": 500}").andExpect(status().isOk());
+        putSpend(asAdmin, archived, "2026-11", "{\"amount\": 500, \"accountId\": " + f.account() + "}").andExpect(status().isOk());
         jdbc.update("update lead_source set archived_at = now() where id = ?", archived);
         list(asAdmin, "2026-11").andExpect(jsonPath(row(archived) + ".archived", contains(true)));
         list(asAdmin, "2026-10").andExpect(jsonPath(row(archived), empty()));
@@ -106,13 +106,13 @@ class AdSpendIT {
 
     @Test
     void unknownSource404() throws Exception {
-        putSpend(asAdmin, 999999999L, "2026-11", "{\"amount\": 1}").andExpect(status().isNotFound());
+        putSpend(asAdmin, 999999999L, "2026-11", "{\"amount\": 1, \"accountId\": " + f.account() + "}").andExpect(status().isNotFound());
     }
 
     @Test
     void salesForbidden() throws Exception {
         list(asSales, "2026-11").andExpect(status().isForbidden());
-        putSpend(asSales, src, "2026-11", "{\"amount\": 1}").andExpect(status().isForbidden());
+        putSpend(asSales, src, "2026-11", "{\"amount\": 1, \"accountId\": " + f.account() + "}").andExpect(status().isForbidden());
         clear(asSales, src, "2026-11").andExpect(status().isForbidden());
     }
 

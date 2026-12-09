@@ -79,7 +79,7 @@ class SupplierCreditIT {
         long po = po(s, "PARTIALLY_RECEIVED", "10", "12.50", "4", false);
         receipt(po, "2026-11-19", "4");
         mvc.perform(post("/api/suppliers/" + s + "/payments").contentType("application/json")
-                .content("{\"amount\":30,\"paidOn\":\"2026-11-20\"}").with(csrf(mvc)).with(admin))
+                .content("{\"amount\":30,\"paidOn\":\"2026-11-20\",\"accountId\":" + f.account() + "}").with(csrf(mvc)).with(admin))
                 .andExpect(status().isCreated());
         assertThat(credit(s).balance()).isEqualByComparingTo("1020.00");
         mvc.perform(get("/api/suppliers/" + s).with(admin)).andExpect(status().isOk())
@@ -137,7 +137,7 @@ class SupplierCreditIT {
         String key = UUID.randomUUID().toString();
         for (int i = 0; i < 2; i++) {
             mvc.perform(post("/api/suppliers/" + s + "/payments").contentType("application/json")
-                    .content("{\"amount\":30,\"paidOn\":\"2026-11-20\"}").header("Idempotency-Key", key)
+                    .content("{\"amount\":30,\"paidOn\":\"2026-11-20\",\"accountId\":" + f.account() + "}").header("Idempotency-Key", key)
                     .with(csrf(mvc)).with(admin)).andExpect(status().isCreated())
                     .andExpect(header().string("Idempotent-Replayed", i == 0 ? null : "true"));
         }
@@ -148,7 +148,7 @@ class SupplierCreditIT {
 
     private org.springframework.test.web.servlet.ResultActions payLinked(long s, long po) throws Exception {
         return mvc.perform(post("/api/suppliers/" + s + "/payments").contentType("application/json")
-                .content("{\"amount\":500,\"paidOn\":\"2026-11-20\",\"purchaseOrderId\":" + po + "}")
+                .content("{\"amount\":500,\"paidOn\":\"2026-11-20\",\"accountId\":" + f.account() + ",\"purchaseOrderId\":" + po + "}")
                 .with(csrf(mvc)).with(admin));
     }
 
@@ -177,13 +177,13 @@ class SupplierCreditIT {
     void paymentDeleteIsAudited() throws Exception {
         long s = supplier("S9", null, "100");
         String res = mvc.perform(post("/api/suppliers/" + s + "/payments").contentType("application/json")
-                .content("{\"amount\":40,\"paidOn\":\"2026-11-20\",\"method\":\"BANK\"}").with(csrf(mvc)).with(admin))
+                .content("{\"amount\":40,\"paidOn\":\"2026-11-20\",\"accountId\":" + f.account() + ",\"method\":\"BANK\"}").with(csrf(mvc)).with(admin))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         long pid = ((Number) JsonPath.read(res, "$.id")).longValue();
         mvc.perform(get("/api/suppliers/" + s + "/payments").with(admin)).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].amount").value(40.00));
         mvc.perform(post("/api/suppliers/" + s + "/payments").contentType("application/json")
-                .content("{\"amount\":0,\"paidOn\":\"2026-11-20\"}").with(csrf(mvc)).with(admin))
+                .content("{\"amount\":0,\"paidOn\":\"2026-11-20\",\"accountId\":" + f.account() + "}").with(csrf(mvc)).with(admin))
                 .andExpect(status().isBadRequest());
         mvc.perform(delete("/api/suppliers/" + s + "/payments/" + pid).with(csrf(mvc)).with(admin))
                 .andExpect(status().isNoContent());
@@ -198,11 +198,11 @@ class SupplierCreditIT {
     @Test
     void oversizedPaymentInputIs400() throws Exception {
         long s = supplier("S11", null, "0");
-        for (String json : List.of("{\"amount\":1.234,\"paidOn\":\"2026-11-20\"}",
-                "{\"amount\":10000000000000,\"paidOn\":\"2026-11-20\"}",
-                "{\"amount\":1,\"paidOn\":\"2026-11-20\",\"method\":\"" + "x".repeat(51) + "\"}",
-                "{\"amount\":1,\"paidOn\":\"2026-11-20\",\"reference\":\"" + "x".repeat(101) + "\"}",
-                "{\"amount\":1,\"paidOn\":\"2026-11-20\",\"notes\":\"" + "x".repeat(1001) + "\"}")) {
+        for (String json : List.of("{\"amount\":1.234,\"paidOn\":\"2026-11-20\",\"accountId\":" + f.account() + "}",
+                "{\"amount\":10000000000000,\"paidOn\":\"2026-11-20\",\"accountId\":" + f.account() + "}",
+                "{\"amount\":1,\"paidOn\":\"2026-11-20\",\"accountId\":" + f.account() + ",\"method\":\"" + "x".repeat(51) + "\"}",
+                "{\"amount\":1,\"paidOn\":\"2026-11-20\",\"accountId\":" + f.account() + ",\"reference\":\"" + "x".repeat(101) + "\"}",
+                "{\"amount\":1,\"paidOn\":\"2026-11-20\",\"accountId\":" + f.account() + ",\"notes\":\"" + "x".repeat(1001) + "\"}")) {
             mvc.perform(post("/api/suppliers/" + s + "/payments").contentType("application/json").content(json)
                     .with(csrf(mvc)).with(admin)).andExpect(status().isBadRequest());
         }
