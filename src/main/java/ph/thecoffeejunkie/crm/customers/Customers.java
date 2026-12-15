@@ -62,10 +62,13 @@ public class Customers {
     private final JdbcTemplate jdbc;
     private final PaymentTerms paymentTerms;
     private final ShippingMethods shippingMethods;
+    private final CustomerEmails emails;
 
     Customers(CustomerRepository repo, CustomerContactRepository contacts, AuditLog audit, Users users,
               SessionAdmin sessions, ApplicationEventPublisher events, LeadSources leadSources,
-              JdbcTemplate jdbc, PaymentTerms paymentTerms, ShippingMethods shippingMethods) {
+              JdbcTemplate jdbc, PaymentTerms paymentTerms, ShippingMethods shippingMethods,
+              CustomerEmails emails) {
+        this.emails = emails;
         this.jdbc = jdbc;
         this.paymentTerms = paymentTerms;
         this.shippingMethods = shippingMethods;
@@ -101,6 +104,7 @@ public class Customers {
         c.assignedRepId = s.has(Role.SALES) ? s.userId() : null; // an admin who is also a rep owns what they create
         c.creditLimit = sales ? null : req.creditLimit();
         leadSources.requireActive(req.sourceId());
+        emails.require(req.email(), null, false);
         apply(c, req);
         applyLists(c, req);
         repo.saveAndFlush(c);
@@ -117,6 +121,9 @@ public class Customers {
         requireVersion(c.version, req.version());
         if (!java.util.Objects.equals(c.sourceId, req.sourceId())) {
             leadSources.requireActive(req.sourceId()); // an archived source may stay, but not be newly chosen
+        }
+        if (!CustomerEmails.normalise(req.email()).equals(c.email)) {
+            emails.require(req.email(), id, false);
         }
         AuditChanges changes = AuditChanges.diff()
                 .field("type", c.type, req.type())
@@ -176,12 +183,12 @@ public class Customers {
 
     @Transactional
     ContactResponse addContact(Scope s, long customerId, ContactRequest req) {
-        return addContact(findVisible(customerId, s, false), req);
+        return addContact(findVisible(customerId, s, false), req, false);
     }
 
     @Transactional
     ContactResponse updateContact(Scope s, long customerId, long contactId, ContactRequest req) {
-        return updateContact(findVisible(customerId, s, false), contactId, req);
+        return updateContact(findVisible(customerId, s, false), contactId, req, false);
     }
 
     @Transactional
@@ -199,7 +206,7 @@ public class Customers {
 
     @Transactional
     ContactResponse portalAddContact(ContactPrincipal me, ContactRequest req) {
-        return addContact(portalCustomer(me), req);
+        return addContact(portalCustomer(me), req, true);
     }
 
     /** Not your own email or portal access: that would sign you out for good. */
@@ -213,7 +220,7 @@ public class Customers {
                 throw invalid("email", "Ask a colleague or your rep to change your own email.");
             }
         }
-        return updateContact(portalCustomer(me), contactId, req);
+        return updateContact(portalCustomer(me), contactId, req, true);
     }
 
     @Transactional
@@ -236,24 +243,28 @@ public class Customers {
                 .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "Customer not found"));
     }
 
-    private ContactResponse addContact(Customer c, ContactRequest req) {
+    private ContactResponse addContact(Customer c, ContactRequest req, boolean portal) {
         CustomerContact k = new CustomerContact();
         k.customerId = c.id;
         String email = normalise(req.email());
-        requireEmailFree(email, null);
+        emails.require(email, c.id, portal);
+        requireEmailFree(email, null, portal);
         fill(k, req, email);
-        saveContact(k);
+        saveContact(k, portal);
         audit.record(AuditAction.CREATED, ENTITY, c.id,
                 "Added contact " + k.name + " to " + c.displayName, null);
         return toResponse(k);
     }
 
-    private ContactResponse updateContact(Customer c, long contactId, ContactRequest req) {
+    private ContactResponse updateContact(Customer c, long contactId, ContactRequest req, boolean portal) {
         long customerId = c.id;
         CustomerContact k = contact(customerId, contactId);
         requireVersion(k.version, req.version());
         String email = normalise(req.email());
-        requireEmailFree(email, contactId);
+        if (!k.email.equals(email)) {
+            emails.require(email, customerId, portal);
+        }
+        requireEmailFree(email, contactId, portal);
         AuditChanges changes = AuditChanges.diff().field("contact.name", k.name, req.name().trim())
                 .field("contact.email", k.email, email).field("contact.phone", k.phone, req.phone())
                 .field("contact.portalEnabled", k.portalEnabled, req.portalEnabled())
@@ -263,7 +274,7 @@ public class Customers {
         boolean portalRevoked = (k.portalEnabled && !req.portalEnabled()) || !k.email.equals(email);
         fill(k, req, email);
         k.updatedAt = Instant.now();
-        saveContact(k);
+        saveContact(k, portal);
         audit.record(AuditAction.UPDATED, ENTITY, customerId,
                 "Updated contact " + k.name + " of " + c.displayName, changes);
         if (portalRevoked) {
@@ -362,6 +373,7 @@ public class Customers {
         if (!java.util.Objects.equals(req.sourceId(), leadSourceId)) {
             leadSources.requireActive(req.sourceId());
         }
+        emails.require(req.email(), null, false);
         apply(c, req);
         applyLists(c, req);
         repo.saveAndFlush(c);
@@ -401,7 +413,9 @@ public class Customers {
         List<String> where = new java.util.ArrayList<>();
         List<Object> args = new java.util.ArrayList<>();
         if (email != null && !email.isBlank()) {
-            where.add("lower(email) = ?");
+            where.add("(lower(email) = ? or exists (select 1 from customer_contact k where k.customer_id = customer.id "
+                    + "and k.archived_at is null and lower(k.email) = ?))");
+            args.add(normalise(email));
             args.add(normalise(email));
         }
         if (phoneKey != null) {
@@ -451,17 +465,17 @@ public class Customers {
     }
 
     // The partial unique index is the real guard; the pre-check only gives the common case a cheap path.
-    private void saveContact(CustomerContact k) {
+    private void saveContact(CustomerContact k, boolean portal) {
         try {
             contacts.saveAndFlush(k);
         } catch (DataIntegrityViolationException e) {
-            throw duplicateEmail();
+            throw duplicateEmail(portal);
         }
     }
 
-    private void requireEmailFree(String email, Long selfId) {
+    private void requireEmailFree(String email, Long selfId, boolean portal) {
         contacts.findByEmailAndArchivedAtIsNull(email).filter(k -> !k.id.equals(selfId)).ifPresent(k -> {
-            throw duplicateEmail();
+            throw duplicateEmail(portal);
         });
     }
 
@@ -481,8 +495,9 @@ public class Customers {
                 Map.of("errors", List.of(Map.of("field", field, "message", message))));
     }
 
-    private static DomainException duplicateEmail() {
-        return new DomainException(ErrorCode.DUPLICATE, "A contact with this email already exists.");
+    private static DomainException duplicateEmail(boolean portal) {
+        return portal ? CustomerEmails.duplicate(CustomerEmails.PORTAL_MESSAGE)
+                : new DomainException(ErrorCode.DUPLICATE, "A contact with this email already exists.");
     }
 
     private static boolean sameAmount(BigDecimal a, BigDecimal b) {
@@ -550,7 +565,7 @@ public class Customers {
     }
 
     private static String normalise(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
+        return CustomerEmails.normalise(email);
     }
 
     private Map<Long, String> repNames(Collection<Long> ids) {

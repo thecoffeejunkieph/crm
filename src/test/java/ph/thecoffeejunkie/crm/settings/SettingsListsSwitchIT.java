@@ -95,7 +95,8 @@ class SettingsListsSwitchIT {
     }
 
     private ResultActions createCustomer(String name, String extra) throws Exception {
-        return send(post("/api/customers"), "{\"type\":\"BUSINESS\",\"displayName\":\"" + tag + name + "\"" + extra + "}");
+        return send(post("/api/customers"), "{\"type\":\"BUSINESS\",\"displayName\":\"" + tag + name + "\",\"email\":\""
+                + tag.toLowerCase() + name + "@sls.ph\"" + extra + "}");
     }
 
     private static long id(ResultActions r) throws Exception {
@@ -185,25 +186,25 @@ class SettingsListsSwitchIT {
 
     @Test
     void importMatchesNamesIgnoringCase() throws Exception {
-        String ok = "type,displayName,paymentTerms,preferredShipping\n"
-                + "BUSINESS," + tag + "imp1,net 30,lalamove\n"
-                + "BUSINESS," + tag + "imp2,,\n";
+        String ok = "type,displayName,email,paymentTerms,preferredShipping\n"
+                + "BUSINESS," + tag + "imp1," + mail("imp1") + ",net 30,lalamove\n"
+                + "BUSINESS," + tag + "imp2," + mail("imp2") + ",,\n";
         importFile(ok).andExpect(status().isOk()).andExpect(jsonPath("$.created").value(2));
         assertThat(jdbc.queryForObject("select payment_term_id || '/' || shipping_method_id from customer "
                 + "where display_name = ?", String.class, tag + "imp1")).isEqualTo("3/1");
         assertThat(jdbc.queryForObject("select payment_term_id || '/' || coalesce(shipping_method_id::text, '-') "
                 + "from customer where display_name = ?", String.class, tag + "imp2")).isEqualTo("1/-");
-        importFile("type,displayName,paymentTerms\nBUSINESS," + tag + "imp3,Net 99\n").andExpect(status().isOk())
+        importFile("type,displayName,email,paymentTerms\nBUSINESS," + tag + "imp3," + mail("imp3") + ",Net 99\n").andExpect(status().isOk())
                 .andExpect(jsonPath("$.created").value(0))
                 .andExpect(jsonPath("$.errors[0].message", containsString("Net 99")));
         archivedTerm("gone");
         jdbc.update("insert into shipping_method (name, archived_at) values (?, now())", tag + "gone");
         for (String dryRun : new String[] {"true", "false"}) {
-            importFile("type,displayName,paymentTerms\nBUSINESS," + tag + "imp4," + tag + "GONE\n", dryRun)
+            importFile("type,displayName,email,paymentTerms\nBUSINESS," + tag + "imp4," + mail("imp4") + "," + tag + "GONE\n", dryRun)
                     .andExpect(status().isOk()).andExpect(jsonPath("$.created").value(0))
                     .andExpect(jsonPath("$.errors[0].row").value(2))
                     .andExpect(jsonPath("$.errors[0].message").value("Archived payment terms: " + tag + "GONE"));
-            importFile("type,displayName,preferredShipping\nBUSINESS," + tag + "imp5," + tag + "gone\n", dryRun)
+            importFile("type,displayName,email,preferredShipping\nBUSINESS," + tag + "imp5," + mail("imp5") + "," + tag + "gone\n", dryRun)
                     .andExpect(status().isOk()).andExpect(jsonPath("$.created").value(0))
                     .andExpect(jsonPath("$.errors[0].message").value("Archived shipping method: " + tag + "gone"));
         }
@@ -245,6 +246,10 @@ class SettingsListsSwitchIT {
         } finally {
             main.execute("drop database if exists " + db + " with (force)");
         }
+    }
+
+    private String mail(String name) {
+        return tag.toLowerCase() + name + "@sls.ph";
     }
 
     private ResultActions importFile(String csv) throws Exception {

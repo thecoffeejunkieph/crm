@@ -1170,6 +1170,7 @@
           },
           "email" : {
             "format" : "email",
+            "minLength" : 1,
             "type" : "string"
           },
           "notes" : {
@@ -1211,7 +1212,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "displayName", "type" ],
+        "required" : [ "displayName", "email", "type" ],
         "type" : "object"
       },
       "CustomerResponse" : {

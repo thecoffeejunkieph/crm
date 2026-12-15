@@ -51,7 +51,8 @@ class LeadConvertIT {
 
     private String newCustomer(String name, String extra) {
         return "{\"customer\":{\"type\":\"INDIVIDUAL\",\"displayName\":\"" + f.tag + name
-                + "\",\"paymentTermId\":1" + extra + "},\"version\":0}";
+                + "\",\"email\":\"" + f.tag.toLowerCase() + name.toLowerCase() + "@lc.ph\",\"paymentTermId\":1" + extra
+                + "},\"version\":0}";
     }
 
     private ResultActions convert(RequestPostProcessor who, long id, String body, String key) throws Exception {
