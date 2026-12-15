@@ -182,6 +182,24 @@ class CustomerEmailIT {
     }
 
     @Test
+    void sharedMixedCaseEmailStillSavesWhenUnchanged() throws Exception {
+        var admin = as(user("adm", "ADMIN", "Ad"), Role.ADMIN);
+        String mixed = mail("mixed").replace("mixed", "MiXed");
+        seeded("one", mixed, null);
+        long two = seeded("two", mixed, null);
+        send(put("/api/customers/" + two), admin, body("two", mixed, "222", 0L)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.phone").value("222"));
+    }
+
+    @Test
+    void twoContactsOfOneCustomerCannotShareAnEmail() throws Exception {
+        var admin = as(user("adm", "ADMIN", "Ad"), Role.ADMIN);
+        long id = createdId(admin, "first", mail("own"));
+        addContact(admin, id, mail("ct")).andExpect(status().isOk());
+        duplicate(addContact(admin, id, mail("ct")), "A contact with this email already exists.");
+    }
+
+    @Test
     void changingToATakenEmailRefused() throws Exception {
         var admin = as(user("adm", "ADMIN", "Ad"), Role.ADMIN);
         createdId(admin, "first", mail("taken"));

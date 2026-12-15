@@ -122,7 +122,7 @@ public class Customers {
         if (!java.util.Objects.equals(c.sourceId, req.sourceId())) {
             leadSources.requireActive(req.sourceId()); // an archived source may stay, but not be newly chosen
         }
-        if (!CustomerEmails.normalise(req.email()).equals(c.email)) {
+        if (c.email == null || !CustomerEmails.normalise(req.email()).equals(CustomerEmails.normalise(c.email))) {
             emails.require(req.email(), id, false);
         }
         AuditChanges changes = AuditChanges.diff()
@@ -261,7 +261,7 @@ public class Customers {
         CustomerContact k = contact(customerId, contactId);
         requireVersion(k.version, req.version());
         String email = normalise(req.email());
-        if (!k.email.equals(email)) {
+        if (!CustomerEmails.normalise(k.email).equals(email)) {
             emails.require(email, customerId, portal);
         }
         requireEmailFree(email, contactId, portal);
@@ -496,8 +496,8 @@ public class Customers {
     }
 
     private static DomainException duplicateEmail(boolean portal) {
-        return portal ? CustomerEmails.duplicate(CustomerEmails.PORTAL_MESSAGE)
-                : new DomainException(ErrorCode.DUPLICATE, "A contact with this email already exists.");
+        return CustomerEmails.duplicate(portal ? CustomerEmails.PORTAL_MESSAGE
+                : "A contact with this email already exists.");
     }
 
     private static boolean sameAmount(BigDecimal a, BigDecimal b) {
