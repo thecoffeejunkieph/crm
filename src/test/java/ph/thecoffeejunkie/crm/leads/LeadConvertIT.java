@@ -193,4 +193,28 @@ class LeadConvertIT {
         convert(asRep, lead, "{\"customerId\":" + cust + ",\"version\":3}").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("STALE_VERSION"));
     }
+
+    @Test
+    void convertWithoutEmailRefused() throws Exception {
+        long lead = f.lead("Bea", rep, "QUALIFIED", "0917", null);
+        convert(asRep, lead, "{\"customer\":{\"type\":\"INDIVIDUAL\",\"displayName\":\"" + f.tag
+                + "Kape\",\"paymentTermId\":1},\"version\":0}").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("customer.email"));
+        assertThat(statusOf(lead)).isEqualTo("QUALIFIED");
+        assertThat(customersNamed("Kape")).isZero();
+    }
+
+    @Test
+    void convertWithTakenEmailRefused() throws Exception {
+        long lead = f.lead("Bea", rep, "QUALIFIED", "0917", null);
+        long first = f.customer("First", null);
+        String email = f.tag.toLowerCase() + "kape@lc.ph";
+        jdbc.update("update customer set email = ? where id = ?", email, first);
+        convert(asRep, lead, newCustomer("Kape", "")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DUPLICATE"))
+                .andExpect(jsonPath("$.errors[0].message")
+                        .value("Already a customer: " + f.tag + "First, no rep assigned."));
+        assertThat(statusOf(lead)).isEqualTo("QUALIFIED");
+        assertThat(customersNamed("Kape")).isZero();
+    }
 }
