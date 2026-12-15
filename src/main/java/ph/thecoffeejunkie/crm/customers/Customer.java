@@ -38,6 +38,8 @@ class Customer {
     Long convertedFromLeadId;
     String notes;
     Instant archivedAt;
+    /** Set when an admin merged this customer into another; it is archived then. */
+    Long mergedIntoId;
     Instant createdAt = Instant.now();
     Instant updatedAt = Instant.now();
     @Version

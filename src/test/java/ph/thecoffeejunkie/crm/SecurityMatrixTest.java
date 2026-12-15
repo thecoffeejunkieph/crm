@@ -233,6 +233,8 @@ class SecurityMatrixTest {
             Map.entry("PUT /api/customers/{id}", AS),
             Map.entry("POST /api/customers/{id}/archive", A),
             Map.entry("PUT /api/customers/{id}/assignment", A),
+            Map.entry("GET /api/customers/{id}/merge-preview", A),
+            Map.entry("POST /api/customers/{id}/merge", A),
             Map.entry("POST /api/customers/{id}/contacts", AS),
             Map.entry("PUT /api/customers/{id}/contacts/{contactId}", AS),
             Map.entry("POST /api/customers/{id}/contacts/{contactId}/archive", AS),

@@ -454,7 +454,7 @@ public class Customers {
                 c.shippingMethodId, shippingMethods.name(c.shippingMethodId));
     }
 
-    private Customer findVisible(long id, Scope s, boolean includeArchived) {
+    Customer findVisible(long id, Scope s, boolean includeArchived) {
         return repo.findOne(CustomerScopes.idEquals(id).and(CustomerScopes.visibleTo(s, includeArchived)))
                 .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "Customer not found"));
     }
@@ -479,7 +479,7 @@ public class Customers {
         });
     }
 
-    private static void requireVersion(long current, Long sent) {
+    static void requireVersion(long current, Long sent) {
         if (sent == null) {
             throw invalid("version", "must not be null");
         }
@@ -490,7 +490,7 @@ public class Customers {
     }
 
     /** Same body as a failed {@code @Valid}: {@code errors:[{field,message}]}. */
-    private static DomainException invalid(String field, String message) {
+    static DomainException invalid(String field, String message) {
         return new DomainException(ErrorCode.VALIDATION_FAILED, message,
                 Map.of("errors", List.of(Map.of("field", field, "message", message))));
     }
@@ -574,7 +574,7 @@ public class Customers {
         return distinct.isEmpty() ? Map.of() : users.displayNames(distinct);
     }
 
-    private CustomerResponse toResponse(Customer c) {
+    CustomerResponse toResponse(Customer c) {
         // An archived customer shows the contacts that were archived together with it.
         var rows = c.archivedAt == null ? contacts.findByCustomerIdAndArchivedAtIsNullOrderById(c.id)
                 : contacts.findByCustomerIdAndArchivedAtOrderById(c.id, c.archivedAt);
@@ -585,7 +585,8 @@ public class Customers {
         return new CustomerResponse(c.id, c.type, c.displayName, c.businessName, c.tin, c.address, c.phone, c.email,
                 c.creditLimit, term.id(), term.name(), term.days(), c.taxTreatment, c.assignedRepId, rep, c.sourceId,
                 leadSources.name(c.sourceId), c.notes, c.socialMedia, c.convertedFromLeadId, cs, c.shippingMethodId,
-                shippingMethods.name(c.shippingMethodId), c.archivedAt, c.version);
+                shippingMethods.name(c.shippingMethodId), c.archivedAt, c.version, c.mergedIntoId,
+                c.mergedIntoId == null ? null : customerName(c.mergedIntoId));
     }
 
     private static ContactResponse toResponse(CustomerContact k) {
@@ -593,7 +594,7 @@ public class Customers {
     }
 
     /** After commit: a portal login between an in-transaction revoke and the commit would otherwise survive it. */
-    private void revokeAfterCommit(long contactId) {
+    void revokeAfterCommit(long contactId) {
         String principal = "contact:" + contactId;
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
             sessions.revokeAll(principal);

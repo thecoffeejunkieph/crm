@@ -111,6 +111,7 @@ class SecurityConfig {
                             .requestMatchers(HttpMethod.GET, "/api/products/*/availability").hasAnyRole("ADMIN", "SALES")
                             .requestMatchers(HttpMethod.POST, "/api/payments/*/verify", "/api/payments/*/reject").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.PUT, "/api/orders/*/payment-terms").hasRole("ADMIN") // before @Valid answers 400
+                            .requestMatchers("/api/customers/*/merge", "/api/customers/*/merge-preview").hasRole("ADMIN") // before @Valid answers 400
                             .requestMatchers("/api/customers/**", "/api/orders/**", "/api/payments/**", "/api/refunds/**", "/api/invoices/**",
                                     "/api/reports/**").hasAnyRole("ADMIN", "SALES");
                     // Accounting: pickers and expense submission for all staff, the books for ADMIN and ACCOUNTANT.
