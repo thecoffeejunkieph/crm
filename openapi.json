@@ -4806,6 +4806,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "qty" : {
+            "type" : "number"
+          },
           "revenue" : {
             "type" : "number"
           }
@@ -5280,6 +5283,9 @@
             "type" : "integer"
           },
           "sharePct" : {
+            "type" : "number"
+          },
+          "soldQty" : {
             "type" : "number"
           }
         },

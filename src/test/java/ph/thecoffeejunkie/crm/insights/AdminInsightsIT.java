@@ -240,6 +240,7 @@ class AdminInsightsIT {
         adminView(q).andExpect(jsonPath("$.topProducts[0].productId").value(big))
                 .andExpect(jsonPath("$.topProducts[0].revenue").value(2900.00))
                 .andExpect(jsonPath("$.topProducts[0].margin").value(900.00))
+                .andExpect(jsonPath("$.topProducts[0].qty").value(2))
                 .andExpect(jsonPath("$.topProducts[1].productId").value(small))
                 .andExpect(jsonPath("$.topProducts[1].margin").value(50.00));
     }
@@ -268,6 +269,7 @@ class AdminInsightsIT {
         f.refundLine(f.refund(o, "1450.00", at(q, 40)), bigLine, "1450.00");
         adminView(q).andExpect(jsonPath("$.topProducts[0].productId").value(big))
                 .andExpect(jsonPath("$.topProducts[0].revenue").value(1450.00))
+                .andExpect(jsonPath("$.topProducts[0].qty").value(1))
                 .andExpect(jsonPath("$.topProducts[1].revenue").value(100.00));
     }
 

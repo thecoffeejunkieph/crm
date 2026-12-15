@@ -63,7 +63,7 @@ class ReportService {
         List<ReportRow> rows = new ArrayList<>();
         for (YearMonth m : r.months()) {
             Sum sum = found.getOrDefault(m.toString(), new Sum(BigDecimal.ZERO, 0));
-            rows.add(new ReportRow(m.toString(), null, null, money(sum.amount()), sum.payments(), null, null, null, null));
+            rows.add(new ReportRow(m.toString(), null, null, money(sum.amount()), sum.payments(), null, null, null, null, null));
         }
         return rows;
     }
@@ -86,30 +86,41 @@ class ReportService {
         return rows;
     }
 
-    /** Products plus one "Shipping" row, highest first; cost fields only for ADMIN. Rows are rounded one by one. */
+    /**
+     * Products plus one "Shipping" row, highest collected first then name; cost fields only for ADMIN. Rows are rounded
+     * one by one. A product sold but not yet paid is listed with 0 collected.
+     */
     private List<ReportRow> products(ReportRange r, RepFilter f, boolean withCost) {
+        Map<Long, ReportQueries.ProductSum> paid = new HashMap<>();
+        queries.byProduct(r, f).forEach(p -> paid.put(p.id(), p));
+        Map<Long, ReportQueries.ProductSold> sold = new HashMap<>();
+        queries.soldByProduct(r, f).forEach(p -> sold.put(p.id(), p));
+        sold.values().forEach(p -> paid.putIfAbsent(p.id(),
+                new ReportQueries.ProductSum(p.id(), p.name(), BigDecimal.ZERO, null, null, 0)));
         List<ReportRow> rows = new ArrayList<>();
-        for (ReportQueries.ProductSum p : queries.byProduct(r, f)) {
+        for (ReportQueries.ProductSum p : paid.values()) {
             BigDecimal amount = money(p.collected());
-            if (amount.signum() == 0) {
+            ReportQueries.ProductSold s = sold.get(p.id());
+            BigDecimal qty = s == null ? BigDecimal.ZERO : s.qty();
+            if (amount.signum() == 0 && qty.signum() == 0) {
                 continue;
             }
             rows.add(new ReportRow(null, p.id(), p.name(), amount, null, null,
                     withCost && p.margin() != null ? money(p.margin()) : null,
                     withCost && p.margin() != null ? pct(p.margin(), p.costed()) : null,
-                    withCost ? p.linesWithoutCost() : null));
+                    withCost ? p.linesWithoutCost() : null, qty));
         }
         BigDecimal shipping = money(queries.shipping(r, f));
         if (shipping.signum() != 0) {
-            rows.add(new ReportRow(null, null, SHIPPING, shipping, null, null, null, null, null));
+            rows.add(new ReportRow(null, null, SHIPPING, shipping, null, null, null, null, null, null));
         }
-        rows.sort(Comparator.comparing(ReportRow::collected).reversed());
+        rows.sort(Comparator.comparing(ReportRow::collected).reversed().thenComparing(ReportRow::name));
         return rows;
     }
 
     private static ReportRow row(Long id, String name, Sum sum, BigDecimal total) {
         BigDecimal amount = money(sum.amount());
-        return new ReportRow(null, id, name, amount, sum.payments(), pct(amount, total), null, null, null);
+        return new ReportRow(null, id, name, amount, sum.payments(), pct(amount, total), null, null, null, null);
     }
 
     static BigDecimal money(BigDecimal v) {

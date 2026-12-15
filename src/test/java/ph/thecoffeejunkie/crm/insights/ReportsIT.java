@@ -11,10 +11,13 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import ph.thecoffeejunkie.crm.IntegrationTest;
 import ph.thecoffeejunkie.crm.shared.Role;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.YearMonth;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -179,6 +182,84 @@ class ReportsIT {
                 .andExpect(jsonPath("$.total.collected").value(300.0));
         report(asA, "by=rep" + range).andExpect(status().isForbidden());
         report(asA, "by=customer&repId=" + repA + range).andExpect(status().isForbidden());
+    }
+
+    private static final YearMonth NOV = YearMonth.of(2026, 11);
+    private static final String NOV_PRODUCTS = "by=product&from=2026-11-01&to=2026-11-30";
+
+    /** An order of one line of {@code qty} units of a fresh product, confirmed in November 2026. */
+    private long soldLine(Long rep, String status, String qty, String amount, long product) {
+        long o = f.order(f.customer("c" + product + status, rep), rep, status, amount, "0", null);
+        f.set(o, "confirmed_at", Timestamp.from(at(NOV, 30)));
+        return f.line(o, product, qty, amount, "10");
+    }
+
+    private long orderOf(long line) {
+        return jdbc.queryForObject("select order_id from order_line where id = ?", Long.class, line);
+    }
+
+    private String sold(long p, String field) {
+        return "$.rows[?(@.id==" + p + ")]." + field;
+    }
+
+    @Test
+    void soldQtyIsNetOfReturns() throws Exception {
+        long p = f.product("net", "10");
+        long line = soldLine(repA, "FULFILLED", "5", "500", p);
+        long o = orderOf(line);
+        f.refundLine(f.refund(o, "100", at(NOV, 40)), line, "100");
+        f.payment(o, "VERIFIED", "500", "0", at(NOV, 35));
+        report(asAdmin, NOV_PRODUCTS).andExpect(jsonPath(sold(p, "soldQty")).value(contains(4.0)));
+    }
+
+    @Test
+    void soldButUnpaidProductIsListed() throws Exception {
+        long p = f.product("unpaid", "10");
+        soldLine(repA, "CONFIRMED", "3", "300", p);
+        report(asAdmin, NOV_PRODUCTS).andExpect(jsonPath(sold(p, "soldQty")).value(contains(3.0)))
+                .andExpect(jsonPath(sold(p, "collected")).value(contains(0.0)));
+    }
+
+    @Test
+    void quoteIsNotSold() throws Exception {
+        long p = f.product("quote", "10");
+        soldLine(repA, "QUOTED", "3", "300", p);
+        report(asAdmin, NOV_PRODUCTS).andExpect(jsonPath("$.rows[?(@.id==" + p + ")]").isEmpty());
+    }
+
+    @Test
+    void paidInRangeButConfirmedEarlier() throws Exception {
+        long p = f.product("early", "10");
+        long order = orderOf(soldLine(repA, "FULFILLED", "2", "200", p));
+        f.set(order, "confirmed_at", Timestamp.from(at(YearMonth.of(2026, 10), 30)));
+        f.payment(order, "VERIFIED", "200", "0", at(NOV, 35));
+        report(asAdmin, NOV_PRODUCTS).andExpect(jsonPath(sold(p, "soldQty")).value(contains(0)))
+                .andExpect(jsonPath(sold(p, "collected")).value(contains(200.0)));
+    }
+
+    @Test
+    void soldQtyFollowsRepFilter() throws Exception {
+        long a = f.product("pa", "10");
+        long b = f.product("pb", "10");
+        soldLine(repA, "CONFIRMED", "2", "200", a);
+        soldLine(repB, "CONFIRMED", "7", "700", b);
+        report(asAdmin, NOV_PRODUCTS + "&repId=" + repA)
+                .andExpect(jsonPath(sold(a, "soldQty")).value(contains(2.0)))
+                .andExpect(jsonPath("$.rows[?(@.id==" + b + ")]").isEmpty());
+        report(as(repA, Role.SALES), NOV_PRODUCTS)
+                .andExpect(jsonPath(sold(a, "soldQty")).value(contains(2.0)))
+                .andExpect(jsonPath("$.rows[?(@.id==" + b + ")]").isEmpty());
+    }
+
+    @Test
+    void shippingRowHasNoQty() throws Exception {
+        long p = f.product("ship", "10");
+        long o = f.order(f.customer("ship", repA), repA, "CONFIRMED", "1100", "1100", null);
+        f.set(o, "shipping_fee", new java.math.BigDecimal("100"));
+        f.line(o, p, "1", "1000", "10");
+        f.payment(o, "VERIFIED", "1100", "0", at(NOV, 35));
+        report(asAdmin, NOV_PRODUCTS).andExpect(jsonPath("$.rows[?(@.name=='Shipping')]").value(hasSize(1)))
+                .andExpect(jsonPath("$.rows[?(@.name=='Shipping')].soldQty").value(everyItem(nullValue())));
     }
 
     @Test
