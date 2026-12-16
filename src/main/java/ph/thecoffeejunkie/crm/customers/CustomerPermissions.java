@@ -36,6 +36,10 @@ public class CustomerPermissions {
         return is(Role.ADMIN);
     }
 
+    public boolean canMerge() {
+        return is(Role.ADMIN);
+    }
+
     private boolean is(Role... roles) {
         return actor.staff().map(s -> Set.of(roles).stream().anyMatch(s::has)).orElse(false);
     }

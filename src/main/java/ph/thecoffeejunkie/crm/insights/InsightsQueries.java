@@ -252,18 +252,19 @@ class InsightsQueries {
      * margin counts only lines with a cost and is not reduced by returns.
      */
     List<AdminInsights.ProductRow> topProducts(Period m, int limit) {
-        return jdbc.query("select pr.id, pr.name, coalesce(s.rev, 0) - coalesce(b.amt, 0) rev, s.margin from product pr "
-                + "left join (select l.product_id pid, sum(" + LINE_NET + ") rev, "
+        return jdbc.query("select pr.id, pr.name, coalesce(s.rev, 0) - coalesce(b.amt, 0) rev, s.margin, "
+                + "coalesce(s.qty, 0) - coalesce(b.qty, 0) qty from product pr "
+                + "left join (select l.product_id pid, sum(" + LINE_NET + ") rev, sum(l.qty) qty, "
                 + "sum(" + LINE_NET + " - l.unit_cost * l.qty) filter (where l.unit_cost is not null) margin "
                 + "from order_line l " + SOLD_IN_MONTH + " group by l.product_id) s on s.pid = pr.id "
-                + "left join (select ol.product_id pid, sum(rl.amount * " + NET_GOODS + " / nullif(o.total - o.shipping_fee, 0)) amt "
+                + "left join (select ol.product_id pid, sum(rl.amount * " + NET_GOODS + " / nullif(o.total - o.shipping_fee, 0)) amt, sum(rl.qty) qty "
                 + "from refund_line rl join refund r on r.id = rl.refund_id and r.status = 'PAID' "
                 + "and r.paid_at >= :start and r.paid_at < :end join order_line ol on ol.id = rl.order_line_id "
                 + "join sales_order o on o.id = r.order_id group by ol.product_id) b on b.pid = pr.id "
                 + "where s.pid is not null or b.pid is not null order by rev desc, pr.name limit :limit",
                 m.params().addValue("limit", limit),
                 (rs, i) -> new AdminInsights.ProductRow(rs.getLong("id"), rs.getString("name"),
-                        money(rs.getBigDecimal("rev")), money(rs.getBigDecimal("margin"))));
+                        money(rs.getBigDecimal("rev")), money(rs.getBigDecimal("margin")), rs.getBigDecimal("qty")));
     }
 
     AdminInsights.Operations operations() {

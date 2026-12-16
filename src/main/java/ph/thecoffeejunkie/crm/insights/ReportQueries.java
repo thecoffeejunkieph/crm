@@ -107,6 +107,22 @@ class ReportQueries {
                         rs.getBigDecimal("margin"), rs.getBigDecimal("costed"), rs.getInt("missing")));
     }
 
+    record ProductSold(long id, String name, BigDecimal qty) {
+    }
+
+    /** Units on orders confirmed in range, less units on refunds paid in range; same rule as the dashboard. */
+    List<ProductSold> soldByProduct(ReportRange r, RepFilter f) {
+        return jdbc.query("select pr.id, pr.name, sum(u.qty) qty from ("
+                + "select l.product_id pid, l.qty from order_line l join sales_order o on o.id = l.order_id "
+                + "and o.status in ('CONFIRMED', 'RELEASED', 'FULFILLED') and o.confirmed_at >= :start and o.confirmed_at < :end"
+                + f.sql() + " "
+                + "union all select ol.product_id, -rl.qty from refund_line rl join refund r on r.id = rl.refund_id "
+                + "and r.status = 'PAID' and r.paid_at >= :start and r.paid_at < :end "
+                + "join order_line ol on ol.id = rl.order_line_id join sales_order o on o.id = r.order_id"
+                + f.sql() + ") u join product pr on pr.id = u.pid group by pr.id, pr.name",
+                params(r, f), (rs, i) -> new ProductSold(rs.getLong("id"), rs.getString("name"), rs.getBigDecimal("qty")));
+    }
+
     /** The shipping fee's share of each payment. */
     BigDecimal shipping(ReportRange r, RepFilter f) {
         return jdbc.queryForObject(PAID_ORDERS.formatted(f.sql()) + "select sum(amt * shipping_fee / total) from paid",

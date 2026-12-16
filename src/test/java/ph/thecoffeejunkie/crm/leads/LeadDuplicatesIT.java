@@ -40,6 +40,8 @@ class LeadDuplicatesIT {
 
     @AfterEach
     void cleanUp() {
+        jdbc.update("delete from customer_contact where customer_id in (select id from customer where display_name like ?)",
+                f.tag + "%");
         f.cleanUp();
     }
 
@@ -96,5 +98,14 @@ class LeadDuplicatesIT {
     @Test
     void nothingAskedNothingFound() throws Exception {
         dupes("phone=&email=").andExpect(jsonPath("$.leads", empty())).andExpect(jsonPath("$.customers", empty()));
+    }
+
+    @Test
+    void matchesCustomerContactEmail() throws Exception {
+        long cust = customer("Kape", rep, null, "own@" + f.tag + ".ph");
+        jdbc.update("insert into customer_contact (customer_id, name, email) values (?, 'K', ?)", cust,
+                "Contact@" + f.tag + ".ph");
+        dupes("email=contact@" + f.tag.toLowerCase() + ".ph")
+                .andExpect(jsonPath("$.customers[*].id", containsInAnyOrder((int) cust)));
     }
 }

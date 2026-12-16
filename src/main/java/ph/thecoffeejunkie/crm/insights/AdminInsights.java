@@ -31,7 +31,8 @@ record AdminInsights(YearMonth month, String period, LocalDate from, LocalDate t
                   BigDecimal netSales, Integer progressPct, boolean targetHit, BigDecimal commission) implements Serializable {
     }
 
-    record ProductRow(long productId, String name, BigDecimal revenue, BigDecimal margin) implements Serializable {
+    record ProductRow(long productId, String name, BigDecimal revenue, BigDecimal margin,
+                      BigDecimal qty) implements Serializable {
     }
 
     record Operations(long deliveriesPicking, long deliveriesDispatched, long transfersInTransit,

@@ -32,18 +32,20 @@ class CustomerSheets {
 
     private final Customers customers;
     private final CustomerRepository repo;
+    private final CustomerEmails emails;
     private final Users users;
     private final AuditLog audit;
     private final Validator validator;
     private final PaymentTerms paymentTerms;
     private final ShippingMethods shippingMethods;
 
-    CustomerSheets(Customers customers, CustomerRepository repo, Users users, AuditLog audit, Validator validator,
-                   PaymentTerms paymentTerms, ShippingMethods shippingMethods) {
+    CustomerSheets(Customers customers, CustomerRepository repo, CustomerEmails emails, Users users, AuditLog audit,
+                   Validator validator, PaymentTerms paymentTerms, ShippingMethods shippingMethods) {
         this.paymentTerms = paymentTerms;
         this.shippingMethods = shippingMethods;
         this.customers = customers;
         this.repo = repo;
+        this.emails = emails;
         this.users = users;
         this.audit = audit;
         this.validator = validator;
@@ -59,7 +61,8 @@ class CustomerSheets {
         Map<Long, PaymentTermResponse> terms = paymentTerms.byIds(all.stream().map(c -> c.paymentTermId).toList());
         Map<Long, String> methods = shippingMethods.names(all.stream().map(c -> c.shippingMethodId).toList());
         List<List<?>> rows = all.stream().<List<?>>map(c -> java.util.Arrays.asList(c.id, c.type, c.displayName,
-                c.businessName, c.tin, c.address, c.phone, c.email, c.creditLimit, terms.get(c.paymentTermId).name(),
+                c.businessName, c.tin, c.address, c.phone, CustomerEmails.isPlaceholder(c.email) ? null : c.email,
+                c.creditLimit, terms.get(c.paymentTermId).name(),
                 c.taxTreatment, c.notes, c.socialMedia,
                 c.shippingMethodId == null ? null : methods.get(c.shippingMethodId),
                 c.assignedRepId == null ? null : reps.get(c.assignedRepId))).toList();
@@ -73,7 +76,10 @@ class CustomerSheets {
     /** Creates new customers only; nothing is written on a dry run or when any row fails. */
     @Transactional
     Sheets.ImportResult importCsv(Scope s, byte[] file, boolean dryRun) {
-        return Sheets.importCsv(file, dryRun, validator, this::request, r -> null,
+        var seen = new HashSet<String>();
+        return Sheets.importCsv(file, dryRun, validator, this::request,
+                r -> !seen.add(CustomerEmails.normalise(r.email())) ? "This email is repeated in the file."
+                        : emails.problem(r.email(), null).orElse(null),
                 r -> customers.create(s, r));
     }
 

@@ -34,8 +34,11 @@ class CustomerController {
     private final CurrentActor actor;
     private final CustomerSheets sheets;
     private final CustomerAddresses addresses;
+    private final CustomerMerge merges;
 
-    CustomerController(Customers customers, CurrentActor actor, CustomerSheets sheets, CustomerAddresses addresses) {
+    CustomerController(Customers customers, CurrentActor actor, CustomerSheets sheets, CustomerAddresses addresses,
+                       CustomerMerge merges) {
+        this.merges = merges;
         this.addresses = addresses;
         this.customers = customers;
         this.actor = actor;
@@ -93,6 +96,20 @@ class CustomerController {
     @PreAuthorize("@customerPermissions.canAssign()")
     CustomerResponse assign(@PathVariable long id, @RequestBody AssignmentRequest req) {
         return customers.assign(actor.scope(), id, req.repId());
+    }
+
+    /** What merging the duplicate into this customer would move. */
+    @GetMapping("/{id}/merge-preview")
+    @PreAuthorize("@customerPermissions.canMerge()")
+    CustomerMergePreview mergePreview(@PathVariable long id, @RequestParam long duplicateId) {
+        return merges.preview(actor.scope(), id, duplicateId);
+    }
+
+    /** Moves the duplicate's records to this customer and archives the duplicate. No undo. */
+    @PostMapping("/{id}/merge")
+    @PreAuthorize("@customerPermissions.canMerge()")
+    CustomerResponse merge(@PathVariable long id, @Valid @RequestBody CustomerMergeRequest req) {
+        return merges.merge(actor.scope(), id, req);
     }
 
     @PostMapping("/{id}/contacts")

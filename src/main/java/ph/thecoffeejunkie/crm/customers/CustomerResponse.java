@@ -8,5 +8,6 @@ public record CustomerResponse(long id, CustomerType type, String displayName, S
                                String address, String phone, String email, BigDecimal creditLimit,
                                long paymentTermId, String paymentTermName, int paymentTermDays, TaxTreatment taxTreatment, Long assignedRepId, String assignedRepName, Long sourceId, String sourceName,
                                String notes, String socialMedia, Long convertedFromLeadId, List<ContactResponse> contacts,
-                               Long shippingMethodId, String shippingMethodName, Instant archivedAt, long version) {
+                               Long shippingMethodId, String shippingMethodName, Instant archivedAt, long version,
+                               Long mergedIntoId, String mergedIntoName) {
 }

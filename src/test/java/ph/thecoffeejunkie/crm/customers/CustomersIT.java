@@ -59,9 +59,13 @@ class CustomersIT {
     }
 
     private String json(String name, String phone, String creditLimit, Long version) {
-        return "{\"type\":\"BUSINESS\",\"displayName\":\"%s\",\"phone\":\"%s\",\"paymentTermId\":3%s%s}".formatted(
-                tag + name, phone, creditLimit == null ? "" : ",\"creditLimit\":" + creditLimit,
+        return ("{\"type\":\"BUSINESS\",\"displayName\":\"%s\",\"email\":\"%s\",\"phone\":\"%s\","
+                + "\"paymentTermId\":3%s%s}").formatted(tag + name, emailOf(name), phone, creditLimit == null ? "" : ",\"creditLimit\":" + creditLimit,
                 version == null ? "" : ",\"version\":" + version);
+    }
+
+    private String emailOf(String name) {
+        return tag.toLowerCase() + name.toLowerCase() + "@cu.ph";
     }
 
     private ResultActions create(long uid, Role role, String body) throws Exception {
@@ -198,8 +202,8 @@ class CustomersIT {
     @Test
     void customerEmailNormalised() throws Exception {
         long admin = user("adm", "ADMIN");
-        String body = json("em", "1", null, null).replace("\"phone\"", "\"email\":\"  Foo@Bar.PH \",\"phone\"");
-        create(admin, Role.ADMIN, body).andExpect(status().isOk()).andExpect(jsonPath("$.email").value("foo@bar.ph"));
+        String body = json("em", "1", null, null).replace(emailOf("em"), "  " + emailOf("em").toUpperCase() + " ");
+        create(admin, Role.ADMIN, body).andExpect(status().isOk()).andExpect(jsonPath("$.email").value(emailOf("em")));
     }
 
     @Test
